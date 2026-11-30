@@ -8,7 +8,6 @@ exclude:
   - "blog.html"
   - "translations.html"
   - "resources.html"
-  - "hex-time.html"
   - "chsh.html"
   - "isomorphism.html"
   - "lattice.html"

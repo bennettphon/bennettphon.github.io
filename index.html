@@ -448,7 +448,7 @@
       var math = ['contact','bio','research','teaching'];
       var cls = math.indexOf(location.hash.slice(1)) > -1 ? 'side-math' : 'side-ling';
       /* a refresh keeps 漢文 if this tab was in it (a new visit still starts in English) */
-      var englishOnly = ['ling-contact','games'];
+      var englishOnly = ['ling-contact','projects','games'];
       try { if (sessionStorage.getItem('bh-lang') === 'zh' && englishOnly.indexOf(location.hash.slice(1)) === -1) cls += ' lang-zh'; } catch (e) {}
       document.body.className = cls;
     })();
@@ -676,6 +676,7 @@
       <div class="tabs-inner" role="tablist">
         <!-- 名刺 (the Chinese contact card) is hidden for now: this tab shows on the English page only -->
         <button type="button" class="tab-btn" role="tab" data-tab="ling-contact" data-lang="en" aria-controls="panel-ling-contact"><span class="tab-icon" aria-hidden="true">✉️</span><span data-lang="en">Contact</span><span data-lang="zh" lang="zh-Hant">名刺</span></button>
+        <button type="button" class="tab-btn" role="tab" data-tab="projects" data-lang="en" aria-controls="panel-projects"><span class="tab-icon" aria-hidden="true">🧩</span>Projects</button>
         <button type="button" class="tab-btn" role="tab" data-tab="games" data-lang="en" aria-controls="panel-games"><span class="tab-icon" aria-hidden="true">🎲</span>Linguistics Games</button>
         <button type="button" class="tab-btn" role="tab" data-tab="other-links" aria-controls="panel-other-links"><span class="tab-icon" aria-hidden="true">🔗</span><span data-lang="en">Other Links</span><span data-lang="zh" lang="zh-Hant">小學</span></button>
       </div>
@@ -726,6 +727,18 @@
               <li><a class="tile" href="https://www.instagram.com/benny._.python/" target="_blank" rel="noopener" aria-label="Instagram. Opens in a new tab."><svg class="ig-icon" aria-hidden="true"><use href="#ig-color"/></svg><span class="tile-label">Instagram</span><svg class="ext-icon" aria-hidden="true"><use href="#ext"/></svg></a></li>
             </ul>
           </div>
+        </section>
+
+        <section class="card tab-panel" id="panel-projects" role="tabpanel" aria-labelledby="projects-title" hidden>
+          <div class="panel-title" id="projects-title"><span class="tab-icon" aria-hidden="true">🧩</span>Projects</div>
+          <details class="fold" open>
+            <summary>Creative projects</summary>
+            <div class="card-body">
+              <ul class="link-list">
+                <li><a href="hex-time.html">Hex Time</a>, a hexadecimal life-timestamp clock and calendar</li>
+              </ul>
+            </div>
+          </details>
         </section>
 
         <section class="card tab-panel" id="panel-games" role="tabpanel" aria-labelledby="games-title" hidden>
@@ -939,7 +952,7 @@
       function fromHash(){
         var tab  = location.hash.slice(1);
         var side = sideOf(tab);
-        /* a link to an English-only tab (Contact, Linguistics Games) switches the Linguistics side to English */
+        /* a link to an English-only tab (Contact, Projects, Linguistics Games) switches the Linguistics side to English */
         var btn = side && tabs[side].filter(function(t){ return t.dataset.tab === tab; })[0];
         if (btn && btn.getAttribute('data-lang') === 'en' && body.classList.contains('lang-zh')) applyLang('en', false);
         setSide(side || 'ling', side ? tab : null);
