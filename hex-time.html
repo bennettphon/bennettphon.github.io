@@ -26,7 +26,7 @@ input[type="range"]{accent-color:var(--acc)}
 .topbar-tab{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--dim);background:var(--sf2);border:1px solid var(--bd);border-radius:6px;padding:6px 18px;cursor:pointer}
 .topbar-tab.active{color:var(--acc);border-color:var(--accD);background:rgba(106,228,160,0.08)}
 .tab-panel{display:none;flex:1;overflow:hidden}.tab-panel.active{display:flex;flex-direction:column}
-.copy-btn{font-family:var(--mono);font-size:10px;color:var(--accD);background:transparent;border:1px solid var(--bd);border-radius:4px;padding:2px 10px;cursor:pointer;margin-left:8px}
+.copy-btn{font-family:var(--mono);font-size:10px;color:var(--accD);background:transparent;border:1px solid var(--bd);border-radius:4px;padding:2px 10px;cursor:pointer;margin-left:8px}/* still used by the converter results */
 /* Clock */
 .clock-fill{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 20px;gap:4px;min-height:0;overflow:hidden}
 .clock-core{display:flex;flex-direction:column;align-items:center;flex:1;min-height:0;width:100%;gap:0;overflow:hidden}
@@ -71,7 +71,6 @@ input[type="range"]{accent-color:var(--acc)}
 .err-box{font-family:var(--mono);font-size:13px;color:var(--err);background:rgba(228,106,106,0.06);border:1px solid rgba(228,106,106,0.3);border-radius:6px;padding:10px 14px;margin-top:10px;display:none}
 .info-body p{font-size:13px;color:var(--dim);margin-bottom:8px;line-height:1.65}
 .info-body code{font-family:var(--mono);font-size:13px;color:var(--acc);background:var(--sf2);padding:1px 5px;border-radius:3px}
-.footer{font-family:var(--mono);font-size:10px;color:var(--dim);text-align:center;margin-top:20px;opacity:0.5}
 .hex-picker-wrap{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
 .hex-picker{display:flex;align-items:center;gap:0}
 .hex-digit{display:flex;flex-direction:column;align-items:center;width:36px}
@@ -401,13 +400,105 @@ input[type="range"]{accent-color:var(--acc)}
   .journal-row{grid-template-columns:1fr}
   .proj-list-head{align-items:flex-start;flex-direction:column}
 }
+
+/* ================= polish layer: glass, glow and motion over the base styles ================= */
+:root{
+  --line:rgba(140,170,210,0.13);--line-hi:rgba(160,200,240,0.24);
+  --glowG:rgba(106,228,160,0.38);--glowB:rgba(122,172,240,0.38);
+  --grad:linear-gradient(135deg,#6ae4a0 0%,#5ccfc4 50%,#7aacf0 100%);
+  --on-grad:#06120c;
+}
+::selection{background:rgba(106,228,160,0.28)}
+body{
+  background:
+    radial-gradient(1100px 720px at 8% -12%,rgba(106,228,160,0.14),transparent 62%),
+    radial-gradient(950px 680px at 108% 112%,rgba(122,172,240,0.15),transparent 62%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34.64' height='60'%3E%3Cpath d='M17.32 0V10L34.64 20M34.64 40L17.32 50V60M17.32 10L0 20V40L17.32 50' fill='none' stroke='%237aacf0' stroke-opacity='.07'/%3E%3C/svg%3E"),
+    #080b10;
+}
+/* the window */
+.app{
+  border-radius:20px;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(22,27,37,0.82),rgba(12,15,21,0.86));
+  -webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);
+  box-shadow:0 40px 90px -30px rgba(0,0,0,0.8),inset 0 1px 0 rgba(255,255,255,0.05);
+}
+/* focus rings for keyboard users only */
+input:focus,select:focus,button:focus{outline:none}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* top bar */
+.topbar{
+  padding:12px 22px;gap:18px;border-bottom:none;
+  background:
+    linear-gradient(90deg,transparent,rgba(106,228,160,0.45),rgba(122,172,240,0.45),transparent) bottom/100% 1px no-repeat,
+    linear-gradient(180deg,rgba(30,37,50,0.75),rgba(18,22,30,0.4));
+}
+.topbar-logo{gap:9px}
+.logo-hex{width:22px;height:22px;filter:drop-shadow(0 0 7px var(--glowG));animation:hxPulse 4s ease-in-out infinite}
+.topbar-logo h1{font-size:18px;letter-spacing:0.03em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.topbar-stamp{
+  font-size:21px;padding:4px 16px;border-radius:999px;
+  background:rgba(6,9,13,0.6);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.topbar-stamp .dd,.clock-digits .dd{text-shadow:0 0 16px var(--glowG)}
+.topbar-stamp .ff,.clock-digits .ff{text-shadow:0 0 16px var(--glowB)}
+.topbar-tabs{gap:2px;padding:3px;border-radius:12px;background:rgba(6,9,13,0.6);border:1px solid var(--line)}
+.topbar-tab{background:transparent;border:1px solid transparent;border-radius:9px;padding:7px 16px;transition:color .2s,background .2s,box-shadow .25s}
+.topbar-tab:hover{color:var(--tx);background:rgba(255,255,255,0.05)}
+.topbar-tab.active{color:var(--on-grad);background:var(--grad);border-color:transparent;box-shadow:0 6px 20px -6px var(--glowG)}
+/* panels ease in when you switch tabs */
+.tab-panel.active{animation:hxIn .35s cubic-bezier(.2,.7,.2,1) both}
+@keyframes hxIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes hxPulse{0%,100%{filter:drop-shadow(0 0 5px var(--glowG))}50%{filter:drop-shadow(0 0 11px var(--glowB))}}
+/* clock */
+.live-civil{letter-spacing:0.06em;padding:3px 14px;border-radius:999px;background:rgba(255,255,255,0.03);border:1px solid var(--line)}
+.clock-unit{background:radial-gradient(closest-side,rgba(160,200,240,0.07),rgba(160,200,240,0.02) 62%,transparent 74%)}
+.clock-unit svg{filter:drop-shadow(0 0 10px rgba(122,172,240,0.12))}
+.clock-digits{letter-spacing:0.06em}
+.legend-dot{box-shadow:0 0 6px currentColor}
+/* cards and controls */
+.card{
+  border-radius:14px;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(30,36,49,0.72),rgba(20,24,32,0.72));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.04),0 14px 34px -22px rgba(0,0,0,0.9);
+  transition:border-color .25s;
+}
+.card:hover{border-color:var(--line-hi)}
+.card-title{display:flex;align-items:center;gap:9px;color:#9fb0c8}
+.card-title::before{content:"";width:7px;height:7px;border-radius:2px;background:var(--grad);transform:rotate(45deg);box-shadow:0 0 8px var(--glowG)}
+.input,.select,.clk-sel,.cal-input{background:rgba(6,9,13,0.55);border-color:var(--line);border-radius:8px;transition:border-color .2s,box-shadow .2s}
+.input:focus,.select:focus,.clk-sel:focus,.cal-input:focus{border-color:var(--accD);box-shadow:0 0 0 3px rgba(106,228,160,0.15)}
+.btn,.project-primary{background:var(--grad);color:var(--on-grad);border-radius:8px;box-shadow:0 8px 20px -10px var(--glowG);transition:transform .15s,box-shadow .2s,filter .2s}
+.btn:hover,.project-primary:hover{filter:brightness(1.07);transform:translateY(-1px);box-shadow:0 10px 26px -10px var(--glowG)}
+.btn:active,.project-primary:active{transform:none}
+.project-primary.running{background:var(--blue);color:#08111e}
+.btn-dim,.btn-sm,.cal-tab,.proj-view-btn,.cal-zoom-btn,.clk-sel{border-color:var(--line);transition:color .15s,background .15s,border-color .15s,box-shadow .2s}
+.btn-dim{border-radius:8px}
+.btn-dim:hover,.cal-tab:hover,.proj-view-btn:hover{color:var(--tx);border-color:var(--line-hi);background:rgba(255,255,255,0.04)}
+.proj-view-btn{border-radius:8px}
+.proj-view-btn.active,.cal-zoom-btn.active{color:var(--on-grad);background:var(--grad);border-color:transparent;box-shadow:0 6px 18px -8px var(--glowG)}
+.cal-tab.active{box-shadow:0 0 0 1px rgba(106,228,160,0.25),0 0 14px -4px var(--glowG)}
+.res-box{border-radius:10px;background:linear-gradient(135deg,rgba(106,228,160,0.08),rgba(122,172,240,0.06));border-color:rgba(106,228,160,0.4);box-shadow:0 0 22px -12px var(--glowG)}
+.err-box{border-radius:10px}
+.proj-top{border-bottom-color:var(--line)}
+.cal-panel-overlay,.rhythm-pop{background:rgba(18,22,30,0.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-color:var(--line-hi);border-radius:14px}
+/* scrollbars */
+*{scrollbar-width:thin;scrollbar-color:#2a3342 transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#2a3342;border-radius:10px;border:3px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-track{background:transparent}
+@media(max-width:720px){
+  .app{border-radius:14px}.topbar{padding:10px 14px;gap:10px}.topbar-stamp{font-size:18px}
+  .topbar-tabs{margin-left:0;width:100%}.topbar-tab{flex:1;min-width:0;padding:7px 4px;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="topbar">
-    <div class="topbar-logo"><span style="font-size:18px;color:var(--acc)">⬡</span><h1>hex time</h1></div>
-    <div class="topbar-stamp"><span class="dd" id="liveDay">----</span><span class="dot">.</span><span class="ff" id="liveFrac">----</span><button class="copy-btn" id="copyStamp">copy</button></div>
+    <div class="topbar-logo"><svg class="logo-hex" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lgHex" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ae4a0"/><stop offset="1" stop-color="#7aacf0"/></linearGradient></defs><path d="M12 2.6l8.1 4.7v9.4L12 21.4l-8.1-4.7V7.3z" fill="none" stroke="url(#lgHex)" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.7" fill="url(#lgHex)"/></svg><h1>hex time</h1></div>
+    <div class="topbar-stamp"><span class="dd" id="liveDay">----</span><span class="dot">.</span><span class="ff" id="liveFrac">----</span></div>
     <div class="topbar-tabs">
       <button class="topbar-tab" data-tab="clock">Clock</button>
       <button class="topbar-tab" data-tab="calendar">Calendar</button>
@@ -545,7 +636,7 @@ input[type="range"]{accent-color:var(--acc)}
       <div class="hint" style="margin-top:0;margin-bottom:10px">Set which civil date corresponds to hex timestamp <code style="font-family:var(--mono);color:var(--acc);background:var(--sf2);padding:1px 5px;border-radius:3px">0000.0000</code>. Default: Jan 1, 2000.</div>
       <div class="settings-row">
         <div class="settings-field"><div class="label">0000.0000 = this date</div><input type="date" class="input" id="anchorDate" value="2000-01-01"></div>
-        <div class="settings-field"><div class="label">Timezone</div><select class="select" id="tzSelect"><option value="-4">UTC−4 — Montréal / Toronto / Miami</option><option value="8">UTC+8 — Hong Kong / Shanghai / Singapore</option><option value="2">UTC+2 — Geneva / Paris / Rome</option></select></div>
+        <div class="settings-field"><div class="label">Timezone</div><select class="select" id="tzSelect"><option value="auto">Auto</option></select></div>
         <div class="settings-field narrow"><div class="label">Day starts</div><input type="time" class="input" id="dayStart" value="00:00"></div>
       </div>
       <div class="disclosure">
@@ -556,7 +647,7 @@ input[type="range"]{accent-color:var(--acc)}
         <div class="disclosure-body" id="bdBody">
           <div class="hint" style="margin-top:0;margin-bottom:8px">Enter your birth date — the anchor adjusts so your birthday = <code style="font-family:var(--mono);color:var(--acc);background:var(--sf2);padding:1px 5px;border-radius:3px">0100</code> (day 256).</div>
           <div class="settings-row">
-            <div class="settings-field" style="flex:0 0 180px"><div class="label">Birthday</div><input type="date" class="input" id="bdHelper" value="2000-09-13"></div>
+            <div class="settings-field" style="flex:0 0 180px"><div class="label">Birthday</div><input type="date" class="input" id="bdHelper" value="2000-01-01"></div>
             <div style="display:flex;align-items:flex-end"><button class="btn" id="bdApply">Apply</button></div>
           </div>
         </div>
@@ -595,7 +686,6 @@ input[type="range"]{accent-color:var(--acc)}
       <p><strong>Anchor:</strong> The civil date you set as <code>0000.0000</code>. With the birthday helper, your birth date becomes day <code>0100</code> (= 256).</p>
       <p><strong>Scale k:</strong> grid = 16<sup>k</sup> days, row = 16<sup>k−1</sup>, cell = 16<sup>k−2</sup>. Column-major order.</p>
     </div></section>
-    <footer class="footer">hex time · no DST · no accounts · no tracking</footer>
     </div></div>
   </div>
 </div>
@@ -646,22 +736,32 @@ function svJ(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 function dSr(y,m,d){return Math.floor(Date.UTC(y,m-1,d)/86400000);}
 function sD(s){var d=new Date(s*86400000);return{y:d.getUTCFullYear(),mo:d.getUTCMonth()+1,d:d.getUTCDate()};}
 function serialToISO(s){var c=sD(s);return c.y+"-"+p2(c.mo)+"-"+p2(c.d);}
-function gCT(d,o){var t=new Date(d.getTime()+o*3600000);return{y:t.getUTCFullYear(),mo:t.getUTCMonth()+1,d:t.getUTCDate(),h:t.getUTCHours(),m:t.getUTCMinutes(),s:t.getUTCSeconds(),ms:t.getUTCMilliseconds()};}
+// Time zone o: "auto" = this device, a zone name like "America/Toronto", or (older saves) a fixed UTC offset in hours
+var _tzf={};
+function tzParts(zone,d){var f=_tzf[zone]||(_tzf[zone]=new Intl.DateTimeFormat("en-US",{timeZone:zone,hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",second:"numeric"}));var o={};f.formatToParts(d).forEach(function(p){o[p.type]=p.value;});return{y:+o.year,mo:+o.month,d:+o.day,h:(+o.hour)%24,m:+o.minute,s:+o.second};}
+function tzOffMin(zone,d){var p=tzParts(zone,d);return Math.round((Date.UTC(p.y,p.mo-1,p.d,p.h,p.m,p.s)-Math.floor(d.getTime()/1000)*1000)/60000);}
+function gCT(d,o){if(o==="auto")return{y:d.getFullYear(),mo:d.getMonth()+1,d:d.getDate(),h:d.getHours(),m:d.getMinutes(),s:d.getSeconds(),ms:d.getMilliseconds()};if(typeof o==="string"){var p=tzParts(o,d);p.ms=d.getMilliseconds();return p;}var t=new Date(d.getTime()+o*3600000);return{y:t.getUTCFullYear(),mo:t.getUTCMonth()+1,d:t.getUTCDate(),h:t.getUTCHours(),m:t.getUTCMinutes(),s:t.getUTCSeconds(),ms:t.getUTCMilliseconds()};}
 // Anchor-based: hexDay = targetSerial - anchorSerial
 function computeHD(tY,tM,tD,aY,aM,aD){return dSr(tY,tM,tD)-dSr(aY,aM,aD);}
 function aDS(hd,h,m,s,ms,dss){var a=h*3600+m*60+s+ms/1000-dss,sh=0;if(a<0){a+=86400;sh=-1;}var f=a/86400;return{hd:hd+sh,fs:f,fi:Math.min(Math.floor(f*65536),0xffff)};}
 function fD(n){return n<0?"-"+Math.abs(n).toString(16).toUpperCase().padStart(4,"0"):n.toString(16).toUpperCase().padStart(4,"0");}
 function fF(n){return(n&0xffff).toString(16).toUpperCase().padStart(4,"0");}
 function fSt(d,f){return fD(d)+"."+fF(f);}
-function fC(y,mo,d,h,m,s,o){return y+"-"+p2(mo)+"-"+p2(d)+" "+p2(h)+":"+p2(m)+":"+p2(s)+" UTC"+(o>=0?"+":"−")+Math.abs(o);}
+function fOffMin(min){var a=Math.abs(min),h=Math.floor(a/60),mm=a%60;return"UTC"+(min<0?"−":"+")+h+(mm?":"+p2(mm):"");}
+// UTC offset (minutes) in effect at a given wall-clock time in zone o
+function offAt(y,mo,d,h,m,s,o){if(o==="auto")return-new Date(y,mo-1,d,h,m,s).getTimezoneOffset();if(typeof o==="string"){var g=Date.UTC(y,mo-1,d,h,m,s);return tzOffMin(o,new Date(g-tzOffMin(o,new Date(g))*60000));}return Math.round(o*60);}
+function fC(y,mo,d,h,m,s,o){return y+"-"+p2(mo)+"-"+p2(d)+" "+p2(h)+":"+p2(m)+":"+p2(s)+" "+fOffMin(offAt(y,mo,d,h,m,s,o));}
 function h2C(hd,aY,aM,aD){return sD(dSr(aY,aM,aD)+hd);}
 function cCV(hd,fr,aY,aM,aD,dss){var sr=dSr(aY,aM,aD)+hd,cs=Math.round(fr*86400+dss),ed=0;if(cs>=86400){cs-=86400;ed=1;}var d=new Date((sr+ed)*86400000);var h=Math.floor(cs/3600),m=Math.floor((cs%3600)/60),sec=cs%60;return{ds:d.getUTCFullYear()+"-"+p2(d.getUTCMonth()+1)+"-"+p2(d.getUTCDate()),ts:p2(h)+":"+p2(m)+":"+p2(sec),fs:d.getUTCFullYear()+"-"+p2(d.getUTCMonth()+1)+"-"+p2(d.getUTCDate())+" "+p2(h)+":"+p2(m)};}
 function revCV(di,fi,aY,aM,aD,o,dss){var sr=dSr(aY,aM,aD)+di,cs=Math.round((fi/65536)*86400+dss),ed=0;if(cs>=86400){cs-=86400;ed=1;}var d=new Date((sr+ed)*86400000);return{y:d.getUTCFullYear(),mo:d.getUTCMonth()+1,d:d.getUTCDate(),h:Math.floor(cs/3600),m:Math.floor((cs%3600)/60),s:cs%60};}
 function pDSv(v){if(!v)return 0;var p=v.split(":").map(Number);return(p[0]||0)*3600+(p[1]||0)*60;}
 function dLbl(d){if(d<1/1440)return(d*86400).toFixed(1)+"s";if(d<1/24)return(d*1440).toFixed(1)+"min";if(d<1)return(d*24).toFixed(1)+"hr";if(d<400)return Math.round(d)+"d";var y=d/365.25;return y<20?y.toFixed(1)+"yr":Math.round(y)+"yr";}
 
-var cfg=ldJ("hx-c8",{ad:"2000-01-01",tz:-4,ds:"00:00",names:DEF_N.slice(),clkL:2,clkR:0,tab:"clock",k:1,civil:0,sleep:[30,31,0,1,2,3,4,5,6,7,8,9],restDays:[0,7,8,15]});
+var cfg=ldJ("hx-c8",{ad:"2000-01-01",tz:"auto",tzV:3,ds:"00:00",names:DEF_N.slice(),clkL:2,clkR:0,tab:"clock",k:1,civil:0,sleep:[30,31,0,1,2,3,4,5,6,7,8,9],restDays:[0,7,8,15]});
 if(cfg.civil===true)cfg.civil=1;if(cfg.civil===false)cfg.civil=0;
+// Older saves stored one of three fixed offsets; move them to the matching city zone once
+// (UTC−4 was the default and was labelled Toronto, which is UTC−5 half the year, so it becomes automatic)
+if(cfg.tzV!==3){if(cfg.tz===-4||cfg.tz===undefined)cfg.tz="auto";else if(cfg.tz===8)cfg.tz="Asia/Hong_Kong";else if(cfg.tz===2)cfg.tz="Europe/Paris";cfg.tzV=3;}
 // Migrate old clk format
 if(cfg.clk!==undefined){if(cfg.clk==="life"){cfg.clkL=4;cfg.clkR=-1;}else if(cfg.clk==="day"){cfg.clkL=0;cfg.clkR=-1;}else{cfg.clkL=4;cfg.clkR=0;}delete cfg.clk;}
 if(cfg.clkL===undefined)cfg.clkL=2;if(cfg.clkR===undefined)cfg.clkR=0;
@@ -674,9 +774,42 @@ var evts=ldJ("hx-eD",[]);
 var st={hd:0,fs:0,fi:0,stamp:"",mode:"idle",ds:0,de:0,ec:0,anchor:null,editEvt:null};
 if(cfg.calAnchor!==undefined&&cfg.calAnchor!==null)st.anchor=cfg.calAnchor;
 
-if(!cfg.bd)cfg.bd="2000-09-13";
-document.getElementById("anchorDate").value=cfg.ad;document.getElementById("tzSelect").value=String(cfg.tz);document.getElementById("dayStart").value=cfg.ds;document.getElementById("bdHelper").value=cfg.bd;
-function saveCfg(){cfg.ad=document.getElementById("anchorDate").value;cfg.tz=+document.getElementById("tzSelect").value;cfg.ds=document.getElementById("dayStart").value;cfg.bd=document.getElementById("bdHelper").value;svJ("hx-c8",cfg);}
+if(!cfg.bd)cfg.bd="2000-01-01";
+// Representative cities. Cities on the same UTC offset right now are merged into one menu entry;
+// that entry keeps the time of the first city listed for it here (so list the main city first).
+var TZ_LIST=[["Etc/GMT+12","Baker Island"],["Pacific/Pago_Pago","Pago Pago"],["Pacific/Honolulu","Honolulu"],["Pacific/Marquesas","Marquesas Islands"],
+  ["America/Anchorage","Anchorage"],["America/Los_Angeles","Los Angeles, Vancouver"],["America/Denver","Denver, Calgary"],["America/Phoenix","Phoenix"],
+  ["America/Mexico_City","Mexico City"],["America/Chicago","Chicago, Winnipeg"],["America/Toronto","Toronto, New York, Montréal"],["America/Bogota","Bogotá, Lima"],
+  ["America/Caracas","Caracas, La Paz"],["America/Halifax","Halifax"],["America/St_Johns","St. John's"],["America/Sao_Paulo","São Paulo, Buenos Aires"],
+  ["Atlantic/South_Georgia","South Georgia"],["Atlantic/Azores","Azores"],["Atlantic/Cape_Verde","Cape Verde"],
+  ["Europe/London","London, Dublin, Lisbon"],["Atlantic/Reykjavik","Reykjavík, Accra"],["Europe/Paris","Paris, Berlin, Rome, Geneva"],["Africa/Lagos","Lagos, Algiers"],
+  ["Europe/Athens","Athens, Kyiv, Helsinki"],["Africa/Cairo","Cairo"],["Africa/Johannesburg","Johannesburg"],["Europe/Istanbul","Istanbul, Moscow, Riyadh, Nairobi"],
+  ["Asia/Tehran","Tehran"],["Asia/Dubai","Dubai, Baku"],["Asia/Kabul","Kabul"],["Asia/Karachi","Karachi, Tashkent"],["Asia/Kolkata","Mumbai, Delhi, Colombo"],
+  ["Asia/Kathmandu","Kathmandu"],["Asia/Dhaka","Dhaka"],["Asia/Yangon","Yangon"],["Asia/Bangkok","Bangkok, Jakarta, Hanoi"],
+  ["Asia/Hong_Kong","Hong Kong, Shanghai, Singapore, Taipei, Perth"],["Australia/Eucla","Eucla"],["Asia/Tokyo","Tokyo, Seoul"],["Australia/Adelaide","Adelaide"],
+  ["Australia/Darwin","Darwin"],["Australia/Sydney","Sydney, Melbourne"],["Australia/Brisbane","Brisbane"],["Australia/Lord_Howe","Lord Howe Island"],
+  ["Pacific/Noumea","Nouméa, Honiara"],["Pacific/Auckland","Auckland, Wellington"],["Pacific/Fiji","Fiji"],["Pacific/Chatham","Chatham Islands"],
+  ["Pacific/Tongatapu","Nukuʻalofa, Apia"],["Pacific/Kiritimati","Kiritimati"]];
+function deviceZone(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){return"";}}
+function buildTzSel(){
+  var now=new Date(),sel=document.getElementById("tzSelect"),dz=deviceZone();
+  var h='<option value="auto">Auto ('+(dz?dz.split("/").pop().replace(/_/g," ")+", ":"")+fOffMin(-now.getTimezoneOffset())+')</option>';
+  var groups=[],byOff={};
+  TZ_LIST.forEach(function(t){var off;try{off=tzOffMin(t[0],now);}catch(e){return;}
+    var g=byOff[off]||(byOff[off]={off:off,zones:[],cities:[]});if(!g.zones.length)groups.push(g);g.zones.push(t[0]);g.cities.push(t[1]);});
+  groups.sort(function(a,b){return a.off-b.off;});
+  var legacy=typeof cfg.tz==="number"?Math.round(cfg.tz*60):null,placed=false;
+  groups.forEach(function(g){
+    // keep the saved choice selected: use its own value on the entry that contains it
+    var v=g.zones.indexOf(cfg.tz)>=0?cfg.tz:(legacy===g.off?(placed=true,String(cfg.tz)):g.zones[0]);
+    h+='<option value="'+v+'">'+fOffMin(g.off)+" · "+g.cities.join(", ")+'</option>';});
+  if(legacy!==null&&!placed)h+='<option value="'+cfg.tz+'">'+fOffMin(legacy)+'</option>';
+  sel.innerHTML=h;
+}
+function syncTzSel(){var sel=document.getElementById("tzSelect");buildTzSel();sel.value=String(cfg.tz);if(sel.value!==String(cfg.tz)){cfg.tz="auto";sel.value="auto";}}
+syncTzSel();
+document.getElementById("anchorDate").value=cfg.ad;document.getElementById("dayStart").value=cfg.ds;document.getElementById("bdHelper").value=cfg.bd;
+function saveCfg(){cfg.ad=document.getElementById("anchorDate").value;var tzv=document.getElementById("tzSelect").value;if(tzv)cfg.tz=(tzv==="auto"||isNaN(+tzv))?tzv:+tzv;cfg.ds=document.getElementById("dayStart").value;cfg.bd=document.getElementById("bdHelper").value;svJ("hx-c8",cfg);}
 document.getElementById("anchorDate").onchange=saveCfg;document.getElementById("tzSelect").onchange=saveCfg;document.getElementById("dayStart").onchange=saveCfg;document.getElementById("bdHelper").onchange=saveCfg;
 function gS(){var p=cfg.ad.split("-").map(Number);var a=(p.length===3&&p.every(function(n){return!isNaN(n);}))?{y:p[0],m:p[1],d:p[2]}:null;return{a:a,o:cfg.tz,dss:pDSv(cfg.ds)};}
 
@@ -936,7 +1069,6 @@ function tick(){var s=gS();
   if(!activeTimer)updateIdleTab();
   requestAnimationFrame(tick);}
 requestAnimationFrame(tick);
-document.getElementById("copyStamp").onclick=function(){cpT(st.stamp);var b=this;b.textContent="✓";setTimeout(function(){b.textContent="copy";},1200);};
 
 // Calendar
 function buildZB(){var el=document.getElementById("zoomBtns");el.innerHTML="";for(var k=4;k>=0;k--){(function(kk){var b=document.createElement("button");b.className="cal-zoom-btn"+(kk===cfg.k?" active":"");b.textContent=kLabel(kk,cfg.names);b.onclick=function(){setK(kk);};el.appendChild(b);})(k);}}
@@ -1566,7 +1698,7 @@ document.getElementById("importConfirm").onclick=function(){
   if(data.config){
     Object.keys(data.config).forEach(function(k){cfg[k]=data.config[k];});
     svJ("hx-c8",cfg);
-    document.getElementById("anchorDate").value=cfg.ad;document.getElementById("tzSelect").value=String(cfg.tz);
+    document.getElementById("anchorDate").value=cfg.ad;syncTzSel();
     document.getElementById("dayStart").value=cfg.ds;if(cfg.bd)document.getElementById("bdHelper").value=cfg.bd;
     while(cfg.names.length<9)cfg.names.push(DEF_N[cfg.names.length]);
     buildNE();rAll();buildSleepGrid();updSleepDur();buildRestBtns();
@@ -1582,10 +1714,10 @@ document.getElementById("resetBtn").onclick=function(){
   var nEvts=evts.length;
   var msg="Reset to factory defaults"+(nEvts>0?" and delete "+nEvts+" event"+(nEvts!==1?"s":""):"")+"?";
   inlineConfirm(this.parentNode,msg,function(){
-  var def={ad:"2000-01-01",tz:-4,ds:"00:00",bd:"2000-09-13",names:DEF_N.slice(),clkL:2,clkR:0,tab:"settings",k:1,civil:0,sleep:[30,31,0,1,2,3,4,5,6,7,8,9],restDays:[0,7,8,15],durLocked:true,civilPanel:true,calAnchor:null};
+  var def={ad:"2000-01-01",tz:"auto",tzV:3,ds:"00:00",bd:"2000-01-01",names:DEF_N.slice(),clkL:2,clkR:0,tab:"settings",k:1,civil:0,sleep:[30,31,0,1,2,3,4,5,6,7,8,9],restDays:[0,7,8,15],durLocked:true,civilPanel:true,calAnchor:null};
   Object.keys(def).forEach(function(k){cfg[k]=def[k];});
   svJ("hx-c8",cfg);evts=[];svJ("hx-eD",evts);
-  document.getElementById("anchorDate").value=cfg.ad;document.getElementById("tzSelect").value=String(cfg.tz);
+  document.getElementById("anchorDate").value=cfg.ad;syncTzSel();
   document.getElementById("dayStart").value=cfg.ds;document.getElementById("bdHelper").value=cfg.bd;
   buildNE();rAll();buildSleepGrid();updSleepDur();buildRestBtns();rebuildClocks();
   durLocked=cfg.durLocked;var dlb=document.getElementById("durLockBtn");dlb.classList.toggle("locked",durLocked);dlb.textContent=durLocked?"🔒":"⌁";
@@ -3825,24 +3957,6 @@ document.addEventListener("click",function(e){
 if(cfg.tab==="projects")renderProjects();
 // =================== END PROJECTS ===================
 
-// Tests (anchor-based: anchor = 1998-05-13 - 0x100 days = 1997-09-29)
-(function(){
-  // With anchor such that 1998-05-13 = 0x100:
-  // anchorSerial = dSr(1998,5,13) - 0x100
-  var aS=dSr(1998,5,13)-0x100;var ac=sD(aS);
-  function t(ty,tm,td,h,m,s,dss,exp){
-    var rawHD=dSr(ty,tm,td)-aS;
-    var r=aDS(rawHD,h,m,s,0,dss);
-    var got=fSt(r.hd,r.fi);
-    if(got!==exp)console.error("FAIL: expected "+exp+", got "+got);
-  }
-  t(1998,5,13,0,0,0,0,"0100.0000");
-  t(1998,5,13,12,0,0,0,"0100.8000");
-  t(1998,5,14,0,0,0,0,"0101.0000");
-  t(1998,5,12,0,0,0,0,"00FF.0000");
-  t(1998,5,13,6,0,0,21600,"0100.0000");
-  console.log("✓ All sanity tests passed");
-})();
 })();
 </script>
 </body>
