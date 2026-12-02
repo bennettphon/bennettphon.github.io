@@ -70,7 +70,7 @@
       #generator,#consonants,#vowels,#recent{scroll-margin-top:24px}
     }
     .back{display:inline-block;margin:0 0 14px;color:#4fb3f0;font-size:.9rem}
-    h1{margin:0 0 4px;font:600 1.9rem/1.2 Lora,Georgia,serif;color:#fff}
+    h1{margin:0 0 22px;font:600 1.9rem/1.2 Lora,Georgia,serif;color:#fff}
     /* the TA's name in the title: the set's colour, and clicking it switches the set (like the R/N wheel) */
     .ta-wrap{white-space:nowrap}
     .ta-name{
@@ -80,7 +80,6 @@
     .ta-name:hover{filter:brightness(1.15)}
     .ta-name:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:4px}
     .ta-swap{font:600 .55em/1 Inter,sans-serif;opacity:.85}
-    .lede{margin:0 0 22px;color:rgba(255,255,255,.82);font-size:.95rem;line-height:1.6}
 
     .card{background:#fff;border-radius:14px;box-shadow:0 12px 28px rgba(0,12,40,.28)}
     .card + .card{margin-top:20px}
@@ -205,6 +204,13 @@
 
     .actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
     .btn.on{box-shadow:inset 0 0 0 2px var(--blue);background:var(--current-bg)}
+    /* Read word + its Slow switch, joined as one control */
+    .read-wrap{display:inline-flex}
+    .read-wrap #read-word{border-radius:10px 0 0 10px}
+    .read-wrap .slow{border-radius:0 10px 10px 0;margin-left:2px;padding-left:12px;padding-right:12px;font-weight:600;color:var(--muted)}
+    .read-wrap .slow[aria-pressed="true"]{background:var(--current-bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--blue)}
+    .btn.loading{opacity:.7;cursor:progress}
+    .read-options{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
     /* audio credits, at the foot of the page */
     .credits{margin-top:20px;color:rgba(255,255,255,.78);font-size:.8rem;line-height:1.55}
     .credits summary{cursor:pointer;font-weight:600;color:#fff}
@@ -271,6 +277,7 @@
     /* a sound that's playing right now (chart button or a sound in the word) */
     .ph.playing{background:var(--current-bg);box-shadow:inset 0 0 0 2px var(--blue)}
     .slot.playing .sym{background:var(--current-bg);box-shadow:inset 0 0 0 2px var(--blue)}
+    .word.reading .slot:not(.stress) .sym{background:var(--current-bg)}   /* the whole word while it's read */
     /* jumped to from the word: a short pulse, plus a name label above it */
     .ph.flash{animation:ph-flash 1.6s ease-out 2}
     @keyframes ph-flash{0%{box-shadow:0 0 0 0 rgba(var(--flash),.7);background:#fff3c4}100%{box-shadow:0 0 0 14px rgba(var(--flash),0);background:transparent}}
@@ -327,7 +334,6 @@
     <header class="head">
       <a class="back" href="index.html#games">← Back to Linguistics Games</a>
       <h1>LIN228 · Phonetics Quiz 2 <span class="ta-wrap">(<button type="button" class="ta-name" data-sec-toggle><span class="stack"><span class="opt on" data-opt="r">R</span><span class="opt" data-opt="n">N</span></span><span class="ta-swap" aria-hidden="true">⇄</span></button>)</span></h1>
-      <p class="lede">CVCVCV words like the 2026 quiz (older quizzes used CVCCVCV): 2 English sounds, the rest non-English, random stress.</p>
     </header>
 
     <!-- left panel on wide screens, a sticky bar on narrow ones -->
@@ -353,8 +359,8 @@
             <button type="button" class="toggle" id="mode-toggle">
               <span class="t-lab">English</span><span class="stack"><b class="opt on" data-opt="cv">1 C + 1 V</b><b class="opt" data-opt="any">Any 2</b></span><span class="swap" aria-hidden="true">⇄</span>
             </button>
-            <label class="switch" title="English green; non-English in the set's colour"><input type="checkbox" id="opt-eng"><span class="track" aria-hidden="true"></span>Colour-code</label>
-            <label class="switch" title="Highlight the stressed syllable"><input type="checkbox" id="opt-stress" aria-label="Highlight stress"><span class="track" aria-hidden="true"></span>Stress</label>
+            <label class="switch" title="English green; non-English in the set's colour"><input type="checkbox" id="opt-eng"><span class="track" aria-hidden="true"></span>Indicate (non)English</label>
+            <label class="switch" title="Highlight the stressed syllable"><input type="checkbox" id="opt-stress"><span class="track" aria-hidden="true"></span>Highlight stress</label>
           </div>
           <div class="settings-row">
             <span class="practice-wrap" id="practice-wrap">
@@ -391,9 +397,18 @@
 
         <div class="actions">
           <button type="button" class="btn primary" id="new-word">New word</button>
+          <span class="read-wrap">
+            <button type="button" class="btn" id="read-word" title="Read the whole word aloud (synthetic voice)">▶ Read word</button>
+            <button type="button" class="btn slow" id="read-slow" aria-pressed="false" title="Read the word slowly">Slow</button>
+          </span>
           <button type="button" class="btn" id="play-each" title="Play the recording of each sound, one after another">▶ Sound by sound</button>
         </div>
-        <p class="hint">Click a sound to hear it · Space or Enter: new word · P: sound by sound · E: colour-code · S: highlight stress</p>
+        <div class="read-options">
+          <button type="button" class="toggle" id="engine-toggle">
+            <span class="t-lab">Reader</span><span class="stack"><span class="opt on" data-opt="espeak"><b>eSpeak</b> <small>instant</small></span><span class="opt" data-opt="natural"><b>Natural</b> <small>experimental</small></span></span><span class="swap" aria-hidden="true">⇄</span>
+          </button>
+        </div>
+        <p class="hint">Click a sound to hear it · Space or Enter: new word · W: read word · P: sound by sound · E: indicate (non)English · S: highlight stress</p>
       </div>
     </section>
 
@@ -453,6 +468,8 @@
       <summary>Audio credits</summary>
       <p>Recordings from <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a> (the ones used on Wikipedia&rsquo;s IPA pages), used under the licences shown. Click a file name for its page.</p>
       <ul id="credits-list"></ul>
+      <p>Whole-word reading (&ldquo;Read word&rdquo;): the <a href="https://github.com/espeak-ng/espeak-ng" target="_blank" rel="noopener">eSpeak NG</a> speech synthesizer, a synthetic voice, licensed under the <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener license">GNU GPL v3 or later</a>. Its browser build (<a href="https://github.com/ianmarmour/espeak-ng.js" target="_blank" rel="noopener">espeak-ng.js</a> 1.0.2) is loaded from jsDelivr only when you first press Read word. Sounds eSpeak can&rsquo;t make exactly are read as the nearest sound, and the page says so.</p>
+      <p>&ldquo;Natural&rdquo; reader (experimental, often inaccurate): <a href="https://github.com/DigitalPhonetics/IMS-Toucan" target="_blank" rel="noopener">ToucanTTS</a> by Florian Lux (IMS Toucan, University of Stuttgart), through the free <a href="https://huggingface.co/spaces/Flux9665/NeutralToucan" target="_blank" rel="noopener">NeutralToucan</a> demo on Hugging Face (MIT licence). When you use it, only the word&rsquo;s IPA is sent to that demo. It sleeps when unused, so the first reading can take a few minutes; if it isn&rsquo;t available, eSpeak reads the word instead.</p>
       <p id="credits-missing"></p>
     </details>
     </main>
@@ -580,7 +597,7 @@
       cvcvcv:  [['C',0],['V',0],['C',1],['V',1],['C',2],['V',2]],
       cvccvcv: [['C',0],['V',0],['C',0],['C',1],['V',1],['C',2],['V',2]]
     };
-    var state = { section: 'r', mode: 'cv', shape: 'cvcvcv', word: null, showEng: false, showStress: false, practice: [], parked: [], boost: 8, history: [] };
+    var state = { section: 'r', mode: 'cv', shape: 'cvcvcv', readSlow: false, readEngine: 'espeak', word: null, showEng: false, showStress: false, practice: [], parked: [], boost: 8, history: [] };
     /* parked: practice sounds that aren't in the current set, set aside and restored when you switch back */
 
     /* ===================== remember your settings across refreshes (this browser only) ===================== */
@@ -588,7 +605,7 @@
     function save(){
       try {
         localStorage.setItem(SAVE_KEY, JSON.stringify({
-          section: state.section, mode: state.mode, shape: state.shape, showEng: state.showEng, showStress: state.showStress,
+          section: state.section, mode: state.mode, shape: state.shape, readSlow: state.readSlow, readEngine: state.readEngine, showEng: state.showEng, showStress: state.showStress,
           practice: state.practice, parked: state.parked, boost: state.boost, history: state.history
         }));
       } catch (e) {}
@@ -601,6 +618,8 @@
       if (SECTIONS.hasOwnProperty(savedSet)) state.section = savedSet;   /* first: the checks below depend on it */
       if (d.mode === 'cv' || d.mode === 'any') state.mode = d.mode;
       if (SHAPES.hasOwnProperty(d.shape)) state.shape = d.shape;
+      state.readSlow = d.readSlow === true;
+      if (d.readEngine === 'espeak' || d.readEngine === 'natural') state.readEngine = d.readEngine;
       state.showEng = d.showEng === true;
       state.showStress = d.showStress === true;
       var b = Math.round(+d.boost);
@@ -957,6 +976,8 @@
       if (player) { player.pause(); player = null; }
       Array.prototype.forEach.call(document.querySelectorAll('.playing'), function(x){ x.classList.remove('playing'); });
       $('play-each').classList.remove('on');
+      $('read-word').classList.remove('on');
+      $('word').classList.remove('reading');
     }
     /* play one sound, marking `els` while it plays; resolves when it ends (or straight away if there's no recording) */
     function playOne(sym, els, run){
@@ -1022,6 +1043,251 @@
       $('credits-missing').textContent = none.length ? 'No recording found yet for: ' + none.join(' ') + '.' : '';
     }
 
+    /* ===================== whole-word reading: eSpeak NG (a synthetic voice), loaded only when first used =====================
+       eSpeak NG (GPL-3.0-or-later), browser build "espeak-ng" 1.0.2 from npm, served by jsDelivr.
+       Each sound maps to an eSpeak voice + phoneme code (worked out from eSpeak's own phoneme tables). The word is read in
+       as few runs as possible: American English where it can, other voices only for sounds English lacks. */
+    var READ = /*READ-DATA*/{"codes":{"p":[["en-us","p"],["ug","p"],["ro","p"],["ml","p"],["ca","p"],["smj","p"],["ar","p"],["gd","p"],["ja","p"]],"b":[["en-us","b"],["ug","b"],["ro","b"],["ml","b"],["ca","b"],["smj","b"],["ar","b"],["gd","b"],["ja","b"]],"m":[["en-us","m"],["ug","m"],["ro","m"],["ml","m"],["ca","m"],["smj","m"],["ar","m"],["gd","m"],["ja","m"]],"f":[["en-us","f"],["ug","f"],["ro","f"],["ml","f"],["smj","f"],["ar","f"],["gd","f"],["ja","f"]],"v":[["en-us","v"],["ug","v"],["ro","v"],["ml","v"],["ca","f"],["smj","v"],["ar","v"],["gd","v"],["ja","v"]],"θ":[["en-us","T"],["ug","T"],["ro","T"],["ml","T"],["ca","T"],["smj","T"],["ar","T"],["gd","T"],["ja","T"]],"ð":[["en-us","D"],["ug","D"],["ro","D"],["ml","D"],["ca","D"],["smj","D"],["ar","D"],["gd","D"],["ja","D"]],"t":[["en-us","t"],["ug","t"],["ro","t"],["ml","t"],["ca","t"],["smj","t"],["ar","t"],["gd","t"],["ja","t"]],"d":[["en-us","d"],["ug","d"],["ro","d"],["ml","d"],["ca","d"],["smj","d"],["ar","d"],["gd","d"],["ja","d"]],"s":[["en-us","s"],["ug","s"],["ro","s"],["ml","s"],["ca","s"],["smj","s"],["ar","s"],["gd","s"],["ja","s"]],"z":[["en-us","z"],["ug","z"],["ro","z"],["ml","z"],["ca","z"],["smj","z"],["ar","z"],["gd","z"],["ja","z"]],"n":[["en-us","n"],["ug","n"],["ro","n"],["ml","n"],["ca","n"],["smj","n"],["ar","n"],["gd","n"],["ja","n"]],"ʃ":[["en-us","S"],["ug","S"],["ro","S"],["ml","S"],["ca","S"],["smj","S"],["ar","S"],["gd","S"],["ja","S"]],"ʒ":[["en-us","Z"],["ug","Z"],["ro","Z"],["ml","Z"],["ca","Z"],["smj","Z"],["gd","Z"],["ja","Z"]],"k":[["en-us","k"],["ug","k"],["ro","k"],["ml","k"],["ca","k"],["smj","k"],["ar","k"],["gd","k"],["ja","k"]],"ɡ":[["en-us","g"],["ug","g"],["ro","g"],["ml","g"],["ca","g"],["smj","g"],["ar","g"],["gd","g"],["ja","g"]],"ŋ":[["en-us","N"],["ug","N"],["ro","N"],["ml","N"],["ca","N"],["smj","N"],["ar","N"],["gd","N"],["ja","N"]],"h":[["en-us","h"],["ug","h"],["ro","h"],["ml","h"],["ca","h"],["smj","h"],["ar","h"],["gd","h"],["ja","h"]],"tʃ":[["en-us","tS"],["ug","tS"],["ro","tS"],["ml","tS"],["ca","tS"],["smj","tS"],["ar","tS"],["gd","tS"],["ja","tS"]],"dʒ":[["en-us","dZ"],["ug","dZ"],["ro","dZ"],["ml","dZ"],["ca","dZ"],["smj","dZ"],["ar","dZ"],["gd","dZ"],["ja","dZ"]],"ɹ":[["en-us","r"],["ug","r"],["ar","r"],["gd","r"],["ja","r"]],"l":[["en-us","l"],["ug","l"],["ro","l"],["ml","l"],["ca","l"],["smj","l"],["ar","l"],["gd","l"],["ja","l"]],"j":[["en-us","j"],["ug","j"],["ro","j"],["ml","j"],["ca","j"],["smj","j"],["ar","j"],["gd","j"],["ja","j"]],"w":[["en-us","w"],["ug","w"],["ro","w"],["ml","w"],["ca","w"],["smj","w"],["ar","w"],["gd","w"],["ja","w"]],"i":[["en-us","i"],["ug","i"],["ro","i"],["ml","i"],["ca","i"],["smj","i"],["ar","i"],["gd","i"],["ja","i"]],"ɛ":[["en-us","E"],["ug","E"],["ro","E"],["ml","E"],["ca","E"],["smj","E"],["gd","E"]],"ɑ":[["en-us","A:"],["ug","A"],["smj","A"]],"u":[["en-us","u"],["ug","u"],["ro","u"],["ml","u"],["ca","u"],["smj","u"],["ar","u"],["gd","u"]],"ə":[["en-us","@"],["ro","@"],["ml","@"],["ca","@"],["smj","@"],["ar","@"],["gd","@"],["ja","@"]],"ɪ":[["en-us","I"],["ug","I"],["ml","I"],["smj","I"],["gd","I"]],"ʊ":[["en-us","U"],["ug","U"],["ro","U"],["ml","U"],["ca","U"],["smj","U"]],"ɚ":[["en-us","3"]],"ɸ":[["ja","p\\"]],"β":[["en-us","B"],["ug","B"],["ro","B"],["ml","B"],["ca","B"],["smj","B"],["ar","B"],["gd","B"],["ja","B"]],"ɱ":[["en-us","m"]],"p̼":[["en-us","p"]],"b̼":[["en-us","b"]],"t̪":[["en-us","t["],["ug","t["],["ro","t["],["ml","t["],["ca","t["],["smj","t["],["ar","t["],["gd","t["],["ja","t["]],"d̪":[["en-us","d["],["ug","d["],["ro","d["],["ml","d["],["ca","d["],["smj","d["],["ar","d["],["gd","d["],["ja","d["]],"n̪":[["gd","n["]],"ʈ":[["ml","t."]],"ɖ":[["ml","d."]],"ʂ":[["en-us","s."],["ug","s."],["ro","s."],["ml","s."],["ca","s."],["smj","s."],["ar","s."],["gd","s."],["ja","s."]],"ʑ":[["en-us","Z;"],["ug","Z;"],["ml","Z;"],["ca","Z;"],["smj","Z;"],["ar","Z;"],["gd","Z;"],["ja","Z;"]],"c":[["en-us","c"],["ug","c"],["ro","c"],["ml","c"],["ca","c"],["smj","c"],["ar","c"],["gd","c"],["ja","c"]],"ɟ":[["en-us","J"],["ug","J"],["ro","J"],["ml","J"],["ca","J"],["smj","J"],["ar","J"],["gd","J"],["ja","J"]],"x":[["en-us","x"],["ug","x"],["ro","x"],["ml","x"],["ca","x"],["smj","x"],["ar","x"],["gd","x"],["ja","x"]],"ɣ":[["en-us","Q"],["ug","Q"],["ro","Q"],["ml","Q"],["ca","Q"],["smj","Q"],["ar","Q"],["gd","Q"],["ja","Q"]],"q":[["en-us","q"],["ug","q"],["ro","q"],["ml","q"],["ca","q"],["smj","q"],["ar","q"],["gd","q"],["ja","q"]],"ɢ":[["ug","G"]],"ʁ":[["en-us","Q\""],["ug","Q\""],["ro","Q\""],["ml","Q\""],["ca","Q\""],["smj","Q\""],["ar","Q\""],["gd","Q\""],["ja","Q\""]],"ħ":[["ml","H"],["ar","H"]],"ʕ":[["ar","A"]],"ʔ":[["en-us","?"],["ug","?"],["ro","?"],["ml","?"],["ca","?"],["smj","?"],["ar","?"],["gd","?"],["ja","?"]],"ts":[["ug","ts"],["ro","ts"],["ca","ts"]],"k͡p":[["en-us","k|p"]],"ɡ͡b":[["en-us","g|b"]],"p͡t":[["en-us","p|t"]],"kʷ":[["en-us","k|w"]],"ɡʷ":[["en-us","g|w"]],"pʲ":[["ro","p;"]],"bʲ":[["ro","b;"]],"ʙ":[["en-us","b"]],"r":[["en-us","R2"],["ug","R2"],["ro","R2"],["ca","R2"],["smj","R2"]],"ɾ":[["en-us","*"],["ug","*"],["ro","*"],["ml","*"],["ca","*"],["smj","*"]],"ɭ":[["en-us","l."],["ug","l."],["ro","l."],["ml","l."],["ca","l."],["smj","l."],["ar","l."],["gd","l."],["ja","l."]],"ɫ":[["en-us","L"],["ug","L"],["ro","L"],["ml","L"],["ca","L"],["smj","L"],["ar","L"],["gd","L"],["ja","L"]],"ʋ":[["en-us","v#"],["ug","v#"],["ro","v#"],["ml","v#"],["ca","v#"],["smj","v#"],["ar","v#"],["gd","v#"],["ja","v#"]],"ɥ":[["ug","y"],["smj","y"],["ca","y"]],"e":[["en-us","e"],["ug","e"],["ro","e"],["ml","e"],["ca","e"],["smj","e"],["ar","e"],["gd","e"]],"a":[["ug","a"],["ro","a"],["ca","a"],["smj","a"],["ar","a"],["gd","a"]],"ɔ":[["en-us","O"],["ug","O"],["ro","O"],["ml","O"],["ca","O"],["smj","O"],["gd","O"]],"o":[["en-us","o"],["ug","o"],["ro","o"],["ml","o"],["ca","o"],["smj","o"],["ar","o"],["gd","o"]],"y":[["ug","y"],["ca","y"],["smj","y"]],"œ":[["ug","W"],["smj","W"]],"ʌ":[["en-us","V"],["ml","V"]],"ɯ":[["ug","@"],["gd","u-"]],"ʉ":[["smj","u-"]],"ɨ":[["ro","y"],["ml","y"]],"ɔ̃":[["en-us","O~"],["ml","O~"]],"ɛ̃":[["ml","E~"]],"ɑ̃":[["en-us","A~"]],"l̩":[["en-us","@L"]]},"approx":{"p̼":"p","b̼":"b","k͡p":"k + p","ɡ͡b":"g + b","p͡t":"p + t","ʙ":"b","l̩":"English syllabic l, as in “simple”","ɱ":"m","kʷ":"k + w","ɡʷ":"g + w","ɥ":"a quick [y]"}}/*END-READ-DATA*/;
+    var ESPEAK_URL = 'https://cdn.jsdelivr.net/npm/espeak-ng@1.0.2/dist/';
+    var engine = null;
+    function loadEngine(){
+      if (!engine) {
+        engine = Promise.all([
+          import(ESPEAK_URL + 'espeak-ng.js'),
+          fetch(ESPEAK_URL + 'espeak-ng.wasm').then(function(r){
+            if (!r.ok) throw new Error('download failed');
+            return r.arrayBuffer();
+          }).then(function(buf){ return WebAssembly.compile(buf); })
+        ]).then(function(parts){ return { create: parts[0].default, compiled: parts[1] }; });
+        engine.catch(function(){ engine = null; });   /* let a later click try again */
+      }
+      return engine;
+    }
+    /* one eSpeak run -> WAV bytes */
+    function speakRun(eng, voice, phonemes, speed){
+      var errs = [];
+      return eng.create({
+        arguments: ['-v', voice, '-s', String(speed), '-w', '/out.wav', '[[' + phonemes + ']]'],
+        instantiateWasm: function(imports, done){
+          WebAssembly.instantiate(eng.compiled, imports).then(function(inst){ done(inst, eng.compiled); });
+          return {};
+        },
+        print: function(){}, printErr: function(t){ errs.push(t); }
+      }).then(function(m){
+        var wav = m.FS.readFile('/out.wav');
+        if (!wav || wav.length < 100) throw new Error(errs.join(' ') || 'no audio');
+        return wav;
+      });
+    }
+    /* split the word into runs: each run uses one voice; fewest runs, English preferred */
+    function planRuns(word){
+      var n = word.length, voices = [], best = [], from = [];
+      word.forEach(function(s){
+        var opts = READ.codes[s.sym] || [['en-us', 'h']];
+        voices.push(opts);
+      });
+      /* dynamic programming over the voice used at each sound */
+      for (var i = 0; i < n; i++) {
+        best.push({}); from.push({});
+        voices[i].forEach(function(o, k){
+          var v = o[0], cost = (v === 'en-us' ? 0 : 0.01) + k * 0.001;
+          if (i === 0) { best[i][v] = 1 + cost; return; }
+          var bestPrev = null, bestVal = Infinity;
+          Object.keys(best[i - 1]).forEach(function(pv){
+            var val = best[i - 1][pv] + (pv === v ? 0 : 1) + cost;
+            if (val < bestVal) { bestVal = val; bestPrev = pv; }
+          });
+          best[i][v] = bestVal; from[i][v] = bestPrev;
+        });
+      }
+      var v = Object.keys(best[n - 1]).reduce(function(a, b){ return best[n - 1][a] <= best[n - 1][b] ? a : b; });
+      var chosen = [];
+      for (var j = n - 1; j >= 0; j--) { chosen[j] = v; v = from[j][v]; }
+      /* group into runs; the stress mark goes right before the stressed syllable's vowel (eSpeak's convention) */
+      var stressSyl = -1;
+      word.forEach(function(s, i){ if (s.stressed) stressSyl = s.syl != null ? s.syl : Math.floor(i / 2); });
+      var runs = [];
+      word.forEach(function(s, i){
+        var voice = chosen[i], code = voices[i].filter(function(o){ return o[0] === voice; })[0][1];
+        var syl = s.syl != null ? s.syl : Math.floor(i / 2);
+        var parts = [];
+        if (s.type === 'V' && syl === stressSyl) parts.push("'");
+        parts.push(code);
+        if (!runs.length || runs[runs.length - 1].voice !== voice) runs.push({ voice: voice, codes: [] });
+        Array.prototype.push.apply(runs[runs.length - 1].codes, parts);
+      });
+      runs.forEach(function(r){ r.phonemes = r.codes.join('|').replace(/\|?'\|?/g, "'"); });
+      return runs;
+    }
+    /* join the runs' audio (trimming the silence eSpeak puts around each run) into one WAV */
+    function joinWavs(wavs){
+      var rate = 22050, pieces = [];
+      wavs.forEach(function(w, idx){
+        var dv = new DataView(w.buffer, w.byteOffset, w.byteLength), off = 12, dataOff = -1, dataLen = 0;
+        while (off + 8 <= w.byteLength) {
+          var id = String.fromCharCode(w[off], w[off + 1], w[off + 2], w[off + 3]), len = dv.getUint32(off + 4, true);
+          if (id === 'fmt ') rate = dv.getUint32(off + 12, true);
+          if (id === 'data') { dataOff = off + 8; dataLen = Math.min(len, w.byteLength - off - 8); break; }
+          off += 8 + len + (len & 1);
+        }
+        if (dataOff < 0) return;
+        var samples = new Int16Array(w.buffer.slice(w.byteOffset + dataOff, w.byteOffset + dataOff + (dataLen & ~1)));
+        var a = 0, b = samples.length, quiet = 250, keep = Math.round(rate * 0.012);
+        if (idx > 0) { while (a < b && Math.abs(samples[a]) < quiet) a++; a = Math.max(0, a - keep); }
+        if (idx < wavs.length - 1) { while (b > a && Math.abs(samples[b - 1]) < quiet) b--; b = Math.min(samples.length, b + keep); }
+        pieces.push(samples.subarray(a, b));
+      });
+      var total = pieces.reduce(function(t, x){ return t + x.length; }, 0);
+      var out = new DataView(new ArrayBuffer(44 + total * 2));
+      function str(o, t){ for (var i = 0; i < t.length; i++) out.setUint8(o + i, t.charCodeAt(i)); }
+      str(0, 'RIFF'); out.setUint32(4, 36 + total * 2, true); str(8, 'WAVE'); str(12, 'fmt ');
+      out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
+      out.setUint32(24, rate, true); out.setUint32(28, rate * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true);
+      str(36, 'data'); out.setUint32(40, total * 2, true);
+      var o = 44;
+      pieces.forEach(function(x){ for (var i = 0; i < x.length; i++, o += 2) out.setInt16(o, x[i], true); });
+      return new Blob([out.buffer], { type: 'audio/wav' });
+    }
+    /* ---------- the natural voice (beta): ToucanTTS through the free NeutralToucan demo on Hugging Face ----------
+       Only the word's IPA is sent. The demo sleeps when unused, so the first reading can take minutes. */
+    var TOUCAN_SPACE = 'Flux9665/NeutralToucan', TOUCAN_HOST = 'https://flux9665-neutraltoucan.hf.space';
+    /* the demo sleeps when unused: check its status, nudge it awake, and wait until it's running */
+    function waitForSpace(onStatus){
+      return fetch('https://huggingface.co/api/spaces/' + TOUCAN_SPACE).then(function(r){ return r.json(); }).then(function(d){
+        var stage = (d.runtime && d.runtime.stage) || '';
+        if (stage === 'RUNNING') return;
+        if (/ERROR|PAUSED|STOPPED|NO_APP|DELETED/.test(stage)) throw new Error(stage);
+        if (stage === 'SLEEPING') fetch(TOUCAN_HOST + '/', { mode: 'no-cors' }).catch(function(){});   /* a visit wakes it */
+        if (onStatus) onStatus({ status: 'waking', stage: stage });
+        return new Promise(function(ok){ setTimeout(ok, 5000); }).then(function(){ return waitForSpace(onStatus); });
+      });
+    }
+    /* stress mark right before the stressed vowel, as ToucanTTS's examples write it */
+    function naturalIpa(w){
+      var stressSyl = -1;
+      w.forEach(function(s, i){ if (s.stressed) stressSyl = s.syl != null ? s.syl : Math.floor(i / 2); });
+      return w.map(function(s, i){
+        var syl = s.syl != null ? s.syl : Math.floor(i / 2);
+        return (s.type === 'V' && syl === stressSyl ? 'ˈ' : '') + s.sym;
+      }).join('');
+    }
+    function withTimeout(promise, ms){
+      return Promise.race([promise, new Promise(function(_, fail){ setTimeout(function(){ fail(new Error('timeout')); }, ms); })]);
+    }
+    /* Gradio's plain web API: start a job, then read its result (no cookies, no client library) */
+    function speakNatural(w, onStatus){
+      return withTimeout(waitForSpace(onStatus).then(function(){
+        if (onStatus) onStatus({ status: 'generating' });
+        return fetch(TOUCAN_HOST + '/gradio_api/call/predict', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ data: [naturalIpa(w), 0.5, false, null] })
+        });
+      }).then(function(r){
+        if (!r.ok) throw new Error('request failed');
+        return r.json();
+      }).then(function(job){
+        return fetch(TOUCAN_HOST + '/gradio_api/call/predict/' + job.event_id).then(function(r){ return r.text(); });
+      }).then(function(text){
+        var m = text.match(/event:\s*complete\s*\ndata:\s*(.+)/);
+        if (!m) throw new Error('generation failed');
+        var f = JSON.parse(m[1])[0], url = f && (f.url || f.path);
+        if (!url) throw new Error('no audio');
+        return fetch(url).then(function(r){ if (!r.ok) throw new Error('audio download failed'); return r.blob(); })
+          .then(function(b){ return new Blob([b], { type: 'audio/wav' }); });
+      }), 240000);
+    }
+
+    /* ---------- playback that still works after a long wait (audio is unlocked at the click) ---------- */
+    var actx = null;
+    function unlockAudio(){
+      try {
+        if (!actx) { var C = window.AudioContext || window.webkitAudioContext; if (C) actx = new C(); }
+        if (actx && actx.state === 'suspended') actx.resume();
+      } catch (e) {}
+    }
+    function playBlob(blob, rate, onEnd){
+      var a = new Audio(URL.createObjectURL(blob));
+      a.playbackRate = rate; a.preservesPitch = true;
+      a.addEventListener('ended', onEnd);
+      player = a;
+      var t = a.play();
+      if (!t || !t.catch) return;
+      t.catch(function(){
+        /* too long since the click for plain <audio>: play through the unlocked AudioContext instead */
+        if (!actx) return onEnd();
+        blob.arrayBuffer().then(function(buf){ return actx.decodeAudioData(buf); }).then(function(audio){
+          var src = actx.createBufferSource();
+          src.buffer = audio; src.playbackRate.value = rate;
+          src.connect(actx.destination);
+          src.onended = onEnd;
+          player = { pause: function(){ try { src.stop(); } catch (e) {} } };
+          src.start();
+        }).catch(onEnd);
+      });
+    }
+
+    var readCache = {};
+    function readWord(){
+      var w = state.word, btn = $('read-word'), info = $('sym-info');
+      if (!w) return;
+      stopAudio();
+      unlockAudio();
+      var run = playRun, natural = state.readEngine === 'natural';
+      var speed = state.readSlow ? 95 : 150, variant = '+f3';   /* eSpeak's female voice */
+      var approx = w.filter(function(s){ return READ.approx[s.sym]; }).map(function(s){ return s.sym + ' as ' + READ.approx[s.sym]; });
+      function say(t){ if (run === playRun && w === state.word) info.textContent = t; }
+
+      function viaESpeak(prefix){
+        var key = 'espeak|' + asText(w) + '|' + speed + variant;
+        if (readCache[key]) return Promise.resolve({ blob: readCache[key], rate: 1, note: prefix + espeakNote() });
+        if (!engine) say((prefix || '') + 'Loading the speech engine (about 18 MB, first time only)…');
+        return loadEngine().then(function(eng){
+          var runs = planRuns(w), out = [];
+          return runs.reduce(function(chain, r){
+            return chain.then(function(){ return speakRun(eng, r.voice + variant, r.phonemes, speed).then(function(wav){ out.push(wav); }); });
+          }, Promise.resolve()).then(function(){
+            var blob = joinWavs(out);
+            readCache[key] = blob;
+            return { blob: blob, rate: 1, note: (prefix || '') + espeakNote() };
+          });
+        });
+      }
+      function espeakNote(){
+        return 'Read by eSpeak (a synthetic voice)' + (approx.length ? '. Approximate: ' + approx.join(', ') : '') + '.';
+      }
+      function viaNatural(){
+        var key = 'natural|' + asText(w);
+        var rate = state.readSlow ? 0.75 : 1;
+        var note = 'Experimental natural voice: often inaccurate, so check sounds against the recordings.';
+        if (readCache[key]) return Promise.resolve({ blob: readCache[key], rate: rate, note: note });
+        say('Connecting to the natural voice…');
+        return speakNatural(w, function(st){
+          var s = (st && st.status) || '';
+          if (/sleep|build|start|wak/i.test(s)) say('Waking up the natural voice’s free server. The first time can take a few minutes…');
+          else if (s === 'generating') say('Generating with the natural voice…');
+        }).then(function(blob){
+          readCache[key] = blob;
+          return { blob: blob, rate: rate, note: note };
+        }, function(){
+          /* asleep for too long, busy, or gone: fall back */
+          return viaESpeak('The natural voice isn’t available right now, so this is eSpeak. ');
+        });
+      }
+
+      btn.classList.add('loading');
+      (natural ? viaNatural() : viaESpeak('')).then(function(r){
+        btn.classList.remove('loading');
+        if (run !== playRun || w !== state.word) return;   /* a new word or another sound since */
+        info.textContent = r.note;
+        btn.classList.add('on');
+        $('word').classList.add('reading');
+        playBlob(r.blob, r.rate, function(){ btn.classList.remove('on'); $('word').classList.remove('reading'); });
+      }, function(){
+        btn.classList.remove('loading');
+        say('Couldn’t load the speech engine. Check your connection and try again.');
+      });
+    }
+
     /* ===================== actions ===================== */
     function newWord(){
       state.word = makeWord();   /* the highlight switches stay as they are */
@@ -1070,6 +1336,9 @@
       showOption($('mode-toggle'), state.mode);
       var closed = state.shape === 'cvccvcv';
       showOption($('shape-toggle'), state.shape);
+      var natural = state.readEngine === 'natural';
+      showOption($('engine-toggle'), state.readEngine);
+      $('engine-toggle').title = natural ? 'Switch to eSpeak: instant, built into the page' : 'Switch to the natural voice: experimental, slow and often inaccurate (runs on a free Hugging Face demo)';
       $('shape-toggle').setAttribute('aria-label', 'Word shape: ' + (closed ? 'CVCCVCV, as in older quizzes' : 'CVCVCV, as in the 2026 quiz') + '. Switch');
       $('shape-toggle').title = closed ? 'Switch to CVCVCV: the 2026 quiz format' : 'Switch to CVCCVCV: the format of older quizzes';
       $('mode-toggle').setAttribute('aria-label', 'English sounds: ' + (any ? 'any 2' : '1 consonant and 1 vowel') + '. Switch');
@@ -1090,6 +1359,11 @@
       });
     });
     /* English: one button switches 1 C + 1 V <-> any 2 */
+    /* Reader: eSpeak <-> Natural (experimental) */
+    $('engine-toggle').addEventListener('click', function(){
+      state.readEngine = state.readEngine === 'espeak' ? 'natural' : 'espeak';
+      drawToggles(); save();
+    });
     /* Shape: CVCVCV <-> CVCCVCV */
     $('shape-toggle').addEventListener('click', function(){
       state.shape = state.shape === 'cvcvcv' ? 'cvccvcv' : 'cvcvcv';
@@ -1119,7 +1393,7 @@
       }
       /* clicking outside the picker closes it, except on the settings (Set, English, switches),
          so you can change them with the picker still open */
-      if (!$('picker').hidden && !e.target.closest('#picker, #practice-open, .settings-row, [data-sec-toggle]')) openPicker(false);
+      if (!$('picker').hidden && !e.target.closest('#picker, #practice-open, .settings-row, .read-options, [data-sec-toggle]')) openPicker(false);
     });
 
     $('practice-open').addEventListener('click', function(){ openPicker($('picker').hidden); });
@@ -1129,6 +1403,12 @@
     $('boost').addEventListener('input', function(e){ state.boost = +e.target.value; $('boost-out').textContent = state.boost + '×'; });
     $('boost').addEventListener('change', function(){ drawBoostNote(); newWord(); });
     $('new-word').addEventListener('click', newWord);
+    $('read-word').addEventListener('click', function(){ if ($('read-word').classList.contains('on')) stopAudio(); else readWord(); });
+    $('read-slow').addEventListener('click', function(){
+      state.readSlow = !state.readSlow;
+      $('read-slow').setAttribute('aria-pressed', String(state.readSlow));
+      save();
+    });
     $('play-each').addEventListener('click', function(){ if ($('play-each').classList.contains('on')) stopAudio(); else playEach(); });
     $('opt-eng').addEventListener('change', function(e){ state.showEng = e.target.checked; drawHighlights(); });
     $('opt-stress').addEventListener('change', function(e){ state.showStress = e.target.checked; drawHighlights(); });
@@ -1139,10 +1419,12 @@
       else if (e.key === 'e' || e.key === 'E') { state.showEng = !state.showEng; drawHighlights(); }
       else if (e.key === 's' || e.key === 'S') { state.showStress = !state.showStress; drawHighlights(); }
       else if (e.key === 'p' || e.key === 'P') { playEach(); }
+      else if (e.key === 'w' || e.key === 'W') { readWord(); }
     });
 
     load();
     $('boost').value = state.boost;
+    $('read-slow').setAttribute('aria-pressed', String(state.readSlow));
     buildCharts();
     drawToggles();
     drawSection();
