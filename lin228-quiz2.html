@@ -1046,8 +1046,9 @@
     /* ===================== whole-word reading: eSpeak NG (a synthetic voice), loaded only when first used =====================
        eSpeak NG (GPL-3.0-or-later), browser build "espeak-ng" 1.0.2 from npm, served by jsDelivr.
        Each sound maps to an eSpeak voice + phoneme code (worked out from eSpeak's own phoneme tables). The word is read in
-       as few runs as possible: American English where it can, other voices only for sounds English lacks. */
-    var READ = /*READ-DATA*/{"codes":{"p":[["en-us","p"],["ug","p"],["ro","p"],["ml","p"],["ca","p"],["smj","p"],["ar","p"],["gd","p"],["ja","p"]],"b":[["en-us","b"],["ug","b"],["ro","b"],["ml","b"],["ca","b"],["smj","b"],["ar","b"],["gd","b"],["ja","b"]],"m":[["en-us","m"],["ug","m"],["ro","m"],["ml","m"],["ca","m"],["smj","m"],["ar","m"],["gd","m"],["ja","m"]],"f":[["en-us","f"],["ug","f"],["ro","f"],["ml","f"],["smj","f"],["ar","f"],["gd","f"],["ja","f"]],"v":[["en-us","v"],["ug","v"],["ro","v"],["ml","v"],["ca","f"],["smj","v"],["ar","v"],["gd","v"],["ja","v"]],"θ":[["en-us","T"],["ug","T"],["ro","T"],["ml","T"],["ca","T"],["smj","T"],["ar","T"],["gd","T"],["ja","T"]],"ð":[["en-us","D"],["ug","D"],["ro","D"],["ml","D"],["ca","D"],["smj","D"],["ar","D"],["gd","D"],["ja","D"]],"t":[["en-us","t"],["ug","t"],["ro","t"],["ml","t"],["ca","t"],["smj","t"],["ar","t"],["gd","t"],["ja","t"]],"d":[["en-us","d"],["ug","d"],["ro","d"],["ml","d"],["ca","d"],["smj","d"],["ar","d"],["gd","d"],["ja","d"]],"s":[["en-us","s"],["ug","s"],["ro","s"],["ml","s"],["ca","s"],["smj","s"],["ar","s"],["gd","s"],["ja","s"]],"z":[["en-us","z"],["ug","z"],["ro","z"],["ml","z"],["ca","z"],["smj","z"],["ar","z"],["gd","z"],["ja","z"]],"n":[["en-us","n"],["ug","n"],["ro","n"],["ml","n"],["ca","n"],["smj","n"],["ar","n"],["gd","n"],["ja","n"]],"ʃ":[["en-us","S"],["ug","S"],["ro","S"],["ml","S"],["ca","S"],["smj","S"],["ar","S"],["gd","S"],["ja","S"]],"ʒ":[["en-us","Z"],["ug","Z"],["ro","Z"],["ml","Z"],["ca","Z"],["smj","Z"],["gd","Z"],["ja","Z"]],"k":[["en-us","k"],["ug","k"],["ro","k"],["ml","k"],["ca","k"],["smj","k"],["ar","k"],["gd","k"],["ja","k"]],"ɡ":[["en-us","g"],["ug","g"],["ro","g"],["ml","g"],["ca","g"],["smj","g"],["ar","g"],["gd","g"],["ja","g"]],"ŋ":[["en-us","N"],["ug","N"],["ro","N"],["ml","N"],["ca","N"],["smj","N"],["ar","N"],["gd","N"],["ja","N"]],"h":[["en-us","h"],["ug","h"],["ro","h"],["ml","h"],["ca","h"],["smj","h"],["ar","h"],["gd","h"],["ja","h"]],"tʃ":[["en-us","tS"],["ug","tS"],["ro","tS"],["ml","tS"],["ca","tS"],["smj","tS"],["ar","tS"],["gd","tS"],["ja","tS"]],"dʒ":[["en-us","dZ"],["ug","dZ"],["ro","dZ"],["ml","dZ"],["ca","dZ"],["smj","dZ"],["ar","dZ"],["gd","dZ"],["ja","dZ"]],"ɹ":[["en-us","r"],["ug","r"],["ar","r"],["gd","r"],["ja","r"]],"l":[["en-us","l"],["ug","l"],["ro","l"],["ml","l"],["ca","l"],["smj","l"],["ar","l"],["gd","l"],["ja","l"]],"j":[["en-us","j"],["ug","j"],["ro","j"],["ml","j"],["ca","j"],["smj","j"],["ar","j"],["gd","j"],["ja","j"]],"w":[["en-us","w"],["ug","w"],["ro","w"],["ml","w"],["ca","w"],["smj","w"],["ar","w"],["gd","w"],["ja","w"]],"i":[["en-us","i"],["ug","i"],["ro","i"],["ml","i"],["ca","i"],["smj","i"],["ar","i"],["gd","i"],["ja","i"]],"ɛ":[["en-us","E"],["ug","E"],["ro","E"],["ml","E"],["ca","E"],["smj","E"],["gd","E"]],"ɑ":[["en-us","A:"],["ug","A"],["smj","A"]],"u":[["en-us","u"],["ug","u"],["ro","u"],["ml","u"],["ca","u"],["smj","u"],["ar","u"],["gd","u"]],"ə":[["en-us","@"],["ro","@"],["ml","@"],["ca","@"],["smj","@"],["ar","@"],["gd","@"],["ja","@"]],"ɪ":[["en-us","I"],["ug","I"],["ml","I"],["smj","I"],["gd","I"]],"ʊ":[["en-us","U"],["ug","U"],["ro","U"],["ml","U"],["ca","U"],["smj","U"]],"ɚ":[["en-us","3"]],"ɸ":[["ja","p\\"]],"β":[["en-us","B"],["ug","B"],["ro","B"],["ml","B"],["ca","B"],["smj","B"],["ar","B"],["gd","B"],["ja","B"]],"ɱ":[["en-us","m"]],"p̼":[["en-us","p"]],"b̼":[["en-us","b"]],"t̪":[["en-us","t["],["ug","t["],["ro","t["],["ml","t["],["ca","t["],["smj","t["],["ar","t["],["gd","t["],["ja","t["]],"d̪":[["en-us","d["],["ug","d["],["ro","d["],["ml","d["],["ca","d["],["smj","d["],["ar","d["],["gd","d["],["ja","d["]],"n̪":[["gd","n["]],"ʈ":[["ml","t."]],"ɖ":[["ml","d."]],"ʂ":[["en-us","s."],["ug","s."],["ro","s."],["ml","s."],["ca","s."],["smj","s."],["ar","s."],["gd","s."],["ja","s."]],"ʑ":[["en-us","Z;"],["ug","Z;"],["ml","Z;"],["ca","Z;"],["smj","Z;"],["ar","Z;"],["gd","Z;"],["ja","Z;"]],"c":[["en-us","c"],["ug","c"],["ro","c"],["ml","c"],["ca","c"],["smj","c"],["ar","c"],["gd","c"],["ja","c"]],"ɟ":[["en-us","J"],["ug","J"],["ro","J"],["ml","J"],["ca","J"],["smj","J"],["ar","J"],["gd","J"],["ja","J"]],"x":[["en-us","x"],["ug","x"],["ro","x"],["ml","x"],["ca","x"],["smj","x"],["ar","x"],["gd","x"],["ja","x"]],"ɣ":[["en-us","Q"],["ug","Q"],["ro","Q"],["ml","Q"],["ca","Q"],["smj","Q"],["ar","Q"],["gd","Q"],["ja","Q"]],"q":[["en-us","q"],["ug","q"],["ro","q"],["ml","q"],["ca","q"],["smj","q"],["ar","q"],["gd","q"],["ja","q"]],"ɢ":[["ug","G"]],"ʁ":[["en-us","Q\""],["ug","Q\""],["ro","Q\""],["ml","Q\""],["ca","Q\""],["smj","Q\""],["ar","Q\""],["gd","Q\""],["ja","Q\""]],"ħ":[["ml","H"],["ar","H"]],"ʕ":[["ar","A"]],"ʔ":[["en-us","?"],["ug","?"],["ro","?"],["ml","?"],["ca","?"],["smj","?"],["ar","?"],["gd","?"],["ja","?"]],"ts":[["ug","ts"],["ro","ts"],["ca","ts"]],"k͡p":[["en-us","k|p"]],"ɡ͡b":[["en-us","g|b"]],"p͡t":[["en-us","p|t"]],"kʷ":[["en-us","k|w"]],"ɡʷ":[["en-us","g|w"]],"pʲ":[["ro","p;"]],"bʲ":[["ro","b;"]],"ʙ":[["en-us","b"]],"r":[["en-us","R2"],["ug","R2"],["ro","R2"],["ca","R2"],["smj","R2"]],"ɾ":[["en-us","*"],["ug","*"],["ro","*"],["ml","*"],["ca","*"],["smj","*"]],"ɭ":[["en-us","l."],["ug","l."],["ro","l."],["ml","l."],["ca","l."],["smj","l."],["ar","l."],["gd","l."],["ja","l."]],"ɫ":[["en-us","L"],["ug","L"],["ro","L"],["ml","L"],["ca","L"],["smj","L"],["ar","L"],["gd","L"],["ja","L"]],"ʋ":[["en-us","v#"],["ug","v#"],["ro","v#"],["ml","v#"],["ca","v#"],["smj","v#"],["ar","v#"],["gd","v#"],["ja","v#"]],"ɥ":[["ug","y"],["smj","y"],["ca","y"]],"e":[["en-us","e"],["ug","e"],["ro","e"],["ml","e"],["ca","e"],["smj","e"],["ar","e"],["gd","e"]],"a":[["ug","a"],["ro","a"],["ca","a"],["smj","a"],["ar","a"],["gd","a"]],"ɔ":[["en-us","O"],["ug","O"],["ro","O"],["ml","O"],["ca","O"],["smj","O"],["gd","O"]],"o":[["en-us","o"],["ug","o"],["ro","o"],["ml","o"],["ca","o"],["smj","o"],["ar","o"],["gd","o"]],"y":[["ug","y"],["ca","y"],["smj","y"]],"œ":[["ug","W"],["smj","W"]],"ʌ":[["en-us","V"],["ml","V"]],"ɯ":[["ug","@"],["gd","u-"]],"ʉ":[["smj","u-"]],"ɨ":[["ro","y"],["ml","y"]],"ɔ̃":[["en-us","O~"],["ml","O~"]],"ɛ̃":[["ml","E~"]],"ɑ̃":[["en-us","A~"]],"l̩":[["en-us","@L"]]},"approx":{"p̼":"p","b̼":"b","k͡p":"k + p","ɡ͡b":"g + b","p͡t":"p + t","ʙ":"b","l̩":"English syllabic l, as in “simple”","ɱ":"m","kʷ":"k + w","ɡʷ":"g + w","ɥ":"a quick [y]"}}/*END-READ-DATA*/;
+       as few runs as possible: American English where it can, other voices only for sounds English lacks.
+       Malayalam's V (ʌ) and y (ɨ) aren't listed: unstressed, they shrink to almost nothing (5 and 20 ms). */
+    var READ = /*READ-DATA*/{"codes":{"p":[["en-us","p"],["ug","p"],["ro","p"],["ml","p"],["ca","p"],["smj","p"],["ar","p"],["gd","p"],["ja","p"]],"b":[["en-us","b"],["ug","b"],["ro","b"],["ml","b"],["ca","b"],["smj","b"],["ar","b"],["gd","b"],["ja","b"]],"m":[["en-us","m"],["ug","m"],["ro","m"],["ml","m"],["ca","m"],["smj","m"],["ar","m"],["gd","m"],["ja","m"]],"f":[["en-us","f"],["ug","f"],["ro","f"],["ml","f"],["smj","f"],["ar","f"],["gd","f"],["ja","f"]],"v":[["en-us","v"],["ug","v"],["ro","v"],["ml","v"],["ca","f"],["smj","v"],["ar","v"],["gd","v"],["ja","v"]],"θ":[["en-us","T"],["ug","T"],["ro","T"],["ml","T"],["ca","T"],["smj","T"],["ar","T"],["gd","T"],["ja","T"]],"ð":[["en-us","D"],["ug","D"],["ro","D"],["ml","D"],["ca","D"],["smj","D"],["ar","D"],["gd","D"],["ja","D"]],"t":[["en-us","t"],["ug","t"],["ro","t"],["ml","t"],["ca","t"],["smj","t"],["ar","t"],["gd","t"],["ja","t"]],"d":[["en-us","d"],["ug","d"],["ro","d"],["ml","d"],["ca","d"],["smj","d"],["ar","d"],["gd","d"],["ja","d"]],"s":[["en-us","s"],["ug","s"],["ro","s"],["ml","s"],["ca","s"],["smj","s"],["ar","s"],["gd","s"],["ja","s"]],"z":[["en-us","z"],["ug","z"],["ro","z"],["ml","z"],["ca","z"],["smj","z"],["ar","z"],["gd","z"],["ja","z"]],"n":[["en-us","n"],["ug","n"],["ro","n"],["ml","n"],["ca","n"],["smj","n"],["ar","n"],["gd","n"],["ja","n"]],"ʃ":[["en-us","S"],["ug","S"],["ro","S"],["ml","S"],["ca","S"],["smj","S"],["ar","S"],["gd","S"],["ja","S"]],"ʒ":[["en-us","Z"],["ug","Z"],["ro","Z"],["ml","Z"],["ca","Z"],["smj","Z"],["gd","Z"],["ja","Z"]],"k":[["en-us","k"],["ug","k"],["ro","k"],["ml","k"],["ca","k"],["smj","k"],["ar","k"],["gd","k"],["ja","k"]],"ɡ":[["en-us","g"],["ug","g"],["ro","g"],["ml","g"],["ca","g"],["smj","g"],["ar","g"],["gd","g"],["ja","g"]],"ŋ":[["en-us","N"],["ug","N"],["ro","N"],["ml","N"],["ca","N"],["smj","N"],["ar","N"],["gd","N"],["ja","N"]],"h":[["en-us","h"],["ug","h"],["ro","h"],["ml","h"],["ca","h"],["smj","h"],["ar","h"],["gd","h"],["ja","h"]],"tʃ":[["en-us","tS"],["ug","tS"],["ro","tS"],["ml","tS"],["ca","tS"],["smj","tS"],["ar","tS"],["gd","tS"],["ja","tS"]],"dʒ":[["en-us","dZ"],["ug","dZ"],["ro","dZ"],["ml","dZ"],["ca","dZ"],["smj","dZ"],["ar","dZ"],["gd","dZ"],["ja","dZ"]],"ɹ":[["en-us","r"],["ug","r"],["ar","r"],["gd","r"],["ja","r"]],"l":[["en-us","l"],["ug","l"],["ro","l"],["ml","l"],["ca","l"],["smj","l"],["ar","l"],["gd","l"],["ja","l"]],"j":[["en-us","j"],["ug","j"],["ro","j"],["ml","j"],["ca","j"],["smj","j"],["ar","j"],["gd","j"],["ja","j"]],"w":[["en-us","w"],["ug","w"],["ro","w"],["ml","w"],["ca","w"],["smj","w"],["ar","w"],["gd","w"],["ja","w"]],"i":[["en-us","i"],["ug","i"],["ro","i"],["ml","i"],["ca","i"],["smj","i"],["ar","i"],["gd","i"],["ja","i"]],"ɛ":[["en-us","E"],["ug","E"],["ro","E"],["ml","E"],["ca","E"],["smj","E"],["gd","E"]],"ɑ":[["en-us","A:"],["ug","A"],["smj","A"]],"u":[["en-us","u"],["ug","u"],["ro","u"],["ml","u"],["ca","u"],["smj","u"],["ar","u"],["gd","u"]],"ə":[["en-us","@"],["ro","@"],["ml","@"],["ca","@"],["smj","@"],["ar","@"],["gd","@"],["ja","@"]],"ɪ":[["en-us","I"],["ug","I"],["ml","I"],["smj","I"],["gd","I"]],"ʊ":[["en-us","U"],["ug","U"],["ro","U"],["ml","U"],["ca","U"],["smj","U"]],"ɚ":[["en-us","3"]],"ɸ":[["ja","p\\"]],"β":[["en-us","B"],["ug","B"],["ro","B"],["ml","B"],["ca","B"],["smj","B"],["ar","B"],["gd","B"],["ja","B"]],"ɱ":[["en-us","m"]],"p̼":[["en-us","p"]],"b̼":[["en-us","b"]],"t̪":[["en-us","t["],["ug","t["],["ro","t["],["ml","t["],["ca","t["],["smj","t["],["ar","t["],["gd","t["],["ja","t["]],"d̪":[["en-us","d["],["ug","d["],["ro","d["],["ml","d["],["ca","d["],["smj","d["],["ar","d["],["gd","d["],["ja","d["]],"n̪":[["gd","n["]],"ʈ":[["ml","t."]],"ɖ":[["ml","d."]],"ʂ":[["en-us","s."],["ug","s."],["ro","s."],["ml","s."],["ca","s."],["smj","s."],["ar","s."],["gd","s."],["ja","s."]],"ʑ":[["en-us","Z;"],["ug","Z;"],["ml","Z;"],["ca","Z;"],["smj","Z;"],["ar","Z;"],["gd","Z;"],["ja","Z;"]],"c":[["en-us","c"],["ug","c"],["ro","c"],["ml","c"],["ca","c"],["smj","c"],["ar","c"],["gd","c"],["ja","c"]],"ɟ":[["en-us","J"],["ug","J"],["ro","J"],["ml","J"],["ca","J"],["smj","J"],["ar","J"],["gd","J"],["ja","J"]],"x":[["en-us","x"],["ug","x"],["ro","x"],["ml","x"],["ca","x"],["smj","x"],["ar","x"],["gd","x"],["ja","x"]],"ɣ":[["en-us","Q"],["ug","Q"],["ro","Q"],["ml","Q"],["ca","Q"],["smj","Q"],["ar","Q"],["gd","Q"],["ja","Q"]],"q":[["en-us","q"],["ug","q"],["ro","q"],["ml","q"],["ca","q"],["smj","q"],["ar","q"],["gd","q"],["ja","q"]],"ɢ":[["ug","G"]],"ʁ":[["en-us","Q\""],["ug","Q\""],["ro","Q\""],["ml","Q\""],["ca","Q\""],["smj","Q\""],["ar","Q\""],["gd","Q\""],["ja","Q\""]],"ħ":[["ml","H"],["ar","H"]],"ʕ":[["ar","A"]],"ʔ":[["en-us","?"],["ug","?"],["ro","?"],["ml","?"],["ca","?"],["smj","?"],["ar","?"],["gd","?"],["ja","?"]],"ts":[["ug","ts"],["ro","ts"],["ca","ts"]],"k͡p":[["en-us","k|p"]],"ɡ͡b":[["en-us","g|b"]],"p͡t":[["en-us","p|t"]],"kʷ":[["en-us","k|w"]],"ɡʷ":[["en-us","g|w"]],"pʲ":[["ro","p;"]],"bʲ":[["ro","b;"]],"ʙ":[["en-us","b"]],"r":[["en-us","R2"],["ug","R2"],["ro","R2"],["ca","R2"],["smj","R2"]],"ɾ":[["en-us","*"],["ug","*"],["ro","*"],["ml","*"],["ca","*"],["smj","*"]],"ɭ":[["en-us","l."],["ug","l."],["ro","l."],["ml","l."],["ca","l."],["smj","l."],["ar","l."],["gd","l."],["ja","l."]],"ɫ":[["en-us","L"],["ug","L"],["ro","L"],["ml","L"],["ca","L"],["smj","L"],["ar","L"],["gd","L"],["ja","L"]],"ʋ":[["en-us","v#"],["ug","v#"],["ro","v#"],["ml","v#"],["ca","v#"],["smj","v#"],["ar","v#"],["gd","v#"],["ja","v#"]],"ɥ":[["ug","y"],["smj","y"],["ca","y"]],"e":[["en-us","e"],["ug","e"],["ro","e"],["ml","e"],["ca","e"],["smj","e"],["ar","e"],["gd","e"]],"a":[["ug","a"],["ro","a"],["ca","a"],["smj","a"],["ar","a"],["gd","a"]],"ɔ":[["en-us","O"],["ug","O"],["ro","O"],["ml","O"],["ca","O"],["smj","O"],["gd","O"]],"o":[["en-us","o"],["ug","o"],["ro","o"],["ml","o"],["ca","o"],["smj","o"],["ar","o"],["gd","o"]],"y":[["ug","y"],["ca","y"],["smj","y"]],"œ":[["ug","W"],["smj","W"]],"ʌ":[["en-us","V"]],"ɯ":[["ug","@"],["gd","u-"]],"ʉ":[["smj","u-"]],"ɨ":[["ro","y"]],"ɔ̃":[["en-us","O~"],["ml","O~"]],"ɛ̃":[["ml","E~"]],"ɑ̃":[["en-us","A~"]],"l̩":[["en-us","@L"]]},"approx":{"p̼":"p","b̼":"b","k͡p":"k + p","ɡ͡b":"g + b","p͡t":"p + t","ʙ":"b","l̩":"English syllabic l, as in “simple”","ɱ":"m","kʷ":"k + w","ɡʷ":"g + w","ɥ":"a quick [y]"}}/*END-READ-DATA*/;
     var ESPEAK_URL = 'https://cdn.jsdelivr.net/npm/espeak-ng@1.0.2/dist/';
     var engine = null;
     function loadEngine(){
@@ -1065,15 +1066,16 @@
     }
     /* one eSpeak run -> WAV bytes */
     function speakRun(eng, voice, phonemes, speed){
-      var errs = [];
-      return eng.create({
+      var errs = [], failed;
+      var stuck = new Promise(function(_, fail){ failed = fail; });   /* the engine won't start (e.g. out of memory): fail, don't hang */
+      return Promise.race([stuck, eng.create({
         arguments: ['-v', voice, '-s', String(speed), '-w', '/out.wav', '[[' + phonemes + ']]'],
         instantiateWasm: function(imports, done){
-          WebAssembly.instantiate(eng.compiled, imports).then(function(inst){ done(inst, eng.compiled); });
+          WebAssembly.instantiate(eng.compiled, imports).then(function(inst){ done(inst, eng.compiled); }, failed);
           return {};
         },
         print: function(){}, printErr: function(t){ errs.push(t); }
-      }).then(function(m){
+      })]).then(function(m){
         var wav = m.FS.readFile('/out.wav');
         if (!wav || wav.length < 100) throw new Error(errs.join(' ') || 'no audio');
         return wav;
@@ -1117,36 +1119,326 @@
         Array.prototype.push.apply(runs[runs.length - 1].codes, parts);
       });
       runs.forEach(function(r){ r.phonemes = r.codes.join('|').replace(/\|?'\|?/g, "'"); });
+      runs.voices = chosen;   /* the voice of each sound */
       return runs;
     }
-    /* join the runs' audio (trimming the silence eSpeak puts around each run) into one WAV */
+    /* WAV bytes -> {x: 16-bit samples, rate}; and back */
+    function pcm(w){
+      var dv = new DataView(w.buffer, w.byteOffset, w.byteLength), off = 12, rate = 22050;
+      while (off + 8 <= w.byteLength) {
+        var id = String.fromCharCode(w[off], w[off + 1], w[off + 2], w[off + 3]), len = dv.getUint32(off + 4, true);
+        if (id === 'fmt ') rate = dv.getUint32(off + 12, true);
+        if (id === 'data') {
+          var n = Math.min(len, w.byteLength - off - 8) & ~1;
+          return { x: new Int16Array(w.buffer.slice(w.byteOffset + off + 8, w.byteOffset + off + 8 + n)), rate: rate };
+        }
+        off += 8 + len + (len & 1);
+      }
+      return null;
+    }
+    function wavBlob(x, rate){
+      var out = new DataView(new ArrayBuffer(44 + x.length * 2));
+      function str(o, t){ for (var i = 0; i < t.length; i++) out.setUint8(o + i, t.charCodeAt(i)); }
+      str(0, 'RIFF'); out.setUint32(4, 36 + x.length * 2, true); str(8, 'WAVE'); str(12, 'fmt ');
+      out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
+      out.setUint32(24, rate, true); out.setUint32(28, rate * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true);
+      str(36, 'data'); out.setUint32(40, x.length * 2, true);
+      for (var i = 0; i < x.length; i++) out.setInt16(44 + 2 * i, x[i], true);
+      return new Blob([out.buffer], { type: 'audio/wav' });
+    }
+    /* join the runs' audio (trimming the silence eSpeak puts around each run) into one WAV.
+       Only a fallback now: runs read separately each sound like a little sentence (see spliceReadings). */
     function joinWavs(wavs){
       var rate = 22050, pieces = [];
       wavs.forEach(function(w, idx){
-        var dv = new DataView(w.buffer, w.byteOffset, w.byteLength), off = 12, dataOff = -1, dataLen = 0;
-        while (off + 8 <= w.byteLength) {
-          var id = String.fromCharCode(w[off], w[off + 1], w[off + 2], w[off + 3]), len = dv.getUint32(off + 4, true);
-          if (id === 'fmt ') rate = dv.getUint32(off + 12, true);
-          if (id === 'data') { dataOff = off + 8; dataLen = Math.min(len, w.byteLength - off - 8); break; }
-          off += 8 + len + (len & 1);
-        }
-        if (dataOff < 0) return;
-        var samples = new Int16Array(w.buffer.slice(w.byteOffset + dataOff, w.byteOffset + dataOff + (dataLen & ~1)));
-        var a = 0, b = samples.length, quiet = 250, keep = Math.round(rate * 0.012);
-        if (idx > 0) { while (a < b && Math.abs(samples[a]) < quiet) a++; a = Math.max(0, a - keep); }
-        if (idx < wavs.length - 1) { while (b > a && Math.abs(samples[b - 1]) < quiet) b--; b = Math.min(samples.length, b + keep); }
-        pieces.push(samples.subarray(a, b));
+        var a = pcm(w);
+        if (!a) return;
+        rate = a.rate;
+        var samples = a.x, from = 0, to = samples.length, quiet = 250, keep = Math.round(rate * 0.012);
+        if (idx > 0) { while (from < to && Math.abs(samples[from]) < quiet) from++; from = Math.max(0, from - keep); }
+        if (idx < wavs.length - 1) { while (to > from && Math.abs(samples[to - 1]) < quiet) to--; to = Math.min(samples.length, to + keep); }
+        pieces.push(samples.subarray(from, to));
       });
-      var total = pieces.reduce(function(t, x){ return t + x.length; }, 0);
-      var out = new DataView(new ArrayBuffer(44 + total * 2));
-      function str(o, t){ for (var i = 0; i < t.length; i++) out.setUint8(o + i, t.charCodeAt(i)); }
-      str(0, 'RIFF'); out.setUint32(4, 36 + total * 2, true); str(8, 'WAVE'); str(12, 'fmt ');
-      out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
-      out.setUint32(24, rate, true); out.setUint32(28, rate * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true);
-      str(36, 'data'); out.setUint32(40, total * 2, true);
-      var o = 44;
-      pieces.forEach(function(x){ for (var i = 0; i < x.length; i++, o += 2) out.setInt16(o, x[i], true); });
-      return new Blob([out.buffer], { type: 'audio/wav' });
+      var x = new Int16Array(pieces.reduce(function(t, p){ return t + p.length; }, 0)), o = 0;
+      pieces.forEach(function(p){ x.set(p, o); o += p.length; });
+      return wavBlob(x, rate);
+    }
+
+    /* ---------- several voices in one word ----------
+       Read separately, each voice's part was a little sentence of its own, and eSpeak lengthens and raises the last
+       syllable of every sentence: in words that needed 2+ voices the stress came out wrong about half the time, with
+       pitch jumps at the joins. Instead each voice reads the WHOLE word with the right stress (borrowing its nearest
+       sounds for the ones it lacks), and each sound is cut from the reading in its own voice (see cutAt); the pieces
+       overlap by up to 20 ms (crossfade). */
+    var NEAR = {   /* nearest sounds, tried in order; only their timing matters, as that part is cut away */
+      'ɸ':['f','p','β'], 'β':['v','b'], 'ɱ':['m'], 'p̼':['p'], 'b̼':['b'], 't̪':['t'], 'd̪':['d'], 'n̪':['n'],
+      'ʈ':['t̪','t'], 'ɖ':['d̪','d'], 'ʂ':['ʃ','s'], 'ʑ':['ʒ','z'], 'c':['k','tʃ'], 'ɟ':['ɡ','dʒ'], 'x':['h','k'], 'ɣ':['ɡ','v'],
+      'q':['k'], 'ɢ':['ɡ','q'], 'ʁ':['ɣ','ɹ'], 'ħ':['h','x'], 'ʕ':['ħ','h','ʔ'], 'ʔ':['t'], 'ts':['tʃ','s','t'],
+      'k͡p':['k','p'], 'ɡ͡b':['ɡ','b'], 'p͡t':['p','t'], 'kʷ':['k'], 'ɡʷ':['ɡ'], 'pʲ':['p'], 'bʲ':['b'], 'ʙ':['b'],
+      'r':['ɾ','ɹ','l'], 'ɾ':['r','d'], 'ɭ':['l'], 'ɫ':['l'], 'ʋ':['v','w'], 'ɥ':['j','w'],
+      'f':['v','p'], 'v':['f','b'], 'θ':['f','t','s'], 'ð':['d','z'], 'z':['s'], 'ʃ':['s'], 'ʒ':['ʃ','z'], 'ɡ':['k'], 'ŋ':['n'], 'h':['x'],
+      'tʃ':['ʃ','t'], 'dʒ':['ʒ','d'], 'ɹ':['ɾ','r','l'], 'j':['i'], 'w':['u'],
+      'i':['ɪ','e'], 'ɛ':['e','ɛ̃'], 'ɑ':['a','ɔ','ʌ'], 'u':['ʊ','o'], 'ə':['ɛ','e','a'], 'ɪ':['i','e'], 'ʊ':['u','o'], 'ɚ':['ə','ɛ'],
+      'e':['ɛ','i'], 'a':['ɑ','ɛ'], 'ɔ':['o','ɑ'], 'o':['ɔ','u'], 'y':['i','u'], 'œ':['ɛ','ə'], 'ʌ':['ə','ɑ'], 'ɯ':['u','ɨ','ə'],
+      'ʉ':['u','y'], 'ɨ':['ɪ','i','ə'], 'ɔ̃':['ɔ','o'], 'ɛ̃':['ɛ','e'], 'ɑ̃':['ɑ','a'], 'l̩':['ə']
+    };
+    function codeIn(sym, voice){
+      var o = (READ.codes[sym] || []).filter(function(c){ return c[0] === voice; })[0];
+      return o ? o[1] : null;
+    }
+    function standIn(sym, voice, type){
+      var c = codeIn(sym, voice), queue = (NEAR[sym] || []).slice(), seen = {};
+      while (!c && queue.length) {
+        var s = queue.shift();
+        if (seen[s]) continue;
+        seen[s] = true;
+        c = codeIn(s, voice);
+        Array.prototype.push.apply(queue, NEAR[s] || []);
+      }
+      (type === 'V' ? ['a', 'e', 'i', 'ə'] : ['t', 'k', 'p', 's']).forEach(function(s){ c = c || codeIn(s, voice); });
+      return c || (type === 'V' ? 'a' : 't');
+    }
+    function sylIndex(w, i){ return w[i].syl != null ? w[i].syl : Math.floor(i / 2); }
+    /* the whole word in one voice, the stress mark right before the stressed vowel */
+    function wordIn(w, voice){
+      var stressSyl = -1;
+      w.forEach(function(s, i){ if (s.stressed) stressSyl = sylIndex(w, i); });
+      return w.map(function(s, i){
+        return (s.type === 'V' && sylIndex(w, i) === stressSyl ? "'" : '') + standIn(s.sym, voice, s.type);
+      }).join('|').replace(/\|'/g, "'");
+    }
+
+    /* every 5 ms: level below 1 kHz (dB) and pitch (Hz; 0 = unvoiced, by the YIN method) */
+    function biquad(x, high, f0, rate){
+      var w = 2 * Math.PI * f0 / rate, cs = Math.cos(w), al = Math.sin(w) / Math.SQRT2, a0 = 1 + al;
+      var b0 = (high ? 1 + cs : 1 - cs) / 2, b1 = high ? -(1 + cs) : 1 - cs, a1 = -2 * cs, a2 = 1 - al;
+      var y = new Float32Array(x.length), x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+      for (var i = 0; i < x.length; i++) {
+        var v = (b0 * x[i] + b1 * x1 + b0 * x2 - a1 * y1 - a2 * y2) / a0;
+        x2 = x1; x1 = x[i]; y2 = y1; y1 = v; y[i] = v;
+      }
+      return y;
+    }
+    function frames(a){
+      var rate = a.rate, n = a.x.length, x = new Float32Array(n);
+      for (var i = 0; i < n; i++) x[i] = a.x[i] / 32768;
+      var low = biquad(biquad(x, false, 1000, rate), true, 80, rate);
+      var hop = Math.round(rate * 0.005), win = Math.round(rate * 0.025);
+      /* pitch is found on a copy at half the rate: a quarter of the work, and the band is far below the new limit */
+      var lp = biquad(low, false, 1000, rate), m = Math.floor(n / 2), y = new Float32Array(m), r2 = rate / 2;
+      for (var i2 = 0; i2 < m; i2++) y[i2] = lp[2 * i2];
+      var w2 = Math.round(win / 2), tmin = Math.floor(r2 / 500), tmax = Math.ceil(r2 / 75);
+      var fr = [], d = new Float32Array(tmax + 2), maxLow = -200;
+      for (var c0 = 0; c0 + win < n; c0 += hop) {
+        var e = 0;
+        for (var j = c0; j < c0 + win; j++) e += low[j] * low[j];
+        fr.push({ t: (c0 + win / 2) / rate, low: 10 * Math.log10(e / win + 1e-12), f0: 0, c: Math.round(c0 / 2) });
+        maxLow = Math.max(maxLow, fr[fr.length - 1].low);
+      }
+      fr.forEach(function(f){
+        var c = f.c;
+        /* pitch only where a vowel could be (vowels are within 30 dB of the loudest frame) */
+        if (f.low > -60 && f.low > maxLow - 40 && c + w2 + tmax + 1 < m) {
+          var cum = 0, best = 1, bestT = 0;
+          for (var tau = 1; tau <= tmax + 1; tau++) {
+            var s = 0;
+            for (var k = c; k < c + w2; k++) { var df = y[k] - y[k + tau]; s += df * df; }
+            cum += s;
+            d[tau] = cum > 0 ? s * tau / cum : 1;
+          }
+          for (var t2 = tmin; t2 <= tmax; t2++) {
+            if (d[t2] < 0.15 && d[t2] <= d[t2 - 1] && d[t2] <= d[t2 + 1]) { best = d[t2]; bestT = t2; break; }
+            if (d[t2] < best) { best = d[t2]; bestT = t2; }
+          }
+          if (bestT > tmin && bestT < tmax && best < 0.3) {
+            var y0 = d[bestT - 1], y1 = d[bestT], y2 = d[bestT + 1], den = y0 - 2 * y1 + y2;
+            f.f0 = r2 / (bestT + (den ? 0.5 * (y0 - y2) / den : 0));
+          }
+        }
+      });
+      /* drop octave errors, then a median of 5 */
+      var f0s = fr.map(function(f){ return f.f0; }).filter(Boolean).sort(function(p, q){ return p - q; });
+      var med = f0s.length ? f0s[Math.floor(f0s.length / 2)] : 200;
+      fr.forEach(function(f){ if (f.f0 > med * 1.8 || f.f0 < med / 1.8) f.f0 = 0; });
+      var raw = fr.map(function(f){ return f.f0; });
+      fr.forEach(function(f, i){
+        if (!raw[i]) return;
+        var v = raw.slice(Math.max(0, i - 2), i + 3).filter(Boolean).sort(function(p, q){ return p - q; });
+        f.f0 = v[Math.floor(v.length / 2)];
+      });
+      return fr;
+    }
+    /* the vowels: the loudest voiced stretches, ranked by prominence, height and width (up to 3, in time order) */
+    function vowelsOf(fr){
+      var n = fr.length, maxLow = -200;
+      fr.forEach(function(f){ if (f.low > maxLow) maxLow = f.low; });
+      var floor = maxLow - 60;
+      var s = fr.map(function(f){ return f.f0 > 0 && f.low > maxLow - 30 ? f.low : floor; });
+      var sm = s.map(function(v, i){ var t = 0, c = 0; for (var j = i - 2; j <= i + 2; j++) if (j >= 0 && j < n) { t += s[j]; c++; } return t / c; });
+      function lowest(i, j){ var m = i; for (var q = i; q <= j; q++) if (sm[q] < sm[m]) m = q; return m; }
+      var peaks = [];
+      for (var i = 1; i < n - 1; i++) {
+        if (!(sm[i] > maxLow - 45 && sm[i] >= sm[i - 1] && sm[i] > sm[i + 1])) continue;
+        var l = sm[i], r = sm[i], w = 0, a, b, q;
+        for (a = i - 1; a >= 0 && sm[a] <= sm[i]; a--) if (sm[a] < l) l = sm[a];
+        if (a < 0) l = Math.min(l, floor);
+        for (b = i + 1; b < n && sm[b] <= sm[i]; b++) if (sm[b] < r) r = sm[b];
+        if (b >= n) r = Math.min(r, floor);
+        for (q = i; q >= 0 && sm[q] > sm[i] - 6; q--) w++;
+        for (q = i + 1; q < n && sm[q] > sm[i] - 6; q++) w++;
+        var prom = sm[i] - Math.max(l, r);
+        peaks.push({ i: i, prom: prom, rank: Math.min(prom, 15) + 0.5 * (sm[i] - maxLow) + 40 * Math.min(w * 0.005, 0.08) });
+      }
+      peaks.sort(function(p, q2){ return q2.rank - p.rank; });
+      var chosen = [];
+      peaks.forEach(function(p){ if (chosen.length < 3 && p.prom >= 1 && chosen.every(function(c){ return Math.abs(c.i - p.i) >= 12; })) chosen.push(p); });
+      chosen.sort(function(p, q2){ return p.i - q2.i; });
+      return chosen.map(function(c, j){
+        var lo = j > 0 ? lowest(chosen[j - 1].i, c.i) : 0, hi = j < chosen.length - 1 ? lowest(c.i, chosen[j + 1].i) : n - 1;
+        var a2 = c.i, b2 = c.i;
+        while (a2 - 1 > lo && sm[a2 - 1] > sm[c.i] - 6 && fr[a2 - 1].f0 > 0) a2--;
+        while (b2 + 1 < hi && sm[b2 + 1] > sm[c.i] - 6 && fr[b2 + 1].f0 > 0) b2++;
+        return { t: fr[c.i].t, a: fr[a2].t, b: fr[b2].t, prom: c.prom };
+      }).filter(function(v){ return v.prom >= 2; });
+    }
+    /* where the sound is: from the first to the last frame within 35 dB of the loudest */
+    function speechSpan(fr){
+      var mx = -200;
+      fr.forEach(function(f){ if (f.low > mx) mx = f.low; });
+      var on = fr.filter(function(f){ return f.low > mx - 35; });
+      return [on[0].t, on[on.length - 1].t];
+    }
+    /* the point between two consonants where the spectrum changes most (6 bands, 5 ms steps) */
+    function fft(re, im){
+      var n = re.length, i, j, t;
+      for (i = 1, j = 0; i < n; i++) { var bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+      for (var len = 2; len <= n; len <<= 1) {
+        var ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang);
+        for (i = 0; i < n; i += len) {
+          for (var k = 0, cr = 1, ci = 0; k < len / 2; k++) {
+            var p = i + k, q = p + len / 2, vr = re[q] * cr - im[q] * ci, vi = re[q] * ci + im[q] * cr;
+            re[q] = re[p] - vr; im[q] = im[p] - vi; re[p] += vr; im[p] += vi;
+            t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
+          }
+        }
+      }
+    }
+    function changePoint(a, t0, t1){
+      var rate = a.rate, N = 512, hop = Math.round(rate * 0.005), fr = [];
+      var bands = [[100, 400], [400, 800], [800, 1500], [1500, 2500], [2500, 4000], [4000, 7000]];
+      for (var c = 0; c + N < a.x.length; c += hop) {
+        var t = (c + N / 2) / rate;
+        if (t < t0) continue;
+        if (t > t1) break;
+        var re = new Float32Array(N), im = new Float32Array(N);
+        for (var j = 0; j < N; j++) re[j] = a.x[c + j] / 32768 * (0.5 - 0.5 * Math.cos(2 * Math.PI * j / (N - 1)));
+        fft(re, im);
+        fr.push({ t: t, b: bands.map(function(bd){
+          var e = 0;
+          for (var k = Math.floor(bd[0] * N / rate); k < Math.ceil(bd[1] * N / rate); k++) e += re[k] * re[k] + im[k] * im[k];
+          return 10 * Math.log10(e + 1e-10);
+        }) });
+      }
+      var W = 3, best = -1, at = (t0 + t1) / 2;
+      for (var i = W; i < fr.length - W; i++) {
+        var dist = 0;
+        for (var k2 = 0; k2 < 6; k2++) { var l = 0, r = 0; for (var q = 1; q <= W; q++) { l += fr[i - q].b[k2]; r += fr[i + q - 1].b[k2]; } dist += Math.abs(l - r) / W; }
+        var pos = (i - W) / Math.max(1, fr.length - 2 * W), score = dist * (1 - 0.5 * Math.abs(pos - 0.5));   /* favour the middle */
+        if (score > best) { best = score; at = fr[i].t; }
+      }
+      return at;
+    }
+    /* one voice's reading: its vowels (if one is missing, the others are labelled by where they fall in a complete reading) */
+    function landmarks(a, ref){
+      var fr = frames(a), v = vowelsOf(fr), span = speechSpan(fr);
+      if (v.length === 3) return { v: v, span: span };
+      if (!ref || !v.length) return null;
+      var labels = v.map(function(x){
+        var rel = (x.t - span[0]) / (span[1] - span[0]), best = 0, bd = Infinity;
+        ref.v.forEach(function(r, k){ var d = Math.abs((r.t - ref.span[0]) / (ref.span[1] - ref.span[0]) - rel); if (d < bd) { bd = d; best = k; } });
+        return best;
+      });
+      if (labels.some(function(k, i){ return i > 0 && k <= labels[i - 1]; })) return null;
+      var full = [];
+      v.forEach(function(x, i){ full[labels[i]] = x; });
+      return { v: full, span: span };
+    }
+    /* the time of the cut before sound i in one reading (NaN if a vowel it needs wasn't found). Next to a vowel, the cut
+       sits at the vowel's edge when the vowel's voice can say the consonant too (the vowel stays whole), and 25 ms inside
+       the vowel when it can't (the consonant keeps its transitions) */
+    function cutAt(w, i, a, lm, voices){
+      if (w[i - 1].type === 'C' && w[i].type === 'C') {
+        var j = sylIndex(w, i - 1);
+        return lm.v[j] && lm.v[j + 1] ? changePoint(a, lm.v[j].b, lm.v[j + 1].a) : NaN;
+      }
+      var vi = w[i].type === 'V' ? i : i - 1, ci = vi === i ? i - 1 : i, v = lm.v[sylIndex(w, vi)];
+      if (!v) return NaN;
+      var into = Math.min(codeIn(w[ci].sym, voices[vi]) ? 0 : 0.025, 0.3 * (v.b - v.a));
+      return vi === i ? v.a + into : v.b - into;
+    }
+    /* voices: the voice of each sound; readings: {voice: {x, rate}} of the whole word.
+       Returns {x, rate, joins: where the pieces meet (samples)}, or null */
+    function spliceReadings(w, voices, readings){
+      var names = Object.keys(readings), lms = {}, ref = null, runs = [];
+      names.forEach(function(v){ lms[v] = landmarks(readings[v]); if (lms[v] && !ref) ref = lms[v]; });
+      names.forEach(function(v){ if (!lms[v]) lms[v] = landmarks(readings[v], ref); });
+      if (names.some(function(v){ return !lms[v]; })) return null;
+      voices.forEach(function(v, i){ if (!runs.length || runs[runs.length - 1].voice !== v) runs.push({ voice: v, from: i, to: i }); else runs[runs.length - 1].to = i; });
+      var rate = readings[names[0]].rate, ok = true;
+      /* each run's piece of its own reading */
+      runs.forEach(function(r, k){
+        var a = readings[r.voice], lm = lms[r.voice];
+        r.s0 = k ? Math.round(cutAt(w, r.from, a, lm, voices) * rate) : 0;
+        r.s1 = k < runs.length - 1 ? Math.round(cutAt(w, r.to + 1, a, lm, voices) * rate) : a.x.length;
+        if (isNaN(r.s0) || isNaN(r.s1) || r.s1 - r.s0 < rate * 0.01) ok = false;
+      });
+      if (!ok) return null;
+      /* crossfade at each join: 20 ms, or less where a piece is short */
+      runs.forEach(function(r, k){ if (k) r.xf = 2 * Math.floor(Math.min(rate * 0.02, (runs[k - 1].s1 - runs[k - 1].s0) / 2, (r.s1 - r.s0) / 2) / 2); });
+      var out = [], joins = [], maxShift = Math.round(rate / 120);
+      runs.forEach(function(r, k){
+        var a = readings[r.voice], nextHalf = k < runs.length - 1 ? runs[k + 1].xf / 2 : 0;
+        var end = k < runs.length - 1 ? Math.min(a.x.length, r.s1 + nextHalf) : a.x.length, from = r.s0;
+        if (k) {
+          /* start where this piece's waveform best matches the end of the last one (within a pitch period), then crossfade */
+          var xf = r.xf, L = out.length, base = r.s0 - xf / 2, bestR = -Infinity, shift = 0;
+          for (var sh = -maxShift; sh <= maxShift; sh++) {
+            var cc = 0, e1 = 0, e2 = 0;
+            for (var j = 0; j < xf; j++) { var u = out[L - xf + j], v = a.x[base + sh + j] || 0; cc += u * v; e1 += u * u; e2 += v * v; }
+            var rr = cc / Math.sqrt(e1 * e2 + 1e-9);
+            if (rr > bestR) { bestR = rr; shift = sh; }
+          }
+          base += shift;
+          for (var q = 0; q < xf; q++) {
+            var g = (q + 0.5) / xf;
+            out[L - xf + q] = out[L - xf + q] * Math.cos(0.5 * Math.PI * g) + (a.x[base + q] || 0) * Math.sin(0.5 * Math.PI * g);
+          }
+          joins.push(L - xf / 2);
+          from = base + xf;
+        }
+        for (var q2 = from; q2 < end; q2++) out.push(a.x[q2] || 0);
+      });
+      var x = new Int16Array(out.length);
+      for (var i = 0; i < out.length; i++) x[i] = Math.max(-32768, Math.min(32767, Math.round(out[i])));
+      return { x: x, rate: rate, joins: joins };
+    }
+    /* the word as one recording: one voice if it can; otherwise each voice reads the whole word and the parts are spliced */
+    function readESpeak(eng, w, speed, variant){
+      var runs = planRuns(w), readings = {};
+      function inTurn(list, fn){ return list.reduce(function(chain, x){ return chain.then(function(){ return fn(x); }); }, Promise.resolve()); }
+      function separately(){
+        var wavs = [];
+        return inTurn(runs, function(r){ return speakRun(eng, r.voice + variant, r.phonemes, speed).then(function(wav){ wavs.push(wav); }); })
+          .then(function(){ return joinWavs(wavs); });
+      }
+      if (runs.length === 1) return separately();
+      var voices = runs.voices.filter(function(v, i, all){ return all.indexOf(v) === i; });
+      return inTurn(voices, function(v){
+        return speakRun(eng, v + variant, wordIn(w, v), speed).then(function(wav){ readings[v] = pcm(wav); });
+      }).then(function(){
+        var a = spliceReadings(w, runs.voices, readings);
+        return a ? wavBlob(a.x, a.rate) : separately();   /* a reading's vowels not found (rare): the runs on their own */
+      });
     }
     /* ---------- the natural voice (beta): ToucanTTS through the free NeutralToucan demo on Hugging Face ----------
        Only the word's IPA is sent. The demo sleeps when unused, so the first reading can take minutes. */
@@ -1243,11 +1535,7 @@
         if (readCache[key]) return Promise.resolve({ blob: readCache[key], rate: 1, note: prefix + espeakNote() });
         if (!engine) say((prefix || '') + 'Loading the speech engine (about 18 MB, first time only)…');
         return loadEngine().then(function(eng){
-          var runs = planRuns(w), out = [];
-          return runs.reduce(function(chain, r){
-            return chain.then(function(){ return speakRun(eng, r.voice + variant, r.phonemes, speed).then(function(wav){ out.push(wav); }); });
-          }, Promise.resolve()).then(function(){
-            var blob = joinWavs(out);
+          return readESpeak(eng, w, speed, variant).then(function(blob){
             readCache[key] = blob;
             return { blob: blob, rate: 1, note: (prefix || '') + espeakNote() };
           });
