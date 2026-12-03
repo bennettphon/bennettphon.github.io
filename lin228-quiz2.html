@@ -211,6 +211,8 @@
     .read-group .slow[aria-pressed="true"]{background:var(--current-bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--blue)}
     .read-group .toggle{grid-column:1 / -1;justify-content:center;border-radius:0 0 10px 10px;padding:6px 10px;font-size:.8rem}
     .btn.loading{opacity:.7;cursor:progress}
+    .btn.each{display:inline-flex;flex-direction:column;align-items:center;gap:5px}
+    .btn.each small{font:500 .72rem/1 Inter,sans-serif;color:var(--muted)}
     /* audio credits, at the foot of the page */
     .credits{margin-top:20px;color:rgba(255,255,255,.78);font-size:.8rem;line-height:1.55}
     .credits summary{cursor:pointer;font-weight:600;color:#fff}
@@ -404,7 +406,7 @@
               <span class="t-lab">Reader</span><span class="stack"><span class="opt on" data-opt="espeak"><b>eSpeak</b> <small>okay baseline</small></span><span class="opt" data-opt="natural"><b>Natural</b> <small>very bad for now</small></span></span><span class="swap" aria-hidden="true">⇄</span>
             </button>
           </div>
-          <button type="button" class="btn" id="play-each" title="Play the recording of each sound, one after another">▶ Sound by sound</button>
+          <button type="button" class="btn each" id="play-each" title="Play the recording of each sound, one after another. More accurate than Read word for the sounds themselves"><span>▶ Sound by sound</span><small>recordings · more accurate</small></button>
         </div>
         <p class="hint">Click a sound to hear it · Space or Enter: new word · W: read word · P: sound by sound · E: indicate (non)English · S: highlight stress</p>
       </div>
@@ -466,7 +468,7 @@
       <summary>Audio credits</summary>
       <p>Recordings from <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a> (the ones used on Wikipedia&rsquo;s IPA pages), used under the licences shown. Click a file name for its page.</p>
       <ul id="credits-list"></ul>
-      <p>Whole-word reading (&ldquo;Read word&rdquo;): the <a href="https://github.com/espeak-ng/espeak-ng" target="_blank" rel="noopener">eSpeak NG</a> speech synthesizer, a synthetic voice, licensed under the <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener license">GNU GPL v3 or later</a>. Its browser build (<a href="https://github.com/ianmarmour/espeak-ng.js" target="_blank" rel="noopener">espeak-ng.js</a> 1.0.2) is loaded from jsDelivr only when you first press Read word. Sounds eSpeak can&rsquo;t make exactly are read as the nearest sound, and the page says so.</p>
+      <p>Whole-word reading (&ldquo;Read word&rdquo;): the <a href="https://github.com/espeak-ng/espeak-ng" target="_blank" rel="noopener">eSpeak NG</a> speech synthesizer, a synthetic voice, licensed under the <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener license">GNU GPL v3 or later</a>. Its browser build (<a href="https://github.com/ianmarmour/espeak-ng.js" target="_blank" rel="noopener">espeak-ng.js</a> 1.0.2) is loaded from jsDelivr only when you first press Read word. Sounds eSpeak can&rsquo;t make exactly are read as the nearest sound: <span id="credits-approx"></span>.</p>
       <p>&ldquo;Natural&rdquo; reader (very bad for now: the sounds are often wrong, and it mostly ignores stress, so the page raises and lengthens the stressed vowel afterwards): <a href="https://github.com/DigitalPhonetics/IMS-Toucan" target="_blank" rel="noopener">ToucanTTS</a> by Florian Lux (IMS Toucan, University of Stuttgart), through the free <a href="https://huggingface.co/spaces/Flux9665/NeutralToucan" target="_blank" rel="noopener">NeutralToucan</a> demo on Hugging Face (MIT licence). When you use it, only the word&rsquo;s IPA is sent to that demo. It sleeps when unused, so the first reading can take a few minutes; if it isn&rsquo;t available, eSpeak reads the word instead.</p>
       <p id="credits-missing"></p>
     </details>
@@ -1003,6 +1005,7 @@
     /* the word's six recordings one after another (separate sounds, not a spoken word) */
     function playEach(){
       stopAudio();
+      $('sym-info').textContent = '';
       var run = playRun, slots = $('word').querySelectorAll('button.slot'), i = 0;
       $('play-each').classList.add('on');
       (function next(){
@@ -1038,6 +1041,7 @@
         var sym = b.getAttribute('data-ph');
         if (!hasAudio(sym) && none.indexOf(sym) < 0) none.push(sym);
       });
+      $('credits-approx').textContent = Object.keys(READ.approx).map(function(sym){ return sym + ' as ' + READ.approx[sym]; }).join('; ');
       $('credits-missing').textContent = none.length ? 'No recording found yet for: ' + none.join(' ') + '.' : '';
     }
 
@@ -1636,23 +1640,18 @@
       unlockAudio();
       var run = playRun, natural = state.readEngine === 'natural';
       var speed = state.readSlow ? 95 : 150, variant = '+f3';   /* eSpeak's female voice */
-      var approx = w.filter(function(s){ return READ.approx[s.sym]; }).map(function(s){ return s.sym + ' as ' + READ.approx[s.sym]; });
       function say(t){ if (run === playRun && w === state.word) info.textContent = t; }
 
       function viaESpeak(prefix){
         var key = 'espeak|' + asText(w) + '|' + speed + variant;
-        if (readCache[key]) return Promise.resolve({ blob: readCache[key], rate: 1, note: prefix + espeakNote() });
+        if (readCache[key]) return Promise.resolve({ blob: readCache[key], rate: 1, note: prefix || '' });
         if (!engine) say((prefix || '') + 'Loading eSpeak (18 MB, first time only)…');
         return loadEngine().then(function(eng){
           return readESpeak(eng, w, speed, variant).then(function(blob){
             readCache[key] = blob;
-            return { blob: blob, rate: 1, note: (prefix || '') + espeakNote() };
+            return { blob: blob, rate: 1, note: prefix || '' };
           });
         });
-      }
-      /* under the word only what the page doesn't say elsewhere: sounds eSpeak can't make */
-      function espeakNote(){
-        return approx.length ? 'Approximate: ' + approx.join(', ') + '.' : '';
       }
       function viaNatural(){
         var key = 'natural|' + asText(w);
@@ -1669,7 +1668,7 @@
           });
         }, function(){
           /* asleep for too long, busy, or gone: fall back */
-          return viaESpeak('Natural voice unavailable, so eSpeak. ');
+          return viaESpeak('Natural voice unavailable, so eSpeak.');
         });
       }
 
