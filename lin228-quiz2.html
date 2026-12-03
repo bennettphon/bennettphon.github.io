@@ -202,15 +202,15 @@
     @media (hover:hover){ .slot-wrap:hover .jump{opacity:1;pointer-events:auto} }
     .slot-wrap:has(:focus-visible) .jump{opacity:1;pointer-events:auto}   /* keyboard users; not after a mouse click */
 
-    .actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+    .actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:center}
     .btn.on{box-shadow:inset 0 0 0 2px var(--blue);background:var(--current-bg)}
-    /* Read word + its Slow switch, joined as one control */
-    .read-wrap{display:inline-flex}
-    .read-wrap #read-word{border-radius:10px 0 0 10px}
-    .read-wrap .slow{border-radius:0 10px 10px 0;margin-left:2px;padding-left:12px;padding-right:12px;font-weight:600;color:var(--muted)}
-    .read-wrap .slow[aria-pressed="true"]{background:var(--current-bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--blue)}
+    /* Read word, its Slow switch and the reader under them, joined as one block: the reader is only for Read word */
+    .read-group{display:inline-grid;grid-template-columns:1fr auto;gap:2px;padding:3px;border:1.5px solid var(--rule);border-radius:14px}
+    .read-group #read-word{border-radius:10px 0 0 0}
+    .read-group .slow{border-radius:0 10px 0 0;padding-left:12px;padding-right:12px;font-weight:600;color:var(--muted)}
+    .read-group .slow[aria-pressed="true"]{background:var(--current-bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--blue)}
+    .read-group .toggle{grid-column:1 / -1;justify-content:center;border-radius:0 0 10px 10px;padding:6px 10px;font-size:.8rem}
     .btn.loading{opacity:.7;cursor:progress}
-    .read-options{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
     /* audio credits, at the foot of the page */
     .credits{margin-top:20px;color:rgba(255,255,255,.78);font-size:.8rem;line-height:1.55}
     .credits summary{cursor:pointer;font-weight:600;color:#fff}
@@ -397,16 +397,14 @@
 
         <div class="actions">
           <button type="button" class="btn primary" id="new-word">New word</button>
-          <span class="read-wrap">
+          <div class="read-group" role="group" aria-label="Read the whole word">
             <button type="button" class="btn" id="read-word" title="Read the whole word aloud (synthetic voice)">▶ Read word</button>
             <button type="button" class="btn slow" id="read-slow" aria-pressed="false" title="Read the word slowly">Slow</button>
-          </span>
+            <button type="button" class="toggle" id="engine-toggle">
+              <span class="t-lab">Reader</span><span class="stack"><span class="opt on" data-opt="espeak"><b>eSpeak</b> <small>okay baseline</small></span><span class="opt" data-opt="natural"><b>Natural</b> <small>very bad for now</small></span></span><span class="swap" aria-hidden="true">⇄</span>
+            </button>
+          </div>
           <button type="button" class="btn" id="play-each" title="Play the recording of each sound, one after another">▶ Sound by sound</button>
-        </div>
-        <div class="read-options">
-          <button type="button" class="toggle" id="engine-toggle">
-            <span class="t-lab">Reader</span><span class="stack"><span class="opt on" data-opt="espeak"><b>eSpeak</b> <small>okay baseline</small></span><span class="opt" data-opt="natural"><b>Natural</b> <small>very bad for now</small></span></span><span class="swap" aria-hidden="true">⇄</span>
-          </button>
         </div>
         <p class="hint">Click a sound to hear it · Space or Enter: new word · W: read word · P: sound by sound · E: indicate (non)English · S: highlight stress</p>
       </div>
@@ -469,7 +467,7 @@
       <p>Recordings from <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a> (the ones used on Wikipedia&rsquo;s IPA pages), used under the licences shown. Click a file name for its page.</p>
       <ul id="credits-list"></ul>
       <p>Whole-word reading (&ldquo;Read word&rdquo;): the <a href="https://github.com/espeak-ng/espeak-ng" target="_blank" rel="noopener">eSpeak NG</a> speech synthesizer, a synthetic voice, licensed under the <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener license">GNU GPL v3 or later</a>. Its browser build (<a href="https://github.com/ianmarmour/espeak-ng.js" target="_blank" rel="noopener">espeak-ng.js</a> 1.0.2) is loaded from jsDelivr only when you first press Read word. Sounds eSpeak can&rsquo;t make exactly are read as the nearest sound, and the page says so.</p>
-      <p>&ldquo;Natural&rdquo; reader (very bad for now: the sounds are often wrong, and the stress is no better than a guess): <a href="https://github.com/DigitalPhonetics/IMS-Toucan" target="_blank" rel="noopener">ToucanTTS</a> by Florian Lux (IMS Toucan, University of Stuttgart), through the free <a href="https://huggingface.co/spaces/Flux9665/NeutralToucan" target="_blank" rel="noopener">NeutralToucan</a> demo on Hugging Face (MIT licence). When you use it, only the word&rsquo;s IPA is sent to that demo. It sleeps when unused, so the first reading can take a few minutes; if it isn&rsquo;t available, eSpeak reads the word instead.</p>
+      <p>&ldquo;Natural&rdquo; reader (very bad for now: the sounds are often wrong, and it mostly ignores stress, so the page raises and lengthens the stressed vowel afterwards): <a href="https://github.com/DigitalPhonetics/IMS-Toucan" target="_blank" rel="noopener">ToucanTTS</a> by Florian Lux (IMS Toucan, University of Stuttgart), through the free <a href="https://huggingface.co/spaces/Flux9665/NeutralToucan" target="_blank" rel="noopener">NeutralToucan</a> demo on Hugging Face (MIT licence). When you use it, only the word&rsquo;s IPA is sent to that demo. It sleeps when unused, so the first reading can take a few minutes; if it isn&rsquo;t available, eSpeak reads the word instead.</p>
       <p id="credits-missing"></p>
     </details>
     </main>
@@ -1268,8 +1266,9 @@
       });
       return fr;
     }
-    /* the vowels: the loudest voiced stretches, ranked by prominence, height and width (up to 3, in time order) */
-    function vowelsOf(fr){
+    /* the vowels: the loudest voiced stretches, ranked by prominence, height and width (up to 3, in time order).
+       Each comes with its pitch (90th percentile) and length. weak: keep the less distinct ones too */
+    function vowelsOf(fr, weak){
       var n = fr.length, maxLow = -200;
       fr.forEach(function(f){ if (f.low > maxLow) maxLow = f.low; });
       var floor = maxLow - 60;
@@ -1298,8 +1297,12 @@
         var a2 = c.i, b2 = c.i;
         while (a2 - 1 > lo && sm[a2 - 1] > sm[c.i] - 6 && fr[a2 - 1].f0 > 0) a2--;
         while (b2 + 1 < hi && sm[b2 + 1] > sm[c.i] - 6 && fr[b2 + 1].f0 > 0) b2++;
-        return { t: fr[c.i].t, a: fr[a2].t, b: fr[b2].t, prom: c.prom };
-      }).filter(function(v){ return v.prom >= 2; });
+        var f0v = [];
+        for (var q3 = a2; q3 <= b2; q3++) if (fr[q3].f0 > 0) f0v.push(fr[q3].f0);
+        f0v.sort(function(p, q4){ return p - q4; });
+        var p90 = f0v.length ? f0v[Math.min(f0v.length - 1, Math.floor(f0v.length * 0.9))] : 0;
+        return { t: fr[c.i].t, a: fr[a2].t, b: fr[b2].t, prom: c.prom, dur: (b2 - a2 + 1) * 0.005, f0: p90, st: p90 ? 12 * Math.log2(p90 / 100) : 0 };
+      }).filter(function(v){ return weak || v.prom >= 2; });
     }
     /* where the sound is: from the first to the last frame within 35 dB of the loudest */
     function speechSpan(fr){
@@ -1454,14 +1457,21 @@
         return new Promise(function(ok){ setTimeout(ok, 5000); }).then(function(){ return waitForSpace(onStatus); });
       });
     }
+    /* ToucanTTS skips symbols it doesn't know and reads ɚ as ə, so these are written in symbols it does know
+       (velarized l, labialized j, palatalized p and b, long l for a syllabic l). It has no way to say b̼ or p̼. */
+    var TOUCAN_SAYS = { 'ɫ': 'lˠ', 'ɥ': 'jʷ', 'pʲ': 'p̧', 'bʲ': 'b̧', 'l̩': 'lː', 'ɚ': 'əɹ' };
+    function stressedSyl(w){
+      var k = -1;
+      w.forEach(function(s, i){ if (s.stressed) k = s.syl != null ? s.syl : Math.floor(i / 2); });
+      return k;
+    }
     /* stress mark right before the stressed vowel, as ToucanTTS's examples write it. The full stop at the end matters:
        without it the voice doesn't finish the word and the audio ends in a buzzy, trill-like cut-off. */
     function naturalIpa(w){
-      var stressSyl = -1;
-      w.forEach(function(s, i){ if (s.stressed) stressSyl = s.syl != null ? s.syl : Math.floor(i / 2); });
+      var stressSyl = stressedSyl(w);
       return w.map(function(s, i){
         var syl = s.syl != null ? s.syl : Math.floor(i / 2);
-        return (s.type === 'V' && syl === stressSyl ? 'ˈ' : '') + s.sym;
+        return (s.type === 'V' && syl === stressSyl ? 'ˈ' : '') + (TOUCAN_SAYS[s.sym] || s.sym);
       }).join('') + '.';
     }
     function withTimeout(promise, ms){
@@ -1488,6 +1498,105 @@
         return fetch(url).then(function(r){ if (!r.ok) throw new Error('audio download failed'); return r.blob(); })
           .then(function(b){ return new Blob([b], { type: 'audio/wav' }); });
       }), 240000);
+    }
+    /* ---------- the stress push: ToucanTTS mostly ignores the stress mark, so afterwards the marked vowel is made
+       higher, longer and a little louder, and another vowel that would still compete is toned down ---------- */
+    function rampIn(t, a, b, r){
+      if (t <= a - r || t >= b + r) return 0;
+      if (t < a) return 0.5 - 0.5 * Math.cos(Math.PI * (t - (a - r)) / r);
+      if (t > b) return 0.5 + 0.5 * Math.cos(Math.PI * (t - b) / r);
+      return 1;
+    }
+    /* pitch-synchronous overlap-add. mods: [{a, b, semis, len, db}] in seconds, with 30 ms ramps; elsewhere no change */
+    function psola(a, fr, mods){
+      var rate = a.rate, x = a.x, n = x.length, ramp = 0.03, step5 = Math.round(rate * 0.005);
+      function f0At(t){ var i = Math.round((t - fr[0].t) / 0.005); return i < 0 || i >= fr.length ? 0 : fr[i].f0; }
+      function fac(t, key, neutral){
+        var v = neutral;
+        mods.forEach(function(m){ var w = rampIn(t, m.a, m.b, ramp); if (w > 0) v += w * (m[key] - neutral); });
+        return v;
+      }
+      /* marks: one per pitch period where voiced (on the waveform's peak), every 5 ms elsewhere */
+      var low = biquad(Float32Array.from(x), false, 900, rate), marks = [], s = 0;
+      while (s < n) {
+        var f = f0At(s / rate);
+        if (f > 0) {
+          var T = rate / f, prev = marks[marks.length - 1], lo, hi, best = Math.round(s), bv = -Infinity;
+          if (prev && prev.v) { lo = Math.max(0, Math.round(s - 0.2 * T)); hi = Math.min(n - 1, Math.round(s + 0.2 * T)); }
+          else { lo = Math.round(s); hi = Math.min(n - 1, Math.round(s + T)); }
+          for (var q = lo; q <= hi; q++) if (low[q] > bv) { bv = low[q]; best = q; }
+          if (prev && best <= prev.p) best = Math.round(prev.p + T);
+          marks.push({ p: best, T: T, v: true });
+          s = best + T;
+        } else {
+          marks.push({ p: Math.round(s), T: step5, v: false });
+          s += step5;
+        }
+      }
+      /* input time -> output time, every 1 ms, through the length factor */
+      var step = 0.001, map = [0], tin = 0;
+      while (tin < n / rate) { tin += step; map.push(map[map.length - 1] + step * fac(tin, 'len', 1)); }
+      var outLen = Math.ceil(map[map.length - 1] * rate + rate * 0.05);
+      var out = new Float32Array(outLen), wsum = new Float32Array(outLen);
+      function inFromOut(to){
+        var lo2 = 0, hi2 = map.length - 1;
+        while (hi2 - lo2 > 1) { var mid = (lo2 + hi2) >> 1; if (map[mid] < to) lo2 = mid; else hi2 = mid; }
+        var span = map[hi2] - map[lo2];
+        return (lo2 + (span > 0 ? (to - map[lo2]) / span : 0)) * step;
+      }
+      /* walk the output: at each output mark, add a windowed copy of the nearest input period */
+      var to = marks.length ? marks[0].p / rate : 0, mi = 0;
+      while (true) {
+        var ti = inFromOut(to);
+        if (ti * rate >= n - 1) break;
+        while (mi + 1 < marks.length && Math.abs(marks[mi + 1].p - ti * rate) <= Math.abs(marks[mi].p - ti * rate)) mi++;
+        var mk = marks[mi], nx = marks[mi + 1];
+        var T2 = mk.v ? (nx && nx.v && nx.p - mk.p < 1.5 * mk.T ? nx.p - mk.p : mk.T) : rate * 0.005, half = Math.round(mk.v ? T2 : rate * 0.01);
+        var g = Math.pow(10, fac(ti, 'db', 0) / 20), c = Math.round(to * rate);
+        for (var k = -half; k < half; k++) {
+          var src = mk.p + k, dst = c + k;
+          if (src < 0 || src >= n || dst < 0 || dst >= outLen) continue;
+          var wv = 0.5 + 0.5 * Math.cos(Math.PI * k / half);
+          out[dst] += x[src] * wv * g; wsum[dst] += wv;
+        }
+        var gap = nx ? nx.p - mk.p : T2;
+        if (mk.v && gap > 1.5 * mk.T) gap = mk.T;
+        if (!(gap > 0)) gap = step5;
+        to += (mk.v ? gap / Math.pow(2, fac(ti, 'semis', 0) / 12) : gap) / rate;
+      }
+      var last = outLen; while (last > 0 && wsum[last - 1] === 0) last--;
+      var y = new Int16Array(last);
+      for (var i = 0; i < last; i++) y[i] = Math.max(-32768, Math.min(32767, Math.round(wsum[i] > 0.05 ? out[i] / Math.max(wsum[i], 1) : 0)));
+      return { x: y, rate: rate };
+    }
+    /* make vowel `target` (0-2) the most prominent: up 1-4 semitones (to 2.5 above the highest other vowel), 1.15-1.6
+       times longer, 2 dB louder; another vowel still too high or too long comes down. null if the vowels aren't clear */
+    function stressPush(a, target){
+      var fr = frames(a), nuc = vowelsOf(fr, true);
+      if (target < 0 || target > 2 || nuc.length < 3) return null;
+      var voiced = nuc.filter(function(v){ return v.f0; });
+      if (voiced.length < 2) return null;
+      var fill = voiced.reduce(function(t, v){ return t + v.st; }, 0) / voiced.length;
+      var st = nuc.map(function(v){ return v.f0 ? v.st : fill; }), dur = nuc.map(function(v){ return v.dur; });
+      var others = [0, 1, 2].filter(function(k){ return k !== target; }), lead = 2.5;
+      var up = Math.max(1, Math.min(4, Math.max(st[others[0]], st[others[1]]) + lead - st[target]));
+      function weighed(k){ return dur[k] * (k === 2 ? 0.75 : 1); }   /* a last vowel is longer anyway */
+      var len = Math.max(1.15, Math.min(1.6, Math.max(weighed(others[0]), weighed(others[1])) * 1.25 / Math.max(weighed(target), 0.02)));
+      var mods = [{ a: nuc[target].a, b: nuc[target].b, semis: up, len: len, db: 2 }];
+      others.forEach(function(k){
+        var down = Math.max(0, Math.min(3, st[k] - (st[target] + up - lead))), tooLong = dur[k] > dur[target] * len;
+        if (down > 0.3 || tooLong) mods.push({ a: nuc[k].a, b: nuc[k].b, semis: -down, len: tooLong ? 0.85 : 1, db: -1 });
+      });
+      var y = psola(a, fr, mods);
+      y.mods = mods;
+      return y;
+    }
+    /* the natural voice's reading with the push applied; as it came if the vowels can't be found */
+    function pushStress(blob, w){
+      return blob.arrayBuffer().then(function(buf){
+        var a = pcm(new Uint8Array(buf)), y = a && stressPush(a, stressedSyl(w));
+        return { blob: y ? wavBlob(y.x, y.rate) : blob, pushed: !!y };
+      }).catch(function(){ return { blob: blob, pushed: false }; });
     }
 
     /* ---------- playback that still works after a long wait (audio is unlocked at the click) ---------- */
@@ -1533,7 +1642,7 @@
       function viaESpeak(prefix){
         var key = 'espeak|' + asText(w) + '|' + speed + variant;
         if (readCache[key]) return Promise.resolve({ blob: readCache[key], rate: 1, note: prefix + espeakNote() });
-        if (!engine) say((prefix || '') + 'Loading the speech engine (about 18 MB, first time only)…');
+        if (!engine) say((prefix || '') + 'Loading eSpeak (18 MB, first time only)…');
         return loadEngine().then(function(eng){
           return readESpeak(eng, w, speed, variant).then(function(blob){
             readCache[key] = blob;
@@ -1541,25 +1650,26 @@
           });
         });
       }
+      /* under the word only what the page doesn't say elsewhere: sounds eSpeak can't make */
       function espeakNote(){
-        return 'Read by eSpeak (synthetic, but an okay baseline)' + (approx.length ? '. Approximate: ' + approx.join(', ') : '') + '.';
+        return approx.length ? 'Approximate: ' + approx.join(', ') + '.' : '';
       }
       function viaNatural(){
         var key = 'natural|' + asText(w);
         var rate = state.readSlow ? 0.75 : 1;
-        var note = 'Natural voice, very bad for now: the sounds are often wrong, and the stress is no better than a guess. Use eSpeak for the stress, and the recordings for the sounds.';
-        if (readCache[key]) return Promise.resolve({ blob: readCache[key], rate: rate, note: note });
-        say('Connecting to the natural voice…');
+        function note(pushed){ return pushed ? '' : 'Stress not adjusted for this word.'; }
+        var hit = readCache[key];
+        if (hit) return Promise.resolve({ blob: hit.blob, rate: rate, note: note(hit.pushed) });
         return speakNatural(w, function(st){
-          var s = (st && st.status) || '';
-          if (/sleep|build|start|wak/i.test(s)) say('Waking up the natural voice’s free server. The first time can take a few minutes…');
-          else if (s === 'generating') say('Generating with the natural voice…');
+          if (/sleep|build|start|wak/i.test((st && st.status) || '')) say('Waking the natural voice (can take minutes)…');
         }).then(function(blob){
-          readCache[key] = blob;
-          return { blob: blob, rate: rate, note: note };
+          return pushStress(blob, w).then(function(r){
+            readCache[key] = r;
+            return { blob: r.blob, rate: rate, note: note(r.pushed) };
+          });
         }, function(){
           /* asleep for too long, busy, or gone: fall back */
-          return viaESpeak('The natural voice isn’t available right now, so this is eSpeak. ');
+          return viaESpeak('Natural voice unavailable, so eSpeak. ');
         });
       }
 
@@ -1573,7 +1683,7 @@
         playBlob(r.blob, r.rate, function(){ btn.classList.remove('on'); $('word').classList.remove('reading'); });
       }, function(){
         btn.classList.remove('loading');
-        say('Couldn’t load the speech engine. Check your connection and try again.');
+        say('Couldn’t load eSpeak. Check your connection.');
       });
     }
 
@@ -1627,7 +1737,7 @@
       showOption($('shape-toggle'), state.shape);
       var natural = state.readEngine === 'natural';
       showOption($('engine-toggle'), state.readEngine);
-      $('engine-toggle').title = natural ? 'Switch to eSpeak: an okay baseline. Instant, and the stress is in the right place' : 'Switch to the natural voice: very bad for now. The sounds are often wrong, the stress is no better than a guess, and it’s slow (a free Hugging Face demo)';
+      $('engine-toggle').title = natural ? 'Switch to eSpeak: an okay baseline. Instant, and the stress is in the right place' : 'Switch to the natural voice: very bad for now. The sounds are often wrong, the stress is added afterwards, and it’s slow (a free Hugging Face demo)';
       $('shape-toggle').setAttribute('aria-label', 'Word shape: ' + (closed ? 'CVCCVCV, as in older quizzes' : 'CVCVCV, as in the 2026 quiz') + '. Switch');
       $('shape-toggle').title = closed ? 'Switch to CVCVCV: the 2026 quiz format' : 'Switch to CVCCVCV: the format of older quizzes';
       $('mode-toggle').setAttribute('aria-label', 'English sounds: ' + (any ? 'any 2' : '1 consonant and 1 vowel') + '. Switch');
@@ -1682,7 +1792,7 @@
       }
       /* clicking outside the picker closes it, except on the settings (Set, English, switches),
          so you can change them with the picker still open */
-      if (!$('picker').hidden && !e.target.closest('#picker, #practice-open, .settings-row, .read-options, [data-sec-toggle]')) openPicker(false);
+      if (!$('picker').hidden && !e.target.closest('#picker, #practice-open, .settings-row, #engine-toggle, [data-sec-toggle]')) openPicker(false);
     });
 
     $('practice-open').addEventListener('click', function(){ openPicker($('picker').hidden); });
