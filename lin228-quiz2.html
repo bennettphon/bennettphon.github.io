@@ -405,7 +405,7 @@
         </div>
         <div class="read-options">
           <button type="button" class="toggle" id="engine-toggle">
-            <span class="t-lab">Reader</span><span class="stack"><span class="opt on" data-opt="espeak"><b>eSpeak</b> <small>instant</small></span><span class="opt" data-opt="natural"><b>Natural</b> <small>experimental</small></span></span><span class="swap" aria-hidden="true">⇄</span>
+            <span class="t-lab">Reader</span><span class="stack"><span class="opt on" data-opt="espeak"><b>eSpeak</b> <small>okay baseline</small></span><span class="opt" data-opt="natural"><b>Natural</b> <small>very bad for now</small></span></span><span class="swap" aria-hidden="true">⇄</span>
           </button>
         </div>
         <p class="hint">Click a sound to hear it · Space or Enter: new word · W: read word · P: sound by sound · E: indicate (non)English · S: highlight stress</p>
@@ -469,7 +469,7 @@
       <p>Recordings from <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a> (the ones used on Wikipedia&rsquo;s IPA pages), used under the licences shown. Click a file name for its page.</p>
       <ul id="credits-list"></ul>
       <p>Whole-word reading (&ldquo;Read word&rdquo;): the <a href="https://github.com/espeak-ng/espeak-ng" target="_blank" rel="noopener">eSpeak NG</a> speech synthesizer, a synthetic voice, licensed under the <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener license">GNU GPL v3 or later</a>. Its browser build (<a href="https://github.com/ianmarmour/espeak-ng.js" target="_blank" rel="noopener">espeak-ng.js</a> 1.0.2) is loaded from jsDelivr only when you first press Read word. Sounds eSpeak can&rsquo;t make exactly are read as the nearest sound, and the page says so.</p>
-      <p>&ldquo;Natural&rdquo; reader (experimental: often inaccurate, and it doesn&rsquo;t reliably follow the stress mark): <a href="https://github.com/DigitalPhonetics/IMS-Toucan" target="_blank" rel="noopener">ToucanTTS</a> by Florian Lux (IMS Toucan, University of Stuttgart), through the free <a href="https://huggingface.co/spaces/Flux9665/NeutralToucan" target="_blank" rel="noopener">NeutralToucan</a> demo on Hugging Face (MIT licence). When you use it, only the word&rsquo;s IPA is sent to that demo. It sleeps when unused, so the first reading can take a few minutes; if it isn&rsquo;t available, eSpeak reads the word instead.</p>
+      <p>&ldquo;Natural&rdquo; reader (very bad for now: the sounds are often wrong, and the stress is no better than a guess): <a href="https://github.com/DigitalPhonetics/IMS-Toucan" target="_blank" rel="noopener">ToucanTTS</a> by Florian Lux (IMS Toucan, University of Stuttgart), through the free <a href="https://huggingface.co/spaces/Flux9665/NeutralToucan" target="_blank" rel="noopener">NeutralToucan</a> demo on Hugging Face (MIT licence). When you use it, only the word&rsquo;s IPA is sent to that demo. It sleeps when unused, so the first reading can take a few minutes; if it isn&rsquo;t available, eSpeak reads the word instead.</p>
       <p id="credits-missing"></p>
     </details>
     </main>
@@ -1542,12 +1542,12 @@
         });
       }
       function espeakNote(){
-        return 'Read by eSpeak (a synthetic voice)' + (approx.length ? '. Approximate: ' + approx.join(', ') : '') + '.';
+        return 'Read by eSpeak (synthetic, but an okay baseline)' + (approx.length ? '. Approximate: ' + approx.join(', ') : '') + '.';
       }
       function viaNatural(){
         var key = 'natural|' + asText(w);
         var rate = state.readSlow ? 0.75 : 1;
-        var note = 'Experimental natural voice: often inaccurate, and it often stresses the wrong syllable. Use eSpeak to hear the stress, and the recordings for the sounds.';
+        var note = 'Natural voice, very bad for now: the sounds are often wrong, and the stress is no better than a guess. Use eSpeak for the stress, and the recordings for the sounds.';
         if (readCache[key]) return Promise.resolve({ blob: readCache[key], rate: rate, note: note });
         say('Connecting to the natural voice…');
         return speakNatural(w, function(st){
@@ -1627,7 +1627,7 @@
       showOption($('shape-toggle'), state.shape);
       var natural = state.readEngine === 'natural';
       showOption($('engine-toggle'), state.readEngine);
-      $('engine-toggle').title = natural ? 'Switch to eSpeak: instant, built into the page' : 'Switch to the natural voice: experimental and slow; often inaccurate and doesn’t reliably follow the stress (runs on a free Hugging Face demo)';
+      $('engine-toggle').title = natural ? 'Switch to eSpeak: an okay baseline. Instant, and the stress is in the right place' : 'Switch to the natural voice: very bad for now. The sounds are often wrong, the stress is no better than a guess, and it’s slow (a free Hugging Face demo)';
       $('shape-toggle').setAttribute('aria-label', 'Word shape: ' + (closed ? 'CVCCVCV, as in older quizzes' : 'CVCVCV, as in the 2026 quiz') + '. Switch');
       $('shape-toggle').title = closed ? 'Switch to CVCVCV: the 2026 quiz format' : 'Switch to CVCCVCV: the format of older quizzes';
       $('mode-toggle').setAttribute('aria-label', 'English sounds: ' + (any ? 'any 2' : '1 consonant and 1 vowel') + '. Switch');
@@ -1648,7 +1648,7 @@
       });
     });
     /* English: one button switches 1 C + 1 V <-> any 2 */
-    /* Reader: eSpeak <-> Natural (experimental) */
+    /* Reader: eSpeak <-> Natural (very bad for now) */
     $('engine-toggle').addEventListener('click', function(){
       state.readEngine = state.readEngine === 'espeak' ? 'natural' : 'espeak';
       drawToggles(); save();
