@@ -1,14 +1,7 @@
 include:
   - ".well-known"
 
-# Kept in the repo but not published (GitHub Pages skips these when it builds the site).
+# Kept in the repo but not published.
 exclude:
-  - "index-previous.html"
-  # older pages in the previous design, hidden for now
-  - "blog.html"
-  - "translations.html"
-  - "resources.html"
-  - "chsh.html"
-  - "isomorphism.html"
-  - "lattice.html"
-  - "frlg_living_dex_tracker.html"
+  - "drafts/"
+  - "README.md"
