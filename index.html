@@ -312,8 +312,85 @@
     ol.tight,ul.tight{margin:6px 0 0;padding-left:1.3em}
     ul.tight li,ol.tight li{margin:2px 0}
 
+    /* ---------- HOBBIES: three taichis ---------- */
+    .hobbies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 18px;text-align:center}
+    .hobby{display:flex;flex-direction:column;align-items:center;gap:10px;margin:0}
+    .hobby-disk{
+      width:132px;height:132px;padding:0;margin:0;border:0;background:none;
+      cursor:pointer;border-radius:50%;transition:transform .2s ease;
+    }
+    .hobby-disk:hover{transform:scale(1.05)}
+    .hobby-disk:focus-visible{outline:2px solid var(--link);outline-offset:5px}
+    .hobby-disk svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 10px rgba(0,12,40,.2))}
+    .hobby-disk .disk,.hobby-disk .emo{transform-box:fill-box;transform-origin:center;transition:transform .7s cubic-bezier(.6,0,.4,1)}
+    .hobby-name{font:600 1rem/1.3 var(--display);color:var(--ink)}
+    .hobby-tip{
+      position:fixed;z-index:1000;pointer-events:none;opacity:0;transform:translate(-50%,calc(-100% - 12px));
+      padding:3px 9px;border-radius:6px;background:#182234;color:#fff;font:500 .8rem/1.35 var(--text);
+      white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25);transition:opacity .12s;
+    }
+    .hobby-tip.on{opacity:1}
+    /* sports: half a turn swaps water and land; the emoji turn back by the same amount, so they stay upright */
+    .sports.land .disk{transform:rotate(180deg)}
+    .sports.land .emo{transform:rotate(-180deg)}
+    /* games: the taichi itself grows into the middle and every main-series title fans out around it, over all three
+       (the script moves it; the ring and its one line sit in .pokedex, laid over the row) */
+    .hobbies{position:relative;transition:min-height .6s cubic-bezier(.5,0,.3,1)}
+    .hobby,.hobby figcaption{transition:opacity .3s ease .35s}   /* on closing, come back once the taichi is home */
+    .hobby.games{position:relative;z-index:2}
+    .hobbies.games-open .sports,.hobbies.games-open .movies,.hobbies.games-open .games figcaption{opacity:0;pointer-events:none;transition-delay:0s}
+    .games.moving .hobby-disk{transition:transform .6s cubic-bezier(.5,0,.3,1)}
+    .pokedex{position:absolute;left:0;right:0;top:0;z-index:1;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+    .pokedex[hidden]{display:none}
+    .sunburst{--r:84px;--len:116px;--fs:11px;position:relative;width:calc(2 * (var(--r) + var(--len)));aspect-ratio:1/1}
+    .sunburst .ray{position:absolute;left:50%;top:50%;width:0;height:0;transform:rotate(var(--a))}
+    .sunburst .ray span{
+      position:absolute;top:0;left:var(--r);transform:translateY(-50%);
+      white-space:nowrap;font:600 var(--fs)/1 var(--text);color:var(--c);
+      opacity:0;transition:opacity .2s ease;
+    }
+    .sunburst .ray.flip span{left:auto;right:var(--r)}
+    .pokedex.shown .ray span{opacity:1;transition:opacity .35s ease calc(.3s + var(--i) * 16ms)}
+    .pokedex-note{margin:-36px 0 0;font:600 1.1rem/1.4 var(--display);color:var(--ink);opacity:0;transition:opacity .2s ease}
+    .pokedex.shown .pokedex-note{opacity:1;transition:opacity .4s ease .55s}
+    /* movies: nothing there, and it says so inside the circle */
+    .movies .hobby-disk{position:relative}
+    .movies .filled{transition:opacity .45s ease}
+    .movies.empty .filled{opacity:0}
+    .movies .rim{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-dasharray:4 5;opacity:0;transition:opacity .45s ease}
+    .movies.empty .rim{opacity:1}
+    .movies .void{
+      position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 24px;
+      opacity:0;transform:scale(.92);pointer-events:none;transition:opacity .4s ease,transform .4s ease;
+    }
+    .movies.empty .void{opacity:1;transform:none;pointer-events:auto;transition-delay:.2s}
+    .void-zh{font-size:2.5rem;line-height:1;color:var(--ink)}
+    .void-q{font:italic .7rem/1.3 var(--text);color:var(--muted)}
+
+    /* ---------- the taichi easter egg ---------- */
+    .taichi-egg{
+      position:fixed;left:50%;bottom:24px;z-index:300;width:min(440px,calc(100vw - 32px));
+      display:flex;align-items:flex-start;gap:14px;padding:16px 44px 16px 16px;border-radius:14px;
+      background:#fff;color:#182234;box-shadow:0 16px 40px rgba(0,12,40,.35);
+      font:400 .92rem/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+      transform:translate(-50%,0);animation:egg-in .5s cubic-bezier(.2,.8,.3,1.2);
+    }
+    .taichi-egg[hidden]{display:none}
+    .taichi-egg svg{flex:none;width:44px;height:44px;animation:yy-idle 6s linear infinite}
+    .taichi-egg p{margin:0}
+    .taichi-egg strong{display:block;font-family:Lora,Georgia,serif;font-size:1.02rem}
+    .taichi-egg .egg-close{position:absolute;top:8px;right:10px;width:28px;height:28px;border:0;border-radius:50%;background:none;color:#5c6b84;font-size:1.3rem;line-height:1;cursor:pointer}
+    .taichi-egg .egg-close:hover{background:#f3f7fc}
+    @keyframes egg-in{from{opacity:0;transform:translate(-50%,24px) scale(.96)}}
+
     /* ---------- FOOTER (globe) ---------- */
     .site-foot{padding:8px 0 48px}
+    .site-credit{margin:14px 0 0;text-align:center;font:400 .72rem/1.4 Inter,sans-serif;color:var(--hero-muted);opacity:.8}
+    .site-credit a{color:inherit;text-decoration:underline;text-decoration-color:currentColor;text-underline-offset:2px}
+    /* the credit shows on the Contact page only (of either side) */
+    .site-credit{display:none}
+    body.side-math:has(#panel-contact:not([hidden])) .site-credit,
+    body.side-ling:has(#panel-ling-contact:not([hidden])) .site-credit{display:block}
     .globe-wrapper{width:120px;margin-inline:auto;opacity:.9}
     .globe-wrapper iframe,
     .globe-wrapper canvas{width:120px !important;height:120px !important;display:block;margin:0 auto}
@@ -436,6 +513,14 @@
       .info-row,.dated li{flex-direction:column;gap:2px}
       .info-row dt,.dated .when{flex-basis:auto}
       .tile-grid{grid-template-columns:1fr}
+      .hobbies{gap:18px 8px}
+      .hobby-disk{width:92px;height:92px}
+      .hobby-name{font-size:.92rem}
+      .movies .void{padding:0 13px;gap:2px}
+      .void-zh{font-size:1.55rem}
+      .void-q{font-size:.54rem}
+      .sunburst{--r:70px;--len:80px;--fs:8px}
+      .pokedex-note{margin-top:-26px;font-size:1rem}
     }
   </style>
 </head>
@@ -448,7 +533,7 @@
       var math = ['contact','bio','research','teaching'];
       var cls = math.indexOf(location.hash.slice(1)) > -1 ? 'side-math' : 'side-ling';
       /* a refresh keeps 漢文 if this tab was in it (a new visit still starts in English) */
-      var englishOnly = ['ling-contact','projects','games'];
+      var englishOnly = ['ling-contact','ling-research','projects','ling-teaching','games','hobbies'];
       try { if (sessionStorage.getItem('bh-lang') === 'zh' && englishOnly.indexOf(location.hash.slice(1)) === -1) cls += ' lang-zh'; } catch (e) {}
       document.body.className = cls;
     })();
@@ -530,7 +615,7 @@
           <div class="panel-title" id="contact-title"><span class="tab-icon" aria-hidden="true">✉&#xFE0E;</span>Contact</div>
           <div class="card-body">
             <dl class="info-list">
-              <div class="info-row"><dt>Pronouns</dt><dd>he/him</dd></div>
+              <div class="info-row"><dt>Pronouns</dt><dd>he/him or <span class="han">伊</span>/<span class="han">其</span> <span class="ipa">[ʔi/ɡə]</span></dd></div>
               <div class="info-row"><dt>Email</dt><dd class="mono">bennett.hon [at] mail.utoronto.ca</dd></div>
               <div class="info-row"><dt>Location</dt><dd>Toronto, Ontario, Canada</dd></div>
             </dl>
@@ -657,7 +742,7 @@
     <nav class="tabs" aria-label="Sections">
       <div class="tabs-bar">
       <div class="banner-left">
-        <button type="button" class="lang-yy" id="lang-btn" aria-pressed="false" aria-label="Switch to Classical Chinese" title="English / 漢文">
+        <button type="button" class="lang-yy" id="lang-btn" data-no-ko aria-pressed="false" aria-label="Switch to Classical Chinese" title="English / 漢文">
           <!-- every turn happens on plain HTML boxes (not inside the SVG), so all browsers rotate it the same way -->
           <span class="yy-idle" aria-hidden="true">
             <span class="ly-disk">
@@ -676,8 +761,11 @@
       <div class="tabs-inner" role="tablist">
         <!-- 名刺 (the Chinese contact card) is hidden for now: this tab shows on the English page only -->
         <button type="button" class="tab-btn" role="tab" data-tab="ling-contact" data-lang="en" aria-controls="panel-ling-contact"><span class="tab-icon" aria-hidden="true">✉️</span><span data-lang="en">Contact</span><span data-lang="zh" lang="zh-Hant">名刺</span></button>
+        <button type="button" class="tab-btn" role="tab" data-tab="ling-research" data-lang="en" aria-controls="panel-ling-research"><span class="tab-icon" aria-hidden="true">🔬</span>Research Interests</button>
         <button type="button" class="tab-btn" role="tab" data-tab="projects" data-lang="en" aria-controls="panel-projects"><span class="tab-icon" aria-hidden="true">🧩</span>Projects</button>
+        <button type="button" class="tab-btn" role="tab" data-tab="ling-teaching" data-lang="en" aria-controls="panel-ling-teaching"><span class="tab-icon" aria-hidden="true">🍎</span>Teaching</button>
         <button type="button" class="tab-btn" role="tab" data-tab="games" data-lang="en" aria-controls="panel-games"><span class="tab-icon" aria-hidden="true">🎲</span>Linguistics Games</button>
+        <button type="button" class="tab-btn" role="tab" data-tab="hobbies" data-lang="en" aria-controls="panel-hobbies"><span class="tab-icon" aria-hidden="true">🥍</span>Hobbies</button>
         <button type="button" class="tab-btn" role="tab" data-tab="other-links" aria-controls="panel-other-links"><span class="tab-icon" aria-hidden="true">🔗</span><span data-lang="en">Other Links</span><span data-lang="zh" lang="zh-Hant">小學</span></button>
       </div>
       <div class="banner-right">
@@ -715,7 +803,7 @@
           <div class="card-body" data-lang="en">
             <dl class="info-list">
               <div class="info-row"><dt>Pronunciation</dt><dd class="ipa">[ˈbɛnɪt hɒn]</dd></div>
-              <div class="info-row"><dt>Pronouns</dt><dd>he/him</dd></div>
+              <div class="info-row"><dt>Pronouns</dt><dd>he/him or <span class="han">伊</span>/<span class="han">其</span> <span class="ipa">[ʔi/ɡə]</span></dd></div>
               <div class="info-row"><dt>Email</dt><dd class="mono">bennett.hon [at] mail.utoronto.ca</dd></div>
               <div class="info-row"><dt>Location</dt><dd>Sidney Smith Hall, #4065<br>100 St. George Street<br>Toronto, ON M5S 3G3<br>Canada</dd></div>
             </dl>
@@ -729,13 +817,20 @@
           </div>
         </section>
 
+        <section class="card tab-panel" id="panel-ling-research" role="tabpanel" aria-labelledby="ling-research-title" hidden>
+          <div class="panel-title" id="ling-research-title"><span class="tab-icon" aria-hidden="true">🔬</span>Research Interests</div>
+          <div class="card-body">
+            <p>My research focuses on the phonetics and phonology of languages originating in East Asia and the Americas, and on the revitalization of languages such as Anishinaabemowin and Eastern Min <span class="han">閩東語</span>. I am particularly interested in historical phonological change and in the reconstruction of proto-languages, such as Proto-Min and Old Chinese of the Han dynasty and earlier.</p>
+          </div>
+        </section>
+
         <section class="card tab-panel" id="panel-projects" role="tabpanel" aria-labelledby="projects-title" hidden>
           <div class="panel-title" id="projects-title"><span class="tab-icon" aria-hidden="true">🧩</span>Projects</div>
           <details class="fold" open>
             <summary>Language tools</summary>
             <div class="card-body">
               <ul class="link-list">
-                <li><a href="https://github.com/bennettphon/rime-middle-han" target="_blank" rel="noopener"><span class="han">中古三拼</span> Triung Kox Sam Pheng</a>, a Middle Chinese input method for <a href="https://rime.im/" target="_blank" rel="noopener">Rime</a> that types each syllable of the <span class="han">切韻</span> sound system in three keys, with <span class="han">中古全拼</span> (full spelling) alongside. My modified and expanded version of <a href="https://github.com/biopolyhedron/rime-middle-chinese" target="_blank" rel="noopener">polyhedron’s original</a>.</li>
+                <li><a href="https://github.com/bennettphon/rime-middle-han" target="_blank" rel="noopener"><span class="han">中古三拼</span> Triung Kox Sam Pheng</a>, a Middle Chinese input method for <a href="https://rime.im/" target="_blank" rel="noopener">Rime</a> that types each syllable of the <span class="han">切韻</span> sound system in three keys, with <span class="han">中古全拼</span> (full spelling) alongside. My modified and expanded version of <a href="https://github.com/biopolyhedron/rime-middle-chinese" target="_blank" rel="noopener">polyhedron’s original</a>. Many thanks to Mr. Ngiam, who introduced me to Middle Chinese in 2013. Over the decade since, a <span class="han">切韻</span>-based input method has saved me more time than I can count.</li>
               </ul>
             </div>
           </details>
@@ -750,6 +845,16 @@
           </details>
         </section>
 
+        <section class="card tab-panel" id="panel-ling-teaching" role="tabpanel" aria-labelledby="ling-teaching-title" hidden>
+          <div class="panel-title" id="ling-teaching-title"><span class="tab-icon" aria-hidden="true">🍎</span>Teaching</div>
+          <div class="card-body">
+            <h3>Fall 2026</h3>
+            <ul class="link-list">
+              <li>LIN228: Phonetics, Recognized Study Group (RSG) Leader</li>
+            </ul>
+          </div>
+        </section>
+
         <section class="card tab-panel" id="panel-games" role="tabpanel" aria-labelledby="games-title" hidden>
           <div class="panel-title" id="games-title"><span class="tab-icon" aria-hidden="true">🎲</span>Linguistics Games</div>
           <details class="fold" open>
@@ -760,6 +865,83 @@
               </ul>
             </div>
           </details>
+        </section>
+
+        <!-- HOBBIES: three taichis (the artwork is the same ☯ path as the banner's) -->
+        <section class="card tab-panel" id="panel-hobbies" role="tabpanel" aria-labelledby="hobbies-title" hidden>
+          <div class="panel-title" id="hobbies-title"><span class="tab-icon" aria-hidden="true">🥍</span>Hobbies</div>
+          <div class="card-body">
+            <div class="hobbies">
+
+              <!-- sports: water (swimming) and land (lacrosse) swap places -->
+              <figure class="hobby sports">
+                <button type="button" class="hobby-disk" aria-pressed="false" aria-label="Sports: swimming and lacrosse">
+                  <svg viewBox="-54 -54 108 108" aria-hidden="true">
+                    <g class="disk">
+                      <circle r="50" fill="#3c9a4e" data-tip="Lacrosse"/>
+                      <path d="M0,-50 A50,50 0 0 1 0,50 A25,25 0 0 1 0,0 A25,25 0 0 0 0,-50 Z" fill="#1c8fd6" data-tip="Swimming"/>
+                      <g data-tip="Swimming">
+                        <circle cy="-25" r="14" fill="#1c8fd6"/>
+                        <text class="emo" y="-25" text-anchor="middle" dominant-baseline="central" font-size="17">🏊</text>
+                      </g>
+                      <g data-tip="Lacrosse">
+                        <circle cy="25" r="14" fill="#3c9a4e"/>
+                        <text class="emo" y="25" text-anchor="middle" dominant-baseline="central" font-size="17">🥍</text>
+                      </g>
+                    </g>
+                    <circle r="50" fill="none" stroke="#fff" stroke-width="2.5"/>
+                  </svg>
+                </button>
+                <figcaption>
+                  <div class="hobby-name">Sports</div>
+                </figcaption>
+              </figure>
+
+              <!-- movies: there are none -->
+              <figure class="hobby movies">
+                <button type="button" class="hobby-disk" aria-pressed="false" aria-label="Movies">
+                  <svg viewBox="-54 -54 108 108" aria-hidden="true">
+                    <g class="filled">
+                      <circle r="50" fill="#fff"/>
+                      <path d="M0,-50 A50,50 0 0 1 0,50 A25,25 0 0 1 0,0 A25,25 0 0 0 0,-50 Z" fill="#182234"/>
+                      <circle cy="-25" r="7" fill="#182234"/>
+                      <circle cy="25" r="7" fill="#fff"/>
+                      <circle r="50" fill="none" stroke="#182234" stroke-width="2.5"/>
+                    </g>
+                    <circle class="rim" r="50"/>
+                  </svg>
+                  <span class="void" aria-hidden="true"><span class="void-zh han" lang="zh-Hant">空</span><span class="void-q">Were you expecting anything here?</span></span>
+                </button>
+                <figcaption>
+                  <div class="hobby-name">Movies</div>
+                </figcaption>
+              </figure>
+
+              <!-- games: wait, it's all Pokémon -->
+              <figure class="hobby games">
+                <button type="button" class="hobby-disk" aria-expanded="false" aria-controls="pokedex" aria-label="Games: show the list">
+                  <svg viewBox="-54 -54 108 108" aria-hidden="true">
+                    <circle r="50" fill="#fff"/>
+                    <path d="M0,-50 A50,50 0 0 1 0,50 A25,25 0 0 1 0,0 A25,25 0 0 0 0,-50 Z" fill="#e3350d"/>
+                    <circle cy="-25" r="7" fill="#e3350d"/>
+                    <circle cy="25" r="7" fill="#fff"/>
+                    <circle r="50" fill="none" stroke="#e3350d" stroke-width="2.5"/>
+                  </svg>
+                </button>
+                <figcaption>
+                  <div class="hobby-name">Games</div>
+                </figcaption>
+              </figure>
+
+              <!-- opened by the Games taichi, which moves into the middle of this ring: every main-series game
+                   (filled in by the script below) -->
+              <div class="pokedex" id="pokedex" hidden>
+                <div class="sunburst"></div>
+                <p class="pokedex-note">Wait, it’s all Pokémon.</p>
+              </div>
+
+            </div>
+          </div>
         </section>
 
         <section class="card tab-panel" id="panel-other-links" role="tabpanel" aria-labelledby="other-links-title" hidden>
@@ -775,6 +957,10 @@
               <li><a class="tile" href="https://seedict.com/" target="_blank" rel="noopener" aria-label="SeeDict. Opens in a new tab."><span class="tile-label">SeeDict <span class="han">米時典</span></span><svg class="ext-icon" aria-hidden="true"><use href="#ext"/></svg></a></li>
               <li><span class="tile"><span class="tile-label han">戚林八音</span></span></li>
             </ul>
+            <h3>Old Chinese · <span class="han">上古漢語</span></h3>
+            <ul class="tile-grid">
+              <li><a class="tile" href="https://www.bilibili.com/video/BV1ad92Y8EXX" target="_blank" rel="noopener" aria-label="Jiu Ge, The Mountain Spirit, on Bilibili. Opens in a new tab."><span class="tile-label han">九歌·山鬼</span><svg class="ext-icon" aria-hidden="true"><use href="#ext"/></svg></a></li>
+            </ul>
           </div>
         </section>
       </main>
@@ -787,7 +973,15 @@
       <script id="clstr_globe" type="text/javascript"
         src="//clustrmaps.com/globe.js?d=uuM6ZySIEaA-YHTGq2OykJam2WPgA1bm7dXWA38s9s0"></script>
     </div>
+    <p class="site-credit">Design inspired by <a href="https://sanders.phonologist.org/" target="_blank" rel="noopener">Nathan Sanders</a></p>
   </footer>
+
+  <!-- easter egg: five clicks on any taichi -->
+  <div class="taichi-egg" id="taichi-egg" role="status" hidden>
+    <svg viewBox="-54 -54 108 108" aria-hidden="true"><use href="#yinyang" x="-52" y="-52" width="104" height="104"/><circle r="50" fill="none" stroke="#182234" stroke-width="2.5"/></svg>
+    <p><strong>Oh, seems like you like taichi, just like me!</strong>I was the deputy president of the taichi (<span class="han">太極</span>) club in high school.</p>
+    <button type="button" class="egg-close" aria-label="Close">×</button>
+  </div>
 
   <script>
     (function(){
@@ -970,5 +1164,152 @@
       fromHash();
     })();
   </script>
+
+  <!-- HOBBIES taichis, and the taichi easter egg -->
+  <script>
+    (function(){
+      /* sports: half a turn swaps water (swimming) and land (lacrosse) */
+      var sports = document.querySelector('.hobby.sports');
+      if (sports) {
+        var sb = sports.querySelector('.hobby-disk');
+        sb.addEventListener('click', function(){
+          var land = sports.classList.toggle('land');
+          sb.setAttribute('aria-pressed', land ? 'true' : 'false');
+          tip.classList.remove('on');
+        });
+        /* hover a half of the taichi to see which sport it is */
+        var tip = document.createElement('div');
+        tip.className = 'hobby-tip';
+        tip.setAttribute('role', 'tooltip');
+        document.body.appendChild(tip);
+        sb.addEventListener('mousemove', function(e){
+          var g = e.target.closest && e.target.closest('[data-tip]');
+          if (!g) { tip.classList.remove('on'); return; }
+          tip.textContent = g.getAttribute('data-tip');
+          tip.style.left = e.clientX + 'px';
+          tip.style.top = e.clientY + 'px';
+          tip.classList.add('on');
+        });
+        sb.addEventListener('mouseleave', function(){ tip.classList.remove('on'); });
+        window.addEventListener('scroll', function(){ tip.classList.remove('on'); }, {passive:true});
+      }
+
+      /* games: every main-series game in release order, each in (roughly) its version colour */
+      var GAMES = [
+        ['Red','#d0312d'], ['Green','#2e8b3e'], ['Blue','#2f5fb3'], ['Yellow','#b89600'],
+        ['Gold','#a8842a'], ['Silver','#858b96'], ['Crystal','#2a9fb3'],
+        ['Ruby','#b3172c'], ['Sapphire','#1f4fa0'], ['FireRed','#e0532a'], ['LeafGreen','#4f9a2f'], ['Emerald','#138a5e'],
+        ['Diamond','#4a7fc1'], ['Pearl','#b9718f'], ['Platinum','#767987'], ['HeartGold','#b98a24'], ['SoulSilver','#8d94a3'],
+        ['Black','#222222'], ['White','#8a8a8a'], ['Black 2','#33404f'], ['White 2','#969696'],
+        ['X','#2d63b5'], ['Y','#c8323b'], ['Omega Ruby','#a9131f'], ['Alpha Sapphire','#173f8a'],
+        ['Sun','#d9730f'], ['Moon','#5b4bb3'], ['Ultra Sun','#e8621a'], ['Ultra Moon','#6a3fc0'],
+        ['Let’s Go, Pikachu!','#b89600'], ['Let’s Go, Eevee!','#a8692f'],
+        ['Sword','#2a8fc9'], ['Shield','#c2366b'], ['Brilliant Diamond','#3f6fb8'], ['Shining Pearl','#bd7397'], ['Legends: Arceus','#6e8f5a'],
+        ['Scarlet','#d0312d'], ['Violet','#7f4bb5'], ['Legends: Z-A','#3a8f6e']
+      ];
+      var row = document.querySelector('.hobbies');
+      var games = document.querySelector('.hobby.games'), dex = document.getElementById('pokedex');
+      if (row && games && dex) {
+        var sun = dex.querySelector('.sunburst'), gb = games.querySelector('.hobby-disk');
+        var restH = 0, moveTimer = 0;
+        GAMES.forEach(function(g, i){
+          var a = -90 + i * 360 / GAMES.length;   /* clockwise from the top */
+          var flip = a > 90;                       /* left half: turn the label round so it still reads left to right */
+          var ray = document.createElement('div');
+          ray.className = 'ray' + (flip ? ' flip' : '');
+          ray.style.setProperty('--a', (flip ? a + 180 : a) + 'deg');
+          var s = document.createElement('span');
+          s.textContent = g[0];
+          s.style.setProperty('--c', g[1]);
+          s.style.setProperty('--i', i);
+          ray.appendChild(s);
+          sun.appendChild(ray);
+        });
+        function moving(){
+          games.classList.add('moving');
+          clearTimeout(moveTimer);
+          moveTimer = setTimeout(function(){ games.classList.remove('moving'); }, 650);
+        }
+        /* move the Games taichi (no copy of it) to the middle of the ring, grown so the titles fan out just beyond its rim */
+        function layout(){
+          if (!row.offsetWidth) return;
+          var box = row.getBoundingClientRect(), fig = games.getBoundingClientRect();
+          var dx0 = fig.left - box.left + gb.offsetLeft + gb.offsetWidth / 2;   /* where it rests, ignoring its transform */
+          var dy0 = fig.top - box.top + gb.offsetTop + gb.offsetHeight / 2;
+          var size = sun.offsetWidth, cx = box.width / 2, cy = Math.max(dy0, size / 2);
+          var r = parseFloat(getComputedStyle(sun).getPropertyValue('--r')) || 84;
+          var k = Math.max(1, (r - 10) / (gb.offsetWidth * 50 / 108));
+          dex.style.top = (cy - size / 2) + 'px';
+          row.style.minHeight = Math.max(restH, cy - size / 2 + dex.offsetHeight) + 'px';
+          gb.style.transform = 'translate(' + (cx - dx0) + 'px,' + (cy - dy0) + 'px) scale(' + k + ') rotate(180deg)';
+        }
+        function openGames(){
+          restH = row.offsetHeight;
+          row.style.minHeight = restH + 'px';
+          void row.offsetHeight;
+          dex.hidden = false;
+          moving();
+          games.classList.add('open');
+          row.classList.add('games-open');
+          gb.setAttribute('aria-expanded', 'true');
+          layout();
+          requestAnimationFrame(function(){ requestAnimationFrame(function(){ dex.classList.add('shown'); }); });
+        }
+        function closeGames(){
+          moving();
+          dex.classList.remove('shown');
+          games.classList.remove('open');
+          row.classList.remove('games-open');
+          gb.setAttribute('aria-expanded', 'false');
+          gb.style.transform = '';
+          row.style.minHeight = restH + 'px';
+          setTimeout(function(){
+            if (games.classList.contains('open')) return;
+            dex.hidden = true;
+            row.style.minHeight = '';
+          }, 650);
+        }
+        gb.addEventListener('click', function(){
+          if (games.classList.contains('open')) closeGames(); else openGames();
+        });
+        dex.addEventListener('click', closeGames);
+        document.addEventListener('keydown', function(e){
+          if (e.key === 'Escape' && games.classList.contains('open')) closeGames();
+        });
+        window.addEventListener('resize', function(){
+          if (!games.classList.contains('open') || !row.offsetWidth) return;
+          row.style.minHeight = '';
+          restH = row.offsetHeight;
+          layout();
+        });
+      }
+
+      /* movies: there is nothing to watch */
+      var movies = document.querySelector('.hobby.movies');
+      if (movies) {
+        var mb = movies.querySelector('.hobby-disk');
+        mb.addEventListener('click', function(){
+          var empty = movies.classList.toggle('empty');
+          mb.setAttribute('aria-pressed', empty ? 'true' : 'false');
+          mb.setAttribute('aria-label', empty ? 'Movies: empty. Were you expecting anything here?' : 'Movies');
+        });
+      }
+
+      /* easter egg: five clicks on any taichi (the ☯, the A·文, or a hobby), once per visit */
+      var egg = document.getElementById('taichi-egg'), clicks = 0;
+      try { clicks = +sessionStorage.getItem('bh-taichi') || 0; } catch (e) {}
+      document.addEventListener('click', function(e){
+        if (!e.target.closest || !e.target.closest('.yy, .lang-yy, .hobby-disk')) return;
+        clicks++;
+        try { sessionStorage.setItem('bh-taichi', String(clicks)); } catch (err) {}
+        if (clicks === 5) egg.hidden = false;
+      }, true);
+      egg.querySelector('.egg-close').addEventListener('click', function(){ egg.hidden = true; });
+      document.addEventListener('keydown', function(e){ if (e.key === 'Escape') egg.hidden = true; });
+    })();
+  </script>
+
+  <!-- hover any Chinese character for its modern Korean reading -->
+  <script src="assets/js/hangul-hover.js"></script>
 </body>
 </html>

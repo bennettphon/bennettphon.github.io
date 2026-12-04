@@ -1,0 +1,11 @@
+hangul.json maps Chinese characters to their modern Korean (Sino-Korean) readings.
+
+Source: the kHangul field of the Unihan database (Unihan_Readings.txt, Unicode 18.0.0),
+with simplified and variant forms filled in from their traditional or variant
+counterparts (Unihan_Variants.txt), readings tagged as educational (E) listed first,
+and one addition not in Unihan: 拼 병.
+
+Unicode Character Database
+© 2026 Unicode®, Inc.
+Unicode and the Unicode Logo are registered trademarks of Unicode, Inc. in the U.S. and other countries.
+For terms of use and license, see https://www.unicode.org/terms_of_use.html
