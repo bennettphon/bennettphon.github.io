@@ -316,6 +316,12 @@
     .status-tag{display:inline-block;margin-left:.45em;padding:1px 8px;border-radius:999px;background:#fff1d6;color:#a05a00;font-size:.74em;font-weight:600;letter-spacing:.02em;line-height:1.5;vertical-align:1px;white-space:nowrap}
 
     /* ---------- HOBBIES: three taichis ---------- */
+    /* a winter Journey to the West, cast with Pokémon, across the top of the card; its snowy foot fades into the card */
+    .hobbies-banner{margin:0;line-height:0}
+    .hobbies-banner img{
+      display:block;width:100%;height:auto;
+      -webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent);mask-image:linear-gradient(to bottom,#000 78%,transparent);
+    }
     .hobbies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 18px;text-align:center}
     .hobby{display:flex;flex-direction:column;align-items:center;gap:10px;margin:0}
     .hobby-disk{
@@ -889,6 +895,10 @@
         <!-- HOBBIES: three taichis (the artwork is the same ☯ path as the banner's) -->
         <section class="card tab-panel" id="panel-hobbies" role="tabpanel" aria-labelledby="hobbies-title" hidden>
           <div class="panel-title" id="hobbies-title"><span class="tab-icon" aria-hidden="true">🥍</span>Hobbies</div>
+          <figure class="hobbies-banner">
+            <img src="assets/img/journey-west-winter.webp" width="1983" height="793" loading="lazy" decoding="async"
+                 alt="A Journey to the West procession crossing the snow, cast with Pokémon">
+          </figure>
           <div class="card-body">
             <div class="hobbies">
 
@@ -991,7 +1001,7 @@
     <p class="site-credit">Design inspired by <a href="https://sanders.phonologist.org/" target="_blank" rel="noopener">Nathan Sanders</a></p>
   </footer>
 
-  <!-- easter egg: five clicks on any taichi -->
+  <!-- easter egg: sixteen clicks on any taichi -->
   <div class="taichi-egg" id="taichi-egg" role="status" hidden>
     <svg viewBox="-54 -54 108 108" aria-hidden="true"><use href="#yinyang" x="-52" y="-52" width="104" height="104"/><circle r="50" fill="none" stroke="#182234" stroke-width="2.5"/></svg>
     <p><strong>Oh, seems like you like taichi, just like me!</strong>I was the deputy president of the taichi (<span class="han">太極</span>) club in high school.</p>
@@ -1310,14 +1320,14 @@
         });
       }
 
-      /* easter egg: five clicks on any taichi (the ☯, the A·文, or a hobby), once per visit */
+      /* easter egg: sixteen clicks on any taichi (the ☯, the A·文, or a hobby), once per visit */
       var egg = document.getElementById('taichi-egg'), clicks = 0;
       try { clicks = +sessionStorage.getItem('bh-taichi') || 0; } catch (e) {}
       document.addEventListener('click', function(e){
         if (!e.target.closest || !e.target.closest('.yy, .lang-yy, .hobby-disk')) return;
         clicks++;
         try { sessionStorage.setItem('bh-taichi', String(clicks)); } catch (err) {}
-        if (clicks === 5) egg.hidden = false;
+        if (clicks === 16) egg.hidden = false;
       }, true);
       egg.querySelector('.egg-close').addEventListener('click', function(){ egg.hidden = true; });
       document.addEventListener('keydown', function(e){ if (e.key === 'Escape') egg.hidden = true; });
