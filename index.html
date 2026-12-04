@@ -380,12 +380,19 @@
     .movies .rim{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-dasharray:4 5;opacity:0;transition:opacity .45s ease}
     .movies.empty .rim{opacity:1}
     .movies .void{
-      position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 24px;
+      position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
       opacity:0;transform:scale(.92);pointer-events:none;transition:opacity .4s ease,transform .4s ease;
     }
     .movies.empty .void{opacity:1;transform:none;pointer-events:auto;transition-delay:.2s}
-    .void-zh{font-size:2.5rem;line-height:1;color:var(--ink)}
-    .void-q{font:italic .7rem/1.3 var(--text);color:var(--muted)}
+    /* 空 in small seal script (小篆), redrawn symmetric after the Shuowen seal form (public domain, Wikimedia Commons 空-seal.svg):
+       穴, a roof whose legs run to the foot with 八 curling into them, around 工. */
+    /* the hidden 空 keeps the Korean reading on hover */
+    .void-zh{display:block;height:5.6rem;color:var(--ink)}
+    .void-zh svg{display:block;width:auto;height:100%;aspect-ratio:154/276;filter:none;overflow:visible}
+    .void-zh .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    /* the question sits under the name; its line is kept (invisible) so the row doesn't jump when it appears */
+    .void-note{margin-top:2px;max-width:20ch;font:italic .82rem/1.35 var(--text);color:var(--muted);opacity:0;transition:opacity .4s ease}
+    .movies.empty .void-note{opacity:1;transition-delay:.25s}
 
     /* ---------- the taichi easter egg ---------- */
     .taichi-egg{
@@ -537,9 +544,8 @@
       .hobby-disk{width:92px;height:92px}
       .sports .emo{font-size:14px}
       .hobby-name{font-size:.92rem}
-      .movies .void{padding:0 13px;gap:2px}
-      .void-zh{font-size:1.55rem}
-      .void-q{font-size:.54rem}
+      .void-zh{height:3.8rem}
+      .void-note{font-size:.7rem}
       .sunburst{--r:70px;--len:80px;--fs:8px}
       .pokedex-note{margin-top:-26px;font-size:1rem}
     }
@@ -956,10 +962,11 @@
                     </g>
                     <circle class="rim" r="50"/>
                   </svg>
-                  <span class="void" aria-hidden="true"><span class="void-zh han" lang="zh-Hant">空</span><span class="void-q">Were you expecting anything here?</span></span>
+                  <span class="void" aria-hidden="true"><span class="void-zh hz" lang="zh-Hant"><svg viewBox="-77 -7 154 276"><g fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V22"/><path d="M-70 262V46C-70 32-62 25-48 24Q0 19 48 24C62 25 70 32 70 46V262"/><path d="M-13 23V36C-13 56-24 62-44 65C-56 67-64 69-70 71"/><path d="M13 23V36C13 56 24 62 44 65C56 67 64 69 70 71"/><path d="M-36 110H36M0 110V170M-47 170H47"/></g></svg><span class="vh">空</span></span></span>
                 </button>
                 <figcaption>
                   <div class="hobby-name">Movies</div>
+                  <div class="void-note" aria-hidden="true">Were you expecting anything here?</div>
                 </figcaption>
               </figure>
 
