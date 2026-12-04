@@ -551,7 +551,7 @@
     /* pick the side before first paint: the English Linguistics page is the main page;
        a link to a math tab (#contact, #bio, #research, #teaching) opens Bennett Hon (Math) instead */
     (function(){
-      var math = ['contact','bio','research','teaching'];
+      var math = ['contact','bio','research','math-projects','teaching'];
       var cls = math.indexOf(location.hash.slice(1)) > -1 ? 'side-math' : 'side-ling';
       /* a refresh keeps 漢文 if this tab was in it (a new visit still starts in English) */
       var englishOnly = ['ling-contact','ling-research','projects','ling-teaching','games','hobbies'];
@@ -604,6 +604,7 @@
         <button type="button" class="tab-btn" role="tab" data-tab="contact" aria-controls="panel-contact"><span class="tab-icon" aria-hidden="true">✉&#xFE0E;</span>Contact</button>
         <button type="button" class="tab-btn" role="tab" data-tab="bio" aria-controls="panel-bio"><span class="tab-icon" aria-hidden="true">§</span>Bio</button>
         <button type="button" class="tab-btn" role="tab" data-tab="research" aria-controls="panel-research"><span class="tab-icon" aria-hidden="true">∂</span>Research</button>
+        <button type="button" class="tab-btn" role="tab" data-tab="math-projects" aria-controls="panel-math-projects"><span class="tab-icon" aria-hidden="true">∫</span>Projects</button>
         <button type="button" class="tab-btn" role="tab" data-tab="teaching" aria-controls="panel-teaching"><span class="tab-icon" aria-hidden="true">∇</span>Teaching</button>
       </div>
       <div class="banner-right">
@@ -702,6 +703,18 @@
         <!-- TALKS -->
 
         <!-- TEACHING -->
+        <section class="card tab-panel" id="panel-math-projects" role="tabpanel" aria-labelledby="math-projects-title" hidden>
+          <div class="panel-title" id="math-projects-title"><span class="tab-icon" aria-hidden="true">∫</span>Projects</div>
+          <details class="fold" open>
+            <summary>Notes</summary>
+            <div class="card-body">
+              <ul class="link-list">
+                <li><a href="https://www.bennetthon.net/morse-theory/morse-notes.pdf" target="_blank" rel="noopener">Notes on Morse Theory</a>, following Milnor’s <i>Morse Theory</i>, from the Morse lemma and Morse homology to the index theorem and Bott periodicity (99 pages, PDF).</li>
+              </ul>
+            </div>
+          </details>
+        </section>
+
         <section class="card tab-panel" id="panel-teaching" role="tabpanel" aria-labelledby="teaching-title" hidden>
           <div class="panel-title" id="teaching-title"><span class="tab-icon" aria-hidden="true">∇</span>Teaching</div>
           <div class="card-body">
