@@ -222,6 +222,30 @@
     /* 漢文: the Elder's frame takes the Elder's own cream, so it stands out on the dark red */
     body.side-ling.lang-zh .seal.cast{border-color:#f8f5ec}
 
+    /* ---------- THE REST OF THE CAST (assets/js/cast-critters.js) ----------
+       Flames, Fangs, Rings and Guest wander the page background on the Linguistics side;
+       a click makes one say a phone of its language */
+    .cast-layer{position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;pointer-events:none;z-index:40}
+    .cast-layer[hidden],.critter[hidden]{display:none}
+    .critter{position:absolute;margin:0;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;overflow:visible;-webkit-tap-highlight-color:transparent}
+    .critter-bob{display:block;width:100%;height:100%;animation:critter-bob 3.2s ease-in-out infinite}
+    .critter img{display:block;width:100%;height:100%;transform-origin:50% 62%;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35));transition:filter .2s;user-select:none;-webkit-user-select:none}
+    .critter:hover img,.critter:focus-visible img{animation:critter-wiggle .7s ease-in-out;filter:drop-shadow(0 0 8px var(--c))}
+    .critter.is-talking img{animation:critter-spin .8s cubic-bezier(.3,1.35,.5,1)}
+    .critter:focus-visible{outline:2px solid var(--c);outline-offset:4px;border-radius:8px}
+    .critter-say{
+      position:absolute;left:50%;bottom:calc(100% + 8px);transform:translate(-50%,4px);
+      padding:2px 10px;border-radius:999px;border:2px solid var(--c);background:#fff;color:#182234;
+      font-size:17px;line-height:1.35;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;
+    }
+    .critter.say-below .critter-say{bottom:auto;top:calc(100% + 8px)}
+    .critter.is-talking .critter-say{opacity:1;transform:translate(-50%,0)}
+    @keyframes critter-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+    @keyframes critter-wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+    @keyframes critter-spin{0%{transform:rotate(0) scale(1)}45%{transform:rotate(210deg) scale(1.18)}100%{transform:rotate(360deg) scale(1)}}
+    @media (prefers-reduced-motion:reduce){.critter-bob,.critter:hover img,.critter:focus-visible img,.critter.is-talking img{animation:none}}
+    body.side-math .sound-credit{display:none}
+
     /* ---------- CARDS ---------- */
     .card{background:var(--card);border:var(--card-border);border-radius:14px;overflow:hidden;box-shadow:var(--card-shadow)}
     .card[hidden]{display:none}
@@ -1054,7 +1078,7 @@
       <script id="clstr_globe" type="text/javascript"
         src="//clustrmaps.com/globe.js?d=uuM6ZySIEaA-YHTGq2OykJam2WPgA1bm7dXWA38s9s0"></script>
     </div>
-    <p class="site-credit">Design inspired by <a href="https://sanders.phonologist.org/" target="_blank" rel="noopener">Nathan Sanders</a></p>
+    <p class="site-credit">Design inspired by <a href="https://sanders.phonologist.org/" target="_blank" rel="noopener">Nathan Sanders</a><span class="sound-credit"> · Sounds from <a href="assets/phones/credits.html">Wikimedia Commons</a></span></p>
   </footer>
 
   <!-- easter egg: sixteen clicks on any taichi -->
@@ -1392,5 +1416,8 @@
 
   <!-- hover any Chinese character for its modern Korean reading -->
   <script src="assets/js/hangul-hover.js"></script>
+
+  <!-- Flames, Fangs, Rings and Guest in the background of the Linguistics side -->
+  <script src="assets/js/cast-critters.js"></script>
 </body>
 </html>
