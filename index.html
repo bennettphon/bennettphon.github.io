@@ -216,6 +216,11 @@
     .seal img{display:block;width:100%;height:100%;object-fit:contain;filter:var(--seal-filter)}
     .seal:not(.portrait) img{padding:9%}
     .seal.portrait img{object-fit:cover}
+    /* cast characters: full-bleed artwork in its own navy, never inverted, on both languages */
+    .seal.cast{background:#151922}
+    .seal.cast img{padding:0;object-fit:cover;filter:none}
+    /* 漢文: the Elder's frame takes the Elder's own cream, so it stands out on the dark red */
+    body.side-ling.lang-zh .seal.cast{border-color:#f8f5ec}
 
     /* ---------- CARDS ---------- */
     .card{background:var(--card);border:var(--card-border);border-radius:14px;overflow:hidden;box-shadow:var(--card-shadow)}
@@ -849,7 +854,11 @@
     <div class="wrap layout">
       <aside class="sidebar">
         <h1 class="sidebar-name" data-lang="zh" lang="zh-Hant">韓本一</h1>
-        <figure class="seal"><img src="assets/img/puonx-white.png" alt="The character 本 in ancient script"></figure>
+        <!-- the cast: the Leader on the English page, the Elder on the 漢文 page -->
+        <figure class="seal cast">
+          <img data-lang="en" src="assets/img/cast-leader.png" alt="The Leader, a gold glyph character with eyes">
+          <img data-lang="zh" src="assets/img/cast-elder.png" alt="The Elder, a cream glyph character with eyes">
+        </figure>
       </aside>
 
       <main class="content">
