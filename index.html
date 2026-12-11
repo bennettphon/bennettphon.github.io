@@ -344,6 +344,13 @@
     ul.tight li,ol.tight li{margin:2px 0}
     /* a small amber tag for work not yet out, e.g. "In preparation" */
     .status-tag{display:inline-block;margin-left:.45em;padding:1px 8px;border-radius:999px;background:#fff1d6;color:#a05a00;font-size:.74em;font-weight:600;letter-spacing:.02em;line-height:1.5;vertical-align:1px;white-space:nowrap}
+    /* the cast: all six on the artwork's own dark ground, each with the languages it speaks (no names for now) */
+    .cast-banner{list-style:none;margin:0;padding:22px 12px 20px;border-radius:12px;background:#151922;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px 8px;text-align:center}
+    .cast-banner li{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+    .cast-banner img{display:block;width:auto;height:96px;max-width:100%;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+    .cast-langs{font-size:.76rem;line-height:1.5;color:rgba(255,255,255,.8)}
+    @media (max-width:1000px){.cast-banner{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media (max-width:560px){.cast-banner{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
     /* ---------- HOBBIES: three taichis ---------- */
     /* a winter Journey to the West, cast with Pokémon, across the top of the card; its snowy foot fades into the card */
@@ -590,7 +597,7 @@
       var math = ['contact','bio','research','math-projects','teaching'];
       var cls = math.indexOf(location.hash.slice(1)) > -1 ? 'side-math' : 'side-ling';
       /* a refresh keeps 漢文 if this tab was in it (a new visit still starts in English) */
-      var englishOnly = ['ling-contact','ling-research','projects','ling-teaching','games','hobbies'];
+      var englishOnly = ['ling-contact','ling-research','projects','ling-teaching','games','hobbies','cast'];
       try { if (sessionStorage.getItem('bh-lang') === 'zh' && englishOnly.indexOf(location.hash.slice(1)) === -1) cls += ' lang-zh'; } catch (e) {}
       document.body.className = cls;
     })();
@@ -855,6 +862,7 @@
         <button type="button" class="tab-btn" role="tab" data-tab="ling-teaching" data-lang="en" aria-controls="panel-ling-teaching"><span class="tab-icon" aria-hidden="true">🍎</span>Teaching</button>
         <button type="button" class="tab-btn" role="tab" data-tab="games" data-lang="en" aria-controls="panel-games"><span class="tab-icon" aria-hidden="true">🎲</span>Linguistics Games</button>
         <button type="button" class="tab-btn" role="tab" data-tab="hobbies" data-lang="en" aria-controls="panel-hobbies"><span class="tab-icon" aria-hidden="true">🥍</span>Hobbies</button>
+        <button type="button" class="tab-btn" role="tab" data-tab="cast" data-lang="en" aria-controls="panel-cast"><span class="tab-icon" aria-hidden="true">🎭</span>Cast</button>
         <button type="button" class="tab-btn" role="tab" data-tab="other-links" aria-controls="panel-other-links"><span class="tab-icon" aria-hidden="true">🔗</span><span data-lang="en">Other Links</span><span data-lang="zh" lang="zh-Hant">小學</span></button>
       </div>
       <div class="banner-right">
@@ -880,8 +888,8 @@
         <h1 class="sidebar-name" data-lang="zh" lang="zh-Hant">韓本一</h1>
         <!-- the cast: the Leader on the English page, the Elder on the 漢文 page -->
         <figure class="seal cast">
-          <img data-lang="en" src="assets/img/cast-leader.png" alt="The Leader, a gold glyph character with eyes">
-          <img data-lang="zh" src="assets/img/cast-elder.png" alt="The Elder, a cream glyph character with eyes">
+          <img data-lang="en" src="assets/img/cast-leader.png" alt="A gold glyph character with eyes">
+          <img data-lang="zh" src="assets/img/cast-elder.png" alt="A cream glyph character with eyes">
         </figure>
       </aside>
 
@@ -1046,6 +1054,21 @@
               </div>
 
             </div>
+          </div>
+        </section>
+
+        <!-- CAST: all six, each with the languages it speaks (no names for now) -->
+        <section class="card tab-panel" id="panel-cast" role="tabpanel" aria-labelledby="cast-title" hidden>
+          <div class="panel-title" id="cast-title"><span class="tab-icon" aria-hidden="true">🎭</span>Cast</div>
+          <div class="card-body">
+            <ul class="cast-banner">
+              <li><img src="assets/img/cast-elder-cut.png" width="209" height="240" alt=""><span class="cast-langs">Late Old Chinese<br>Classic Maya<br>Old Arabic<br>Classical Latin</span></li>
+              <li><img src="assets/img/cast-leader-cut.png" width="139" height="240" alt=""><span class="cast-langs">Mandarin<br>Navajo<br>Russian<br>English</span></li>
+              <li><img src="assets/img/cast-flames.png" width="173" height="240" alt=""><span class="cast-langs">Cantonese<br>Guaraní<br>Vietnamese<br>Portuguese</span></li>
+              <li><img src="assets/img/cast-fangs.png" width="155" height="240" alt=""><span class="cast-langs">Hokkien<br>Quechua<br>Korean<br>Spanish</span></li>
+              <li><img src="assets/img/cast-rings.png" width="167" height="240" alt=""><span class="cast-langs">Shanghainese<br>Ojibwe<br>Japanese<br>French</span></li>
+              <li><img src="assets/img/cast-guest.png" width="181" height="240" alt=""><span class="cast-langs">Hakka<br>Inuktitut<br>Thai<br>Italian</span></li>
+            </ul>
           </div>
         </section>
 
