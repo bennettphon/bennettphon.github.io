@@ -29,6 +29,7 @@ var VT = (function () {
     jaw: 0.3, tbX: 2.7, tbY: 6.4, ttX: 6.3, ttY: 8.0, lipAp: 0.8, round: 0.15,
     root: 0, velum: 0.0, glot: 0.05, press: 0, lat: 0, sib: 0, trill: 0, ld: 0, curl: 0, Ps: 0,
     pump: 0,  // larynx piston: >0 raises (ejectives), <0 lowers (implosives)
+    fk: 1,    // frication loudness for this consonant (set per symbol, by level measurements)
     clk: 0,   // velaric (click) rarefaction between two closures
     len: 1,   // acoustic tract length factor: larynx height plus lip spreading (<1) or protrusion (>1)
   };
@@ -36,7 +37,7 @@ var VT = (function () {
   // natural angular frequency (rad/s) of each articulator's critically damped response
   const SPEED = {
     jaw: 55, tbX: 60, tbY: 60, ttX: 150, ttY: 150, lipAp: 130, round: 60,
-    root: 50, velum: 45, glot: 80, press: 120, lat: 90, sib: 90, trill: 120, ld: 90, curl: 70, Ps: 70, len: 40, pump: 120, clk: 200,
+    root: 50, velum: 45, glot: 80, press: 120, lat: 90, sib: 90, trill: 120, ld: 90, curl: 70, Ps: 70, len: 40, pump: 120, clk: 200, fk: 90,
   };
 
   function rot(p, c, a) {
@@ -367,6 +368,7 @@ var VT = (function () {
     pharyngeal: { k: 'phar' },
     glottal: { k: 'glot' },
   };
+  const PHAR_FRIC_GAP = 0.3;
   // manner gap (cm) between articulator and roof; negative = pressed closed
   const MANNER = { click: -0.35, stop: -0.35, nasal: -0.35, fric: 0.075, approx: 0.42, tap: -0.25, trill: 0.03, lat: -0.35, latfric: -0.35, latapprox: -0.35, affr: -0.35 };
 
@@ -377,24 +379,24 @@ var VT = (function () {
   cons('ʙ', 'bilabial', 'trill', 1); cons('ɸ', 'bilabial', 'fric', 0); cons('β', 'bilabial', 'fric', 1);
   cons('ɱ', 'labiodental', 'nasal', 1); cons('f', 'labiodental', 'fric', 0); cons('v', 'labiodental', 'fric', 1);
   cons('ʋ', 'labiodental', 'approx', 1); cons('ⱱ', 'labiodental', 'tap', 1);
-  cons('θ', 'dental', 'fric', 0); cons('ð', 'dental', 'fric', 1);
+  cons('θ', 'dental', 'fric', 0, { fk: 0.25 }); cons('ð', 'dental', 'fric', 1, { fk: 0.25 });
   cons('t', 'alveolar', 'stop', 0); cons('d', 'alveolar', 'stop', 1); cons('n', 'alveolar', 'nasal', 1);
-  cons('r', 'alveolar', 'trill', 1); cons('ɾ', 'alveolar', 'tap', 1); cons('s', 'alveolar', 'fric', 0, { sib: 1 });
-  cons('z', 'alveolar', 'fric', 1, { sib: 1 }); cons('ɹ', 'alveolar', 'approx', 1, { rhotic: 1 });
+  cons('r', 'alveolar', 'trill', 1); cons('ɾ', 'alveolar', 'tap', 1); cons('s', 'alveolar', 'fric', 0, { sib: 1.1, dx: 0.25, spread: 1.4, fk: 0.4 });
+  cons('z', 'alveolar', 'fric', 1, { sib: 1.1, dx: 0.25, spread: 1.4, fk: 0.4 }); cons('ɹ', 'alveolar', 'approx', 1, { rhotic: 1 });
   cons('l', 'alveolar', 'lat', 1); cons('ɫ', 'alveolar', 'lat', 1, { velz: 1 }); cons('ɬ', 'alveolar', 'latfric', 0); cons('ɮ', 'alveolar', 'latfric', 1);
-  cons('ʃ', 'postalveolar', 'fric', 0, { sib: 1.4, round: 0.6 }); cons('ʒ', 'postalveolar', 'fric', 1, { sib: 1.4, round: 0.6 });
+  cons('ʃ', 'postalveolar', 'fric', 0, { sib: 0.75, round: 0.6 }); cons('ʒ', 'postalveolar', 'fric', 1, { sib: 0.75, round: 0.6 });
   cons('ʈ', 'retroflex', 'stop', 0); cons('ɖ', 'retroflex', 'stop', 1); cons('ɳ', 'retroflex', 'nasal', 1);
   cons('ɽ', 'retroflex', 'tap', 1); cons('ʂ', 'retroflex', 'fric', 0, { sib: 0.7 }); cons('ʐ', 'retroflex', 'fric', 1, { sib: 0.7 });
   cons('ɻ', 'retroflex', 'approx', 1); cons('ɭ', 'retroflex', 'lat', 1);
   cons('ɕ', 'alveolopalatal', 'fric', 0, { sib: 0.8 }); cons('ʑ', 'alveolopalatal', 'fric', 1, { sib: 0.8 });
   cons('c', 'palatal', 'stop', 0); cons('ɟ', 'palatal', 'stop', 1); cons('ɲ', 'palatal', 'nasal', 1);
-  cons('ç', 'palatal', 'fric', 0); cons('ʝ', 'palatal', 'fric', 1); cons('j', 'palatal', 'approx', 1); cons('ʎ', 'palatal', 'lat', 1);
+  cons('ç', 'palatal', 'fric', 0, { fk: 3 }); cons('ʝ', 'palatal', 'fric', 1, { fk: 3 }); cons('j', 'palatal', 'approx', 1); cons('ʎ', 'palatal', 'lat', 1);
   cons('k', 'velar', 'stop', 0); cons('ɡ', 'velar', 'stop', 1); cons('g', 'velar', 'stop', 1); cons('ŋ', 'velar', 'nasal', 1);
-  cons('x', 'velar', 'fric', 0); cons('ɣ', 'velar', 'fric', 1); cons('ɰ', 'velar', 'approx', 1); cons('ʟ', 'velar', 'lat', 1);
+  cons('x', 'velar', 'fric', 0, { fk: 6 }); cons('ɣ', 'velar', 'fric', 1, { fk: 6 }); cons('ɰ', 'velar', 'approx', 1); cons('ʟ', 'velar', 'lat', 1);
   cons('w', 'velar', 'approx', 1, { lab: 1 }); cons('ʍ', 'velar', 'fric', 0, { lab: 1, gap: 0.2 }); cons('ɥ', 'palatal', 'approx', 1, { lab: 1 });
   cons('q', 'uvular', 'stop', 0); cons('ɢ', 'uvular', 'stop', 1); cons('ɴ', 'uvular', 'nasal', 1);
-  cons('χ', 'uvular', 'fric', 0); cons('ʁ', 'uvular', 'fric', 1); cons('ʀ', 'uvular', 'trill', 1);
-  cons('ħ', 'pharyngeal', 'fric', 0); cons('ʕ', 'pharyngeal', 'fric', 1);
+  cons('χ', 'uvular', 'fric', 0, { fk: 3 }); cons('ʁ', 'uvular', 'fric', 1, { fk: 3 }); cons('ʀ', 'uvular', 'trill', 1);
+  cons('ħ', 'pharyngeal', 'fric', 0, { fk: 12 }); cons('ʕ', 'pharyngeal', 'fric', 1);
   cons('h', 'glottal', 'fric', 0); cons('ɦ', 'glottal', 'fric', 1); cons('ʔ', 'glottal', 'stop', 0);
   // epiglottals, lateral flap, sj-sound
   cons('ʜ', 'pharyngeal', 'fric', 0, { epi: 1 }); cons('ʢ', 'pharyngeal', 'fric', 1, { epi: 1 }); cons('ʡ', 'pharyngeal', 'stop', 0, { epi: 1 });
@@ -476,7 +478,8 @@ var VT = (function () {
     } else if (P.k === 'ld') {
       t.lipAp = man === 'approx' ? 0.25 : man === 'nasal' || man === 'stop' || man === 'tap' ? -0.2 : 0.05; flags.ld = 1;
     } else if (P.k === 'tip') {
-      const x = P.x + (s.mods.dent ? 0.5 : 0) + (s.mods.retr ? -0.4 : 0);
+      const x = P.x + (c.dx || 0) + (s.mods.dent ? 0.5 : 0) + (s.mods.retr ? -0.4 : 0);
+      if (c.spread) { t.lipAp = Math.max(t.lipAp || 0, c.spread); t.round = 0; }
       t.ttX = x; t.ttY = roofY(x) - gap;
       if (P.curl) flags.curl = 1;
       if (P.body) { t.tbX = P.body[0]; t.tbY = P.body[1]; }
@@ -493,7 +496,7 @@ var VT = (function () {
       if (man === 'trill') flags.trill = 1;
       if (man === 'lat') flags.lat = 1;
     } else if (P.k === 'phar') {
-      t.tbX = 0.4 + gap * 0.5 + G.tongueR - 1.0; t.tbY = 5.2; t.jaw = 0.5;
+      t.tbX = 0.4 + gap * 0.5 + G.tongueR - 1.0 + (man === 'fric' ? PHAR_FRIC_GAP : 0); t.tbY = 5.2; t.jaw = 0.5;
     } else if (P.k === 'glot') {
       if (c.manner === 'stop') flags.press = 1;
     }
@@ -507,6 +510,7 @@ var VT = (function () {
     if (s.mods.pal && t.tbX === undefined) { t.tbX = 4.0; t.tbY = 7.8; }
     if (c.epi) { t.tbX = 0.4 + (man === 'stop' ? -0.3 : 0.05) + G.tongueR - 1.0; t.tbY = 4.6; t.root = -1.2; t.jaw = 0.5; }
     if (c.latflap) flags.lat = 1;
+    if (c.fk) flags.fk = c.fk;
     if (c.back) { t.tbX = 2.4; t.tbY = bodyYFor(2.4, 0.25); }
     if (man === 'click') {
       // front closure at the place, and the back of the tongue sealed against the soft palate
@@ -847,7 +851,7 @@ var VT = (function () {
     this.phase = 0; this.Po = 0;
     this.noiseState = 12345;
     this.hp = [0, 0, 0, 0]; this.lp = 0; this.dc = [0, 0];
-    this.gain = 1; this.jit = 1; this.jitF = 1; this.shim = 1; this.vb = 0; this.env = 0; this.lipLP = 0; this.noseLP = 0; this.lipC = 0.5; this.noseC = 0.5; this.lipR = 0.97; this.glotR = 0.8; this.loss0 = 0.0004; this.loss1 = 0.0002; this.radK = 0.7; this.gl = 0; this.PoPrev = 0; this.burst = 0; this.Pc = 0; this.glK = 0.4; this.relBoost = 1.8; this.burstK = 6; this.relK = 0.3; this.clkK = 6; this.clkQ = 0; this.uPrev = 0; this.frPrev = 0; this.sibPrev = 0; this.vbPrev = 0;
+    this.gain = 1; this.jit = 1; this.jitF = 1; this.shim = 1; this.vb = 0; this.env = 0; this.lipLP = 0; this.noseLP = 0; this.lipC = 0.5; this.noseC = 0.5; this.lipR = 0.97; this.glotR = 0.8; this.loss0 = 0.0004; this.loss1 = 0.0002; this.radK = 0.7; this.gl = 0; this.PoPrev = 0; this.burst = 0; this.Pc = 0; this.glK = 0.4; this.relBoost = 1.8; this.burstK = 6; this.frLP = 0; this.frLP2 = 0; this.sibK = 0.035; this.relK = 0.3; this.clkK = 6; this.clkQ = 0; this.uPrev = 0; this.frPrev = 0; this.sibPrev = 0; this.vbPrev = 0;
     this.w0 = 0; this.w1 = 0; this.wl = 0; this.tau = 0; this.tc = 0;
     this.setBody(0, 0);
   }
@@ -1025,11 +1029,17 @@ var VT = (function () {
       this.burst = Math.max(this.burst * 0.9985, Math.min(1, Math.max(0, dP)) * Math.min(1.5, aPo / PS_FULL));
       // a burst excites the cavity in front of the closure: longer front cavities (velars) give stronger bursts
       const frontFrac = Math.max(0, (N - 1 - (this.lastCl === undefined ? N - 1 : this.lastCl)) / N);
-      let fr = (wn2 - this.hp[1]) * (fricAmt * (0.013 + 0.03 * a.ld) + this.burst * Math.max(gate, 0.5) * 0.03 * (1 + this.burstK * frontFrac)) * (vib > 0.2 ? 0.55 + 0.6 * g : 1);
+      // turbulence noise is shaped by where it is made: further back = lower and more compact
+      // (front-cavity resonance), so dorsal fricatives are not a flat hiss
+      const cpos = Math.min(1, this.Imin / N), fcN = 1200 + 9000 * cpos * cpos * cpos;
+      this.frLP += (1 - Math.exp(-2 * Math.PI * fcN / sr)) * (wn2 - this.frLP);
+      this.frLP2 += (1 - Math.exp(-2 * Math.PI * fcN / sr)) * (this.frLP - this.frLP2);
+      const frN = this.frLP2 * (1.8 + 2 * (1 - cpos));
+      let fr = frN * (a.fk === undefined ? 1 : a.fk) * (fricAmt * (0.013 + 0.03 * a.ld) + this.burst * Math.max(gate, 0.5) * 0.06 * (1 + this.burstK * frontFrac)) * (vib > 0.2 ? 0.55 + 0.6 * g : 1);
       // sibilant jet hitting the teeth
       const wn3 = this.noise();
       this.hp[2] += 0.75 * (wn3 - this.hp[2]);
-      const sib = (wn3 - this.hp[2]) * fricAmt * a.sib * 0.1 * (vib > 0.2 ? 0.6 + 0.5 * g : 1);
+      const sib = (wn3 - this.hp[2]) * fricAmt * a.sib * this.sibK * (vib > 0.2 ? 0.6 + 0.5 * g : 1);
       const fi = Math.min(N - 2, this.Imin + 1);
       // velaric airstream (clicks): the tongue body lowers between a back and a front closure, then the
       // front closure opens and the rarefied pocket fills in a fraction of a millisecond: a sharp pop
