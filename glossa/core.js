@@ -903,7 +903,7 @@ var VT = (function () {
     this.phase = 0; this.Po = 0;
     this.noiseState = 12345;
     this.hp = [0, 0, 0, 0]; this.lp = 0; this.dc = [0, 0];
-    this.gain = 1; this.jit = 1; this.jitF = 1; this.shim = 1; this.vb = 0; this.env = 0; this.lipLP = 0; this.noseLP = 0; this.lipC = 0.5; this.noseC = 0.5; this.lipR = 0.97; this.glotR = 0.8; this.loss0 = 0.0004; this.loss1 = 0.0002; this.radK = 0.7; this.gl = 0; this.PoPrev = 0; this.burst = 0; this.Pc = 0; this.glK = 0.4; this.relBoost = 1.8; this.burstK = 6; this.frLP = 0; this.frLP2 = 0; this.sibK = 0.035; this.relK = 0.3; this.clkK = 6; this.clkQ = 0; this.uPrev = 0; this.frPrev = 0; this.sibPrev = 0; this.vbPrev = 0; this.nDamp = 0.98; this.gR = 0.8; this.glotRc = 0.97; this.glotRo = 0.6; this.ampExp = 1.0;
+    this.gain = 1; this.jit = 1; this.jitF = 1; this.shim = 1; this.vb = 0; this.env = 0; this.lipLP = 0; this.noseLP = 0; this.lipC = 0.5; this.noseC = 0.5; this.lipR = 0.97; this.glotR = 0.8; this.loss0 = 0.0004; this.loss1 = 0.0002; this.radK = 0.7; this.gl = 0; this.PoPrev = 0; this.burst = 0; this.Pc = 0; this.glK = 0.4; this.relBoost = 1.8; this.burstK = 6; this.frLP = 0; this.frLP2 = 0; this.sibK = 0.035; this.relK = 0.3; this.clkK = 6; this.clkQ = 0; this.uPrev = 0; this.frPrev = 0; this.sibPrev = 0; this.vbPrev = 0; this.nDamp = 0.98; this.gR = 0.8; this.glotRc = 0.97; this.glotRo = 0.6; this.ampExp = 1.0; this.RdPs = 1.0; // louder (higher pressure) = more abrupt closure, brighter
     this.w0 = 0; this.w1 = 0; this.wl = 0; this.tau = 0; this.tc = 0;
     this.setBody(0, 0);
   }
@@ -1057,7 +1057,7 @@ var VT = (function () {
       if (this.phase >= 1) { this.phase -= 1; this.newCycle = true; this.jitF = 1 + 0.006 * this.noise(); this.shim = 1 + 0.05 * this.noise(); }
       const ph = this.phase;
       // voice quality: tension and breathiness set Rd; weak voicing (low pressure, part-open glottis) is laxer
-      const Rd = 0.3 + 1.2 * (1 - this.tense) + 0.5 * this.breath + 0.6 * (1 - vib) + 1.2 * Math.max(0, glot - 0.1);
+      const Rd = Math.max(0.3, 0.3 + 1.2 * (1 - this.tense) + 0.5 * this.breath + 0.6 * (1 - vib) + 1.2 * Math.max(0, glot - 0.1) + this.RdPs * (1 - Math.max(0.6, Math.min(1.4, trans))));
       // switch the pulse shape only at the start of a cycle, so the flow never jumps mid-pulse
       if (!this.lf || (this.newCycle && Math.abs(Rd - this.RdNow) > 0.02)) { this.RdNow = Rd; this.lf = lfTable(Rd); }
       this.newCycle = false;
