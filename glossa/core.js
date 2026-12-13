@@ -874,7 +874,7 @@ var VT = (function () {
     this.phase = 0; this.Po = 0;
     this.noiseState = 12345;
     this.hp = [0, 0, 0, 0]; this.lp = 0; this.dc = [0, 0];
-    this.gain = 1; this.jit = 1; this.jitF = 1; this.shim = 1; this.vb = 0; this.env = 0; this.lipLP = 0; this.noseLP = 0; this.lipC = 0.5; this.noseC = 0.5; this.lipR = 0.97; this.glotR = 0.8; this.loss0 = 0.0004; this.loss1 = 0.0002; this.radK = 0.7; this.gl = 0; this.PoPrev = 0; this.burst = 0; this.Pc = 0; this.glK = 0.4; this.relBoost = 1.8; this.burstK = 6; this.frLP = 0; this.frLP2 = 0; this.sibK = 0.035; this.relK = 0.3; this.clkK = 6; this.clkQ = 0; this.uPrev = 0; this.frPrev = 0; this.sibPrev = 0; this.vbPrev = 0; this.nDamp = 0.98;
+    this.gain = 1; this.jit = 1; this.jitF = 1; this.shim = 1; this.vb = 0; this.env = 0; this.lipLP = 0; this.noseLP = 0; this.lipC = 0.5; this.noseC = 0.5; this.lipR = 0.97; this.glotR = 0.8; this.loss0 = 0.0004; this.loss1 = 0.0002; this.radK = 0.7; this.gl = 0; this.PoPrev = 0; this.burst = 0; this.Pc = 0; this.glK = 0.4; this.relBoost = 1.8; this.burstK = 6; this.frLP = 0; this.frLP2 = 0; this.sibK = 0.035; this.relK = 0.3; this.clkK = 6; this.clkQ = 0; this.uPrev = 0; this.frPrev = 0; this.sibPrev = 0; this.vbPrev = 0; this.nDamp = 0.98; this.gR = 0.8; this.glotRc = 0.97; this.glotRo = 0.6;
     this.w0 = 0; this.w1 = 0; this.wl = 0; this.tau = 0; this.tc = 0;
     this.setBody(0, 0);
   }
@@ -1037,6 +1037,9 @@ var VT = (function () {
       this.gl += this.glK * (g * vAmp - this.gl);
       const glotIn = this.gl * 1.1;
       this.glotOut = glotIn;
+      // glottal reflection follows the glottal opening: near-total while the folds are shut, lower while
+      // they are open (or abducted), so formant bandwidths widen only in the open phase, as in real voices
+      this.gR = this.glotRc - (this.glotRc - this.glotRo) * Math.min(1, g * vib + 1.5 * Math.max(0, glot - 0.05) + 0.3 * (1 - vib));
       // --- noise sources
       const wn = this.noise();
       // aspiration: turbulence at the glottis; more when abducted, pulsed when voicing
@@ -1128,7 +1131,7 @@ var VT = (function () {
     let lipOut = 0, noseOut = 0;
     if (steps === undefined) steps = 2;
     for (let st = 0; st < steps; st++) {
-      jR[0] = L[0] * this.glotR + exc;
+      jR[0] = L[0] * this.gR + exc;
       const lo0 = lipOut + noseOut;
       // lips: reflection falls with frequency (radiation), so the reflected wave is lowpassed
       this.lipLP += lc * (R[N - 1] - this.lipLP);
@@ -1182,6 +1185,7 @@ var VT = (function () {
     this.setDamp();
     const h = new Float64Array(n);
     let prev = 0;
+    this.gR = this.glotR;
     for (let s = 0; s < n; s++) { const y = this.wave(s === 0 ? 2 / this.A[0] : 0, 0, 1, 0, 1, port || 0); h[s] = y - prev; prev = y; }
     return h;
   };
