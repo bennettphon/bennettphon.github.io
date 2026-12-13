@@ -450,6 +450,11 @@ var VT = (function () {
       if (/[0-9]/.test(ch)) continue;
       unknown.push(ch);
     }
+    // English-style diphthongs written as two vowels (aɪ aʊ eɪ oʊ ɔɪ əʊ): the second is an offglide
+    for (let k = 1; k < segs.length; k++) {
+      const p0 = segs[k - 1], p1 = segs[k];
+      if (p0.sym && p1.sym && 'aeoɔəɑ'.includes(p0.sym) && 'ɪʊ'.includes(p1.sym) && p0.word === p1.word && !p1.stress && !p1.mods.long) p1.mods.nonsyl = 1;
+    }
     // carry stress marks written before onset consonants onto the next vowel
     let pend = 0;
     for (const s of segs) {
@@ -567,7 +572,9 @@ var VT = (function () {
         const hasStressInWord = segs.some(z => z.word === s.word && z.stress === 1);
         if (s.stress === 1) dur *= 1.35; else if (s.stress === 2) dur *= 1.1; else if (hasStressInWord) dur *= 0.75;
         if (s.mods.long) dur *= 1.7; if (s.mods.half) dur *= 1.3; if (s.mods.short) dur *= 0.6;
-        if (s.mods.nonsyl) dur *= 0.6;
+        const pvS = segs[i - 1], offglide = s.mods.nonsyl && pvS && pvS.sym && VOWELS[pvS.sym] && pvS.word === s.word;
+        if (s.mods.nonsyl) dur *= offglide ? 1.0 : 0.6;
+        if (segs[i + 1] && segs[i + 1].sym && VOWELS[segs[i + 1].sym] && segs[i + 1].mods.nonsyl && segs[i + 1].word === s.word) dur *= 0.8;
         const nx = segs[i + 1];
         if (nx && isVowel(nx)) dur *= 0.85;
         // intrinsic duration: open vowels are longer, lax vowels shorter; unstressed schwa is short
