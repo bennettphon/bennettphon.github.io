@@ -211,6 +211,7 @@
     .read-group .slow[aria-pressed="true"]{background:var(--current-bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--blue)}
     .read-group .readers{grid-column:1 / -1;display:flex;align-items:center;gap:3px;padding:3px 3px 0}
     .readers .t-lab{font:600 .6rem/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.7;padding:0 5px 0 4px}
+    @media (max-width:420px){.readers .t-lab{display:none}.reader{padding:6px 5px!important;font-size:.74rem!important}.reader .new-tag{display:none}}
     .reader{flex:1;border:0;cursor:pointer;border-radius:8px;padding:6px 9px;background:var(--tile);color:var(--muted);font:600 .8rem/1 Inter,sans-serif;white-space:nowrap;transition:background .15s,color .15s}
     .reader:hover{background:var(--tile-hover);color:var(--ink)}
     .reader.on{background:var(--current-bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--blue)}
@@ -412,7 +413,8 @@
               <span class="t-lab">Reader</span>
               <button type="button" class="reader on" data-engine="espeak" aria-pressed="true" title="eSpeak: an okay baseline. Instant, and the stress is in the right place">eSpeak</button>
               <button type="button" class="reader" data-engine="natural" aria-pressed="false" title="Natural: very bad for now. The sounds are often wrong, the stress is added afterwards, and it’s slow (a free Hugging Face demo)">Natural</button>
-              <button type="button" class="reader" data-engine="glossa" aria-pressed="false" title="Glossa: our own articulatory synthesizer, a model of the vocal tract. Instant, in your browser">Glossa <span class="new-tag">new</span></button>
+              <button type="button" class="reader" data-engine="glossa" aria-pressed="false" title="Glossa: our own articulatory synthesizer, a model of the vocal tract. Instant, in your browser">Glossa</button>
+              <button type="button" class="reader" data-engine="formant" aria-pressed="false" title="Formant: our own acoustic synthesizer. Each sound is built from its spectrogram targets (formants, noise, bursts), in the style of Klatt's research synthesizer. Instant, in your browser">Formant <span class="new-tag">new</span></button>
             </div>
           </div>
           <button type="button" class="btn each" id="play-each" title="Play the recording of each sound, one after another. More accurate than Read word for the sounds themselves"><span>▶ Sound by sound</span><small>recordings · more accurate</small></button>
@@ -479,7 +481,8 @@
       <ul id="credits-list"></ul>
       <p>Whole-word reading (&ldquo;Read word&rdquo;): the <a href="https://github.com/espeak-ng/espeak-ng" target="_blank" rel="noopener">eSpeak NG</a> speech synthesizer, a synthetic voice, licensed under the <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener license">GNU GPL v3 or later</a>. Its browser build (<a href="https://github.com/ianmarmour/espeak-ng.js" target="_blank" rel="noopener">espeak-ng.js</a> 1.0.2) is loaded from jsDelivr only when you first press Read word. Sounds eSpeak can&rsquo;t make exactly are read as the nearest sound: <span id="credits-approx"></span>.</p>
       <p>&ldquo;Natural&rdquo; reader (very bad for now: the sounds are often wrong, and it mostly ignores stress, so the page raises and lengthens the stressed vowel afterwards): <a href="https://github.com/DigitalPhonetics/IMS-Toucan" target="_blank" rel="noopener">ToucanTTS</a> by Florian Lux (IMS Toucan, University of Stuttgart), through the free <a href="https://huggingface.co/spaces/Flux9665/NeutralToucan" target="_blank" rel="noopener">NeutralToucan</a> demo on Hugging Face (MIT licence). When you use it, only the word&rsquo;s IPA is sent to that demo. It sleeps when unused, so the first reading can take a few minutes; if it isn&rsquo;t available, eSpeak reads the word instead.</p>
-      <p>&ldquo;Glossa&rdquo; reader (new): our own articulatory synthesizer, in progress. It models the vocal tract (tongue, lips, jaw, velum, vocal folds) and makes the sound in your browser; nothing is sent anywhere.</p>
+      <p>&ldquo;Formant&rdquo; reader (new): our own acoustic synthesizer, in progress. Instead of modelling the vocal tract, it builds each sound from what it looks like on a spectrogram (formant frequencies, noise bands, bursts, voicing), in the style of Dennis Klatt&rsquo;s formant synthesizer, and makes the sound in your browser; nothing is sent anywhere.</p>
+      <p>&ldquo;Glossa&rdquo; reader: our own articulatory synthesizer, in progress. It models the vocal tract (tongue, lips, jaw, velum, vocal folds) and makes the sound in your browser; nothing is sent anywhere.</p>
       <p id="credits-missing"></p>
     </details>
     </main>
@@ -629,7 +632,7 @@
       if (d.mode === 'cv' || d.mode === 'any') state.mode = d.mode;
       if (SHAPES.hasOwnProperty(d.shape)) state.shape = d.shape;
       state.readSlow = d.readSlow === true;
-      if (d.readEngine === 'espeak' || d.readEngine === 'natural' || d.readEngine === 'glossa') state.readEngine = d.readEngine;
+      if (d.readEngine === 'espeak' || d.readEngine === 'natural' || d.readEngine === 'glossa' || d.readEngine === 'formant') state.readEngine = d.readEngine;
       state.showEng = d.showEng === true;
       state.showStress = d.showStress === true;
       var b = Math.round(+d.boost);
@@ -1674,13 +1677,32 @@
       return wavBlob(buf, sr);
     }
 
+    /* ---------- Formant (new): our own acoustic (Klatt-style formant) synthesizer, hosted at formant/formant.js ---------- */
+    var FORMANT_URL = 'formant/formant.js', formantLoading = null;
+    function loadFormant(){
+      if (window.FormantVoice) return Promise.resolve(window.FormantVoice);
+      if (!formantLoading) formantLoading = new Promise(function(ok, fail){
+        var sc = document.createElement('script');
+        sc.src = FORMANT_URL;
+        sc.onload = function(){ window.FormantVoice ? ok(window.FormantVoice) : fail(new Error('no engine')); };
+        sc.onerror = function(){ formantLoading = null; fail(new Error('engine not loaded')); };
+        document.head.appendChild(sc);
+      });
+      return formantLoading;
+    }
+    function readFormant(FV, w, slow){
+      var r = FV.speak(glossaIPA(w), { rate: slow ? 0.7 : 1 }), x = r.samples, n = x.length, buf = new Float32Array(n);
+      for (var i = 0; i < n; i++) buf[i] = Math.round((x[i] === x[i] ? x[i] : 0) * 32767 * 0.95);
+      return wavBlob(buf, r.sr);
+    }
+
     var readCache = {};
     function readWord(){
       var w = state.word, btn = $('read-word'), info = $('sym-info');
       if (!w) return;
       stopAudio();
       unlockAudio();
-      var run = playRun, natural = state.readEngine === 'natural', glossa = state.readEngine === 'glossa';
+      var run = playRun, natural = state.readEngine === 'natural', glossa = state.readEngine === 'glossa', formant = state.readEngine === 'formant';
       var speed = state.readSlow ? 95 : 150, variant = '+f3';   /* eSpeak's female voice */
       function say(t){ if (run === playRun && w === state.word) info.textContent = t; }
 
@@ -1726,8 +1748,20 @@
         });
       }
 
+      function viaFormant(){
+        var key = 'formant|' + asText(w) + '|' + (state.readSlow ? 's' : 'n');
+        if (readCache[key]) return Promise.resolve({ blob: readCache[key], rate: 1, note: '' });
+        return loadFormant().then(function(FV){
+          var blob = readFormant(FV, w, state.readSlow);
+          readCache[key] = blob;
+          return { blob: blob, rate: 1, note: '' };
+        }).catch(function(){
+          return viaESpeak('Formant voice unavailable, so eSpeak.');
+        });
+      }
+
       btn.classList.add('loading');
-      (glossa ? viaGlossa() : natural ? viaNatural() : viaESpeak('')).then(function(r){
+      (formant ? viaFormant() : glossa ? viaGlossa() : natural ? viaNatural() : viaESpeak('')).then(function(r){
         btn.classList.remove('loading');
         if (run !== playRun || w !== state.word) return;   /* a new word or another sound since */
         info.textContent = r.note;
@@ -1813,7 +1847,7 @@
       });
     });
     /* English: one button switches 1 C + 1 V <-> any 2 */
-    /* Reader: three buttons (eSpeak, Natural, Glossa); the one reading is highlighted */
+    /* Reader: four buttons (eSpeak, Natural, Glossa, Formant); the one reading is highlighted */
     Array.prototype.forEach.call(document.querySelectorAll('#engine-picker .reader'), function(b){
       b.addEventListener('click', function(){
         state.readEngine = b.getAttribute('data-engine');
