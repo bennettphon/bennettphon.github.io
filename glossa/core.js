@@ -695,7 +695,15 @@ var VT = (function () {
     if (phraseStart < t) phrases.push({ t0: phraseStart, t1: t, q: 0 });
     const end = t;
     // lung pressure on during each phrase
-    for (const p of phrases) tracks.Ps.push([p.t0 - 0.05, p.t1 + 0.02, 1]);
+    // lung pressure: declines over the phrase (about 3 dB) with a push on primary-stressed vowels
+    for (const p of phrases) {
+      const a = p.t0 - 0.05, b = p.t1 + 0.02, n = Math.max(1, Math.round((b - a) / 0.04));
+      for (let k = 0; k < n; k++) {
+        const c0 = a + (b - a) * k / n, c1 = a + (b - a) * (k + 1) / n, mid = (c0 + c1) / 2, u = (mid - p.t0) / Math.max(0.05, p.t1 - p.t0);
+        const str = out.some(g => g.stress === 1 && VOWELS[g.sym] && mid >= g.start && mid <= g.end);
+        tracks.Ps.push([c0, k === n - 1 ? b : c1 - 1e-6, (1.08 - 0.22 * Math.max(0, Math.min(1, u))) * (str ? 1.12 : 1)]);
+      }
+    }
     // f0 contour: phrase-final fall or rise
     const f0 = [];
     for (const p of phrases) {
@@ -895,7 +903,7 @@ var VT = (function () {
     this.phase = 0; this.Po = 0;
     this.noiseState = 12345;
     this.hp = [0, 0, 0, 0]; this.lp = 0; this.dc = [0, 0];
-    this.gain = 1; this.jit = 1; this.jitF = 1; this.shim = 1; this.vb = 0; this.env = 0; this.lipLP = 0; this.noseLP = 0; this.lipC = 0.5; this.noseC = 0.5; this.lipR = 0.97; this.glotR = 0.8; this.loss0 = 0.0004; this.loss1 = 0.0002; this.radK = 0.7; this.gl = 0; this.PoPrev = 0; this.burst = 0; this.Pc = 0; this.glK = 0.4; this.relBoost = 1.8; this.burstK = 6; this.frLP = 0; this.frLP2 = 0; this.sibK = 0.035; this.relK = 0.3; this.clkK = 6; this.clkQ = 0; this.uPrev = 0; this.frPrev = 0; this.sibPrev = 0; this.vbPrev = 0; this.nDamp = 0.98; this.gR = 0.8; this.glotRc = 0.97; this.glotRo = 0.6;
+    this.gain = 1; this.jit = 1; this.jitF = 1; this.shim = 1; this.vb = 0; this.env = 0; this.lipLP = 0; this.noseLP = 0; this.lipC = 0.5; this.noseC = 0.5; this.lipR = 0.97; this.glotR = 0.8; this.loss0 = 0.0004; this.loss1 = 0.0002; this.radK = 0.7; this.gl = 0; this.PoPrev = 0; this.burst = 0; this.Pc = 0; this.glK = 0.4; this.relBoost = 1.8; this.burstK = 6; this.frLP = 0; this.frLP2 = 0; this.sibK = 0.035; this.relK = 0.3; this.clkK = 6; this.clkQ = 0; this.uPrev = 0; this.frPrev = 0; this.sibPrev = 0; this.vbPrev = 0; this.nDamp = 0.98; this.gR = 0.8; this.glotRc = 0.97; this.glotRo = 0.6; this.ampExp = 1.0;
     this.w0 = 0; this.w1 = 0; this.wl = 0; this.tau = 0; this.tc = 0;
     this.setBody(0, 0);
   }
@@ -1054,7 +1062,7 @@ var VT = (function () {
       if (!this.lf || (this.newCycle && Math.abs(Rd - this.RdNow) > 0.02)) { this.RdNow = Rd; this.lf = lfTable(Rd); }
       this.newCycle = false;
       const lf = this.lf, fi2 = ph * 1024, i2 = Math.min(1023, fi2 | 0), g = lf[i2] + (lf[i2 + 1] - lf[i2]) * (fi2 - i2);
-      const vAmp = Math.sqrt(trans) * vib * this.shim;
+      const vAmp = Math.pow(trans, this.ampExp) * vib * this.shim;
       this.gl += this.glK * (g * vAmp - this.gl);
       const glotIn = this.gl * 1.1;
       this.glotOut = glotIn;
