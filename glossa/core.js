@@ -574,6 +574,8 @@ var VT = (function () {
         dur = DUR.V;
         const hasStressInWord = segs.some(z => z.word === s.word && z.stress === 1);
         if (s.stress === 1) dur *= 1.35; else if (s.stress === 2) dur *= 1.1; else if (hasStressInWord) dur *= 0.75;
+        // unstressed function words (no stress mark, inside a longer phrase) are reduced
+        else if (!lastInPhrase && segs.some(z => z.stress === 1) && !segs.some(z => z.word === s.word && z.stress)) dur *= 0.75;
         if (s.mods.long) dur *= 1.7; if (s.mods.half) dur *= 1.3; if (s.mods.short) dur *= 0.6;
         const pvS = segs[i - 1], offglide = s.mods.nonsyl && pvS && pvS.sym && VOWELS[pvS.sym] && pvS.word === s.word;
         if (s.mods.nonsyl) dur *= offglide ? 1.0 : 0.6;
@@ -588,6 +590,7 @@ var VT = (function () {
         const cod = nx && !nx.pause && CONS[nx.sym] && !isVowel(segs[i + 2]) ? CONS[nx.sym] : null;
         if (cod && ['stop', 'fric', 'affr'].includes(cod.manner)) dur *= (nx.mods.vl ? 0 : cod.voiced) ? 1.25 : 0.85;
         if (lastInPhrase || (segs[i + 1] && segs[i + 1].pause && segs[i + 1].pause > 0)) dur *= 1.45;
+        else if (!s.mods.nonsyl && (() => { for (let j = i + 1; j < segs.length; j++) { if (segs[j].pause && segs[j].pause > 0) return true; if (isVowel(segs[j]) && !segs[j].mods.nonsyl) return false; } return true; })()) dur *= 1.3; // phrase-final syllable with a coda
         dur /= opt.rate;
         if (opt.timing && opt.timing[i]) { t = opt.timing[i][0]; dur = opt.timing[i][1]; rec.start = t; }
         const vt = V.t;
@@ -630,6 +633,8 @@ var VT = (function () {
         if (s.affr === 1) dur *= 0.65; if (s.affr === 2) dur *= 0.8;
         if (s.mods.long) dur *= 1.8;
         if (s.mods.syl) dur *= 2.2;
+        // voiced fricatives are shorter than voiceless ones; [ð] in an unstressed function word is very short
+        if (c.manner === 'fric' && c.voiced && !s.mods.vl) { dur *= 0.75; if (s.sym === 'ð' && !segs.some(z => z.word === s.word && z.stress)) dur *= 0.65; }
         if (lastInPhrase) dur *= 1.3;
         dur /= opt.rate;
         if (opt.timing && opt.timing[i]) { t = opt.timing[i][0]; dur = opt.timing[i][1]; rec.start = t; }
