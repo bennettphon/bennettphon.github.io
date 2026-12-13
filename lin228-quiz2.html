@@ -1667,13 +1667,24 @@
       });
       return glossaLoading;
     }
+    /* Voice 3 audio only (the shown transcription is untouched): English aspiration.
+       p t k get ʰ at the start of a word or right after a stress mark, unless s comes just before or ʰ is already there. */
+    function aspirateEN(ipa){
+      var out = '';
+      for (var i = 0; i < ipa.length; i++) {
+        var c = ipa[i], prev = ipa[i - 1], before = prev === 'ˈ' || prev === 'ˌ' ? ipa[i - 2] : prev;
+        out += c;
+        if ('ptk'.indexOf(c) > -1 && (i === 0 || prev === ' ' || prev === 'ˈ' || prev === 'ˌ') && before !== 's' && ipa[i + 1] !== 'ʰ') out += 'ʰ';
+      }
+      return out;
+    }
     function glossaIPA(w){
       return w.map(function(s){ return (s.stressed ? 'ˈ' : '') + s.sym; }).join('');
     }
     function readGlossa(VT, w, slow){
       var sr = 48000, syn = new VT.Synth(sr);   /* 48 kHz: the tract model's resolution follows the rate */
       syn.setBody(1, 0);   /* female voice, like eSpeak's */
-      var score = VT.plan(VT.parseIPA(glossaIPA(w)), { rate: slow ? 0.65 : 1 });
+      var score = VT.plan(VT.parseIPA(aspirateEN(glossaIPA(w))), { rate: slow ? 0.65 : 1 });
       syn.say(score, 0.02);
       var n = Math.ceil((score.dur + 0.1) * sr), buf = new Float32Array(n);
       for (var i = 0; i < n; i += 128) syn.process(buf.subarray(i, Math.min(n, i + 128)), Math.min(128, n - i));
