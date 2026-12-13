@@ -657,7 +657,8 @@ var VT = (function () {
             // aspiration: voiceless stops keep the glottis open past the release
             if (c.manner === 'stop' && !c.voiced && c.place !== 'glottal') {
               const nextIsV = segs[i + 1] && isVowel(segs[i + 1]);
-              const asp = s.mods.asp ? 0.045 : (nextIsV ? 0.018 : 0.01);
+              const plc = PLACES[c.place] && PLACES[c.place].k === 'body' ? 0.014 : PLACES[c.place] && PLACES[c.place].k === 'lab' ? -0.008 : 0; // VOT grows with place: p < t < k
+              const asp = (s.mods.asp ? 0.03 : (nextIsV ? -0.012 : 0.01)) + plc;
               a1 = t + dur + asp / opt.rate;
               a0 = t + 0.2 * dur;
             }
