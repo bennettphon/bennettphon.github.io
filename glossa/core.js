@@ -516,7 +516,7 @@ var VT = (function () {
       flags.clk = c.clkAmp || 1; flags.press = 1;
     }
     if (c.impl) flags.pump = -0.6;
-    if (s.mods.eject) { flags.press = 1; flags.pump = 1.6; }
+    if (s.mods.eject) { flags.press = 1; flags.pump = 1.1; }
     // velum and larynx
     t.velum = man === 'nasal' ? 1 : 0;
     const voiced = s.mods.vl ? 0 : s.mods.vd ? 1 : c.voiced;
@@ -847,7 +847,7 @@ var VT = (function () {
     this.phase = 0; this.Po = 0;
     this.noiseState = 12345;
     this.hp = [0, 0, 0, 0]; this.lp = 0; this.dc = [0, 0];
-    this.gain = 1; this.jit = 1; this.jitF = 1; this.shim = 1; this.vb = 0; this.env = 0; this.lipLP = 0; this.noseLP = 0; this.lipC = 0.5; this.noseC = 0.5; this.lipR = 0.97; this.glotR = 0.8; this.loss0 = 0.0004; this.loss1 = 0.0002; this.radK = 0.7; this.gl = 0; this.PoPrev = 0; this.burst = 0; this.Pc = 0; this.glK = 0.4; this.relK = 0.3; this.clkK = 6; this.clkQ = 0; this.uPrev = 0; this.frPrev = 0; this.sibPrev = 0; this.vbPrev = 0;
+    this.gain = 1; this.jit = 1; this.jitF = 1; this.shim = 1; this.vb = 0; this.env = 0; this.lipLP = 0; this.noseLP = 0; this.lipC = 0.5; this.noseC = 0.5; this.lipR = 0.97; this.glotR = 0.8; this.loss0 = 0.0004; this.loss1 = 0.0002; this.radK = 0.7; this.gl = 0; this.PoPrev = 0; this.burst = 0; this.Pc = 0; this.glK = 0.4; this.relBoost = 1.8; this.burstK = 6; this.relK = 0.3; this.clkK = 6; this.clkQ = 0; this.uPrev = 0; this.frPrev = 0; this.sibPrev = 0; this.vbPrev = 0;
     this.w0 = 0; this.w1 = 0; this.wl = 0; this.tau = 0; this.tc = 0;
     this.setBody(0, 0);
   }
@@ -934,8 +934,9 @@ var VT = (function () {
       f0 = this.f0manual;
     }
     for (const k of ART_KEYS) {
-      const w = SPEED[k], x = this.art[k], v = this.vel[k];
       const T = tgt[k] === undefined ? REST[k] : tgt[k];
+      // releases are ballistic: the tongue body drops away from a closure faster than it forms one
+      const w = SPEED[k] * ((k === 'tbY' || k === 'tbX') && this.Amin < 0.1 && this.Imin < this.teethIdx - 4 && (k === 'tbY' ? T < this.art[k] - 0.05 : Math.abs(T - this.art[k]) > 0.05) ? this.relBoost : 1), x = this.art[k], v = this.vel[k];
       // semi-implicit critically damped step
       const acc = w * w * (T - x) - 2 * w * v;
       let nv = (v + acc * dt) / (1 + 0 * dt);
@@ -1022,7 +1023,9 @@ var VT = (function () {
       this.hp[1] += 0.5 * (wn2 - this.hp[1]);
       const dP = (Math.abs(this.PoPrev) - aPo) / PS_FULL * sr / 60; this.PoPrev = Po;
       this.burst = Math.max(this.burst * 0.9985, Math.min(1, Math.max(0, dP)) * Math.min(1.5, aPo / PS_FULL));
-      let fr = (wn2 - this.hp[1]) * (fricAmt * (0.013 + 0.03 * a.ld) + this.burst * Math.max(gate, 0.5) * 0.03) * (vib > 0.2 ? 0.55 + 0.6 * g : 1);
+      // a burst excites the cavity in front of the closure: longer front cavities (velars) give stronger bursts
+      const frontFrac = Math.max(0, (N - 1 - (this.lastCl === undefined ? N - 1 : this.lastCl)) / N);
+      let fr = (wn2 - this.hp[1]) * (fricAmt * (0.013 + 0.03 * a.ld) + this.burst * Math.max(gate, 0.5) * 0.03 * (1 + this.burstK * frontFrac)) * (vib > 0.2 ? 0.55 + 0.6 * g : 1);
       // sibilant jet hitting the teeth
       const wn3 = this.noise();
       this.hp[2] += 0.75 * (wn3 - this.hp[2]);
@@ -1153,7 +1156,7 @@ var VT = (function () {
   Synth.prototype.telemetry = function () {
     return {
       art: Object.assign({}, this.art), A: Array.from(this.Anew), amp: Array.from(this.amp),
-      Po: this.Po / PS_FULL, f0: this.f0, t: this.scoreTime === undefined ? -1 : this.scoreTime,
+      Po: this.Po / PS_FULL, Pc: this.Pc / PS_FULL, f0: this.f0, t: this.scoreTime === undefined ? -1 : this.scoreTime,
       mode: this.mode, N: this.N, secLen: this.secLen * Math.max(0.8, Math.min(1.2, this.art.len || 1)), scale: this.scale, Imin: this.Imin,
     };
   };
