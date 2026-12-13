@@ -209,13 +209,21 @@
     .read-group #read-word{border-radius:10px 0 0 0}
     .read-group .slow{border-radius:0 10px 0 0;padding-left:12px;padding-right:12px;font-weight:600;color:var(--muted)}
     .read-group .slow[aria-pressed="true"]{background:var(--current-bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--blue)}
-    .read-group .readers{grid-column:1 / -1;display:flex;align-items:center;gap:3px;padding:3px 3px 0}
-    .readers .t-lab{font:600 .6rem/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.7;padding:0 5px 0 4px}
-    @media (max-width:420px){.readers .t-lab{display:none}.reader{padding:6px 5px!important;font-size:.74rem!important}.reader .new-tag{display:none}}
-    .reader{flex:1;border:0;cursor:pointer;border-radius:8px;padding:6px 9px;background:var(--tile);color:var(--muted);font:600 .8rem/1 Inter,sans-serif;white-space:nowrap;transition:background .15s,color .15s}
-    .reader:hover{background:var(--tile-hover);color:var(--ink)}
-    .reader.on{background:var(--current-bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--blue)}
-    .reader:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+    .read-group .readers{grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 4px 4px}
+    .readers .t-lab{flex-basis:100%;text-align:center;font:700 .72rem/1 Inter,sans-serif;letter-spacing:.04em;color:var(--muted);padding:0 0 2px}
+    /* each voice has its own colour; the chosen one is filled with it */
+    .reader{--c:#1c78d6;flex:1 1 0;min-height:44px;border:2px solid var(--c);cursor:pointer;border-radius:10px;padding:8px 10px;background:transparent;color:var(--c);font:700 .95rem/1 Inter,sans-serif;white-space:nowrap;transition:background .15s,color .15s,transform .15s}
+    .reader[data-engine="espeak"]{--c:#1c78d6}
+    .reader[data-engine="natural"]{--c:#7b4fc9}
+    .reader[data-engine="glossa"]{--c:#d9822b}
+    .reader[data-engine="formant"]{--c:#1f9a5a}
+    .reader:hover{background:color-mix(in srgb,var(--c) 12%,transparent)}
+    .reader.on{background:var(--c);color:#fff;box-shadow:0 3px 10px color-mix(in srgb,var(--c) 40%,transparent);transform:translateY(-1px)}
+    .reader.on::before{content:"✓ "}
+    .reader:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+    .reader .new-tag{background:#fff;color:var(--c)}
+    .reader:not(.on) .new-tag{background:var(--c);color:#fff}
+    @media (max-width:420px){.reader{padding:8px 4px;font-size:.85rem}.reader .new-tag{display:none}}
     .new-tag{display:inline-block;margin-left:3px;padding:2px 5px;border-radius:5px;background:linear-gradient(135deg,var(--blue),var(--blue-2));color:#fff;font:700 .58rem/1 Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;vertical-align:1px}
     .btn.loading{opacity:.7;cursor:progress}
     .btn.each{display:inline-flex;flex-direction:column;align-items:center;gap:5px}
@@ -410,11 +418,11 @@
             <button type="button" class="btn" id="read-word" title="Read the whole word aloud (synthetic voice)">▶ Read word</button>
             <button type="button" class="btn slow" id="read-slow" aria-pressed="false" title="Read the word slowly">Slow</button>
             <div class="readers" id="engine-picker" role="group" aria-label="Reader (voice for Read word)">
-              <span class="t-lab">Reader</span>
-              <button type="button" class="reader on" data-engine="espeak" aria-pressed="true" title="eSpeak: an okay baseline. Instant, and the stress is in the right place">eSpeak</button>
-              <button type="button" class="reader" data-engine="natural" aria-pressed="false" title="Natural: very bad for now. The sounds are often wrong, the stress is added afterwards, and it’s slow (a free Hugging Face demo)">Natural</button>
-              <button type="button" class="reader" data-engine="glossa" aria-pressed="false" title="Glossa: our own articulatory synthesizer, a model of the vocal tract. Instant, in your browser">Glossa</button>
-              <button type="button" class="reader" data-engine="formant" aria-pressed="false" title="Formant: our own acoustic synthesizer. Each sound is built from its spectrogram targets (formants, noise, bursts), in the style of Klatt's research synthesizer. Instant, in your browser">Formant <span class="new-tag">new</span></button>
+              <span class="t-lab">Choose a voice</span>
+              <button type="button" class="reader on" data-engine="espeak" aria-pressed="true" title="Voice 1: instant, and the stress is in the right place">Voice 1</button>
+              <button type="button" class="reader" data-engine="natural" aria-pressed="false" title="Voice 2: slow (an online demo that can take minutes to wake up), and the sounds are often wrong">Voice 2</button>
+              <button type="button" class="reader" data-engine="glossa" aria-pressed="false" title="Voice 3: instant, in your browser">Voice 3</button>
+              <button type="button" class="reader" data-engine="formant" aria-pressed="false" title="Voice 4 (new): instant, in your browser">Voice 4 <span class="new-tag">new</span></button>
             </div>
           </div>
           <button type="button" class="btn each" id="play-each" title="Play the recording of each sound, one after another. More accurate than Read word for the sounds themselves"><span>▶ Sound by sound</span><small>recordings · more accurate</small></button>
@@ -479,10 +487,9 @@
       <summary>Audio credits</summary>
       <p>Recordings from <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a> (the ones used on Wikipedia&rsquo;s IPA pages), used under the licences shown. Click a file name for its page.</p>
       <ul id="credits-list"></ul>
-      <p>Whole-word reading (&ldquo;Read word&rdquo;): the <a href="https://github.com/espeak-ng/espeak-ng" target="_blank" rel="noopener">eSpeak NG</a> speech synthesizer, a synthetic voice, licensed under the <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener license">GNU GPL v3 or later</a>. Its browser build (<a href="https://github.com/ianmarmour/espeak-ng.js" target="_blank" rel="noopener">espeak-ng.js</a> 1.0.2) is loaded from jsDelivr only when you first press Read word. Sounds eSpeak can&rsquo;t make exactly are read as the nearest sound: <span id="credits-approx"></span>.</p>
-      <p>&ldquo;Natural&rdquo; reader (very bad for now: the sounds are often wrong, and it mostly ignores stress, so the page raises and lengthens the stressed vowel afterwards): <a href="https://github.com/DigitalPhonetics/IMS-Toucan" target="_blank" rel="noopener">ToucanTTS</a> by Florian Lux (IMS Toucan, University of Stuttgart), through the free <a href="https://huggingface.co/spaces/Flux9665/NeutralToucan" target="_blank" rel="noopener">NeutralToucan</a> demo on Hugging Face (MIT licence). When you use it, only the word&rsquo;s IPA is sent to that demo. It sleeps when unused, so the first reading can take a few minutes; if it isn&rsquo;t available, eSpeak reads the word instead.</p>
-      <p>&ldquo;Formant&rdquo; reader (new): our own acoustic synthesizer, in progress. Instead of modelling the vocal tract, it builds each sound from what it looks like on a spectrogram (formant frequencies, noise bands, bursts, voicing), in the style of Dennis Klatt&rsquo;s formant synthesizer, and makes the sound in your browser; nothing is sent anywhere.</p>
-      <p>&ldquo;Glossa&rdquo; reader: our own articulatory synthesizer, in progress. It models the vocal tract (tongue, lips, jaw, velum, vocal folds) and makes the sound in your browser; nothing is sent anywhere.</p>
+      <p>Whole-word reading (&ldquo;Read word&rdquo;), one of the voices: the <a href="https://github.com/espeak-ng/espeak-ng" target="_blank" rel="noopener">eSpeak NG</a> speech synthesizer, a synthetic voice, licensed under the <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener license">GNU GPL v3 or later</a>. Its browser build (<a href="https://github.com/ianmarmour/espeak-ng.js" target="_blank" rel="noopener">espeak-ng.js</a> 1.0.2) is loaded from jsDelivr only when you first press Read word. Sounds eSpeak can&rsquo;t make exactly are read as the nearest sound: <span id="credits-approx"></span>.</p>
+      <p>One voice is a neural synthesizer (often wrong for now, and it mostly ignores stress, so the page raises and lengthens the stressed vowel afterwards): <a href="https://github.com/DigitalPhonetics/IMS-Toucan" target="_blank" rel="noopener">ToucanTTS</a> by Florian Lux (IMS Toucan, University of Stuttgart), through the free <a href="https://huggingface.co/spaces/Flux9665/NeutralToucan" target="_blank" rel="noopener">NeutralToucan</a> demo on Hugging Face (MIT licence). When you use it, only the word&rsquo;s IPA is sent to that demo. It sleeps when unused, so the first reading can take a few minutes; if it isn&rsquo;t available, eSpeak reads the word instead.</p>
+      <p>Two voices are our own synthesizers, in progress, which make the sound in your browser (nothing is sent anywhere): one models the vocal tract itself (tongue, lips, jaw, velum, vocal folds), the other builds each sound from what it looks like on a spectrogram (formants, noise bands, bursts, voicing), in the style of Dennis Klatt&rsquo;s formant synthesizer.</p>
       <p id="credits-missing"></p>
     </details>
     </main>
@@ -1709,7 +1716,7 @@
       function viaESpeak(prefix){
         var key = 'espeak|' + asText(w) + '|' + speed + variant;
         if (readCache[key]) return Promise.resolve({ blob: readCache[key], rate: 1, note: prefix || '' });
-        if (!engine) say((prefix || '') + 'Loading eSpeak (18 MB, first time only)…');
+        if (!engine) say((prefix || '') + 'Loading Voice 1 (18 MB, first time only)…');
         return loadEngine().then(function(eng){
           return readESpeak(eng, w, speed, variant).then(function(blob){
             readCache[key] = blob;
@@ -1724,7 +1731,7 @@
         var hit = readCache[key];
         if (hit) return Promise.resolve({ blob: hit.blob, rate: rate, note: note(hit.pushed) });
         return speakNatural(w, function(st){
-          if (/sleep|build|start|wak/i.test((st && st.status) || '')) say('Waking the natural voice (can take minutes)…');
+          if (/sleep|build|start|wak/i.test((st && st.status) || '')) say('Waking Voice 2 (can take minutes)…');
         }).then(function(blob){
           return pushStress(blob, w).then(function(r){
             readCache[key] = r;
@@ -1732,7 +1739,7 @@
           });
         }, function(){
           /* asleep for too long, busy, or gone: fall back */
-          return viaESpeak('Natural voice unavailable, so eSpeak.');
+          return viaESpeak('Voice 2 unavailable, so Voice 1.');
         });
       }
 
@@ -1744,7 +1751,7 @@
           readCache[key] = blob;
           return { blob: blob, rate: 1, note: '' };
         }).catch(function(){
-          return viaESpeak('Glossa unavailable, so eSpeak.');
+          return viaESpeak('Voice 3 unavailable, so Voice 1.');
         });
       }
 
@@ -1756,7 +1763,7 @@
           readCache[key] = blob;
           return { blob: blob, rate: 1, note: '' };
         }).catch(function(){
-          return viaESpeak('Formant voice unavailable, so eSpeak.');
+          return viaESpeak('Voice 4 unavailable, so Voice 1.');
         });
       }
 
@@ -1770,7 +1777,7 @@
         playBlob(r.blob, r.rate, function(){ btn.classList.remove('on'); $('word').classList.remove('reading'); });
       }, function(){
         btn.classList.remove('loading');
-        say('Couldn’t load eSpeak. Check your connection.');
+        say('Couldn’t load the voice. Check your connection.');
       });
     }
 
@@ -1858,7 +1865,7 @@
     fetch('glossa/version.json', { cache: 'no-cache' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
       if (!v || !v.updated) return;
       var b = document.querySelector('#engine-picker [data-engine="glossa"]');
-      b.title = 'Glossa' + (v.version ? ' v' + v.version : '') + ', updated ' + v.updated + ': our own articulatory synthesizer, a model of the vocal tract. Instant, in your browser';
+      b.title = 'Voice 3' + (v.version ? ' v' + v.version : '') + ', updated ' + v.updated + ': instant, in your browser';
     }).catch(function(){});
     /* Shape: CVCVCV <-> CVCCVCV */
     $('shape-toggle').addEventListener('click', function(){
