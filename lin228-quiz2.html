@@ -403,7 +403,7 @@
             <button type="button" class="btn" id="read-word" title="Read the whole word aloud (synthetic voice)">▶ Read word</button>
             <button type="button" class="btn slow" id="read-slow" aria-pressed="false" title="Read the word slowly">Slow</button>
             <button type="button" class="toggle" id="engine-toggle">
-              <span class="t-lab">Reader</span><span class="stack"><span class="opt on" data-opt="espeak"><b>eSpeak</b> <small>okay baseline</small></span><span class="opt" data-opt="natural"><b>Natural</b> <small>very bad for now</small></span></span><span class="swap" aria-hidden="true">⇄</span>
+              <span class="t-lab">Reader</span><span class="stack"><span class="opt on" data-opt="espeak"><b>eSpeak</b> <small>okay baseline</small></span><span class="opt" data-opt="natural"><b>Natural</b> <small>very bad for now</small></span><span class="opt" data-opt="glossa"><b>Glossa</b> <small>new</small></span></span><span class="swap" aria-hidden="true">⇄</span>
             </button>
           </div>
           <button type="button" class="btn each" id="play-each" title="Play the recording of each sound, one after another. More accurate than Read word for the sounds themselves"><span>▶ Sound by sound</span><small>recordings · more accurate</small></button>
@@ -470,6 +470,7 @@
       <ul id="credits-list"></ul>
       <p>Whole-word reading (&ldquo;Read word&rdquo;): the <a href="https://github.com/espeak-ng/espeak-ng" target="_blank" rel="noopener">eSpeak NG</a> speech synthesizer, a synthetic voice, licensed under the <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener license">GNU GPL v3 or later</a>. Its browser build (<a href="https://github.com/ianmarmour/espeak-ng.js" target="_blank" rel="noopener">espeak-ng.js</a> 1.0.2) is loaded from jsDelivr only when you first press Read word. Sounds eSpeak can&rsquo;t make exactly are read as the nearest sound: <span id="credits-approx"></span>.</p>
       <p>&ldquo;Natural&rdquo; reader (very bad for now: the sounds are often wrong, and it mostly ignores stress, so the page raises and lengthens the stressed vowel afterwards): <a href="https://github.com/DigitalPhonetics/IMS-Toucan" target="_blank" rel="noopener">ToucanTTS</a> by Florian Lux (IMS Toucan, University of Stuttgart), through the free <a href="https://huggingface.co/spaces/Flux9665/NeutralToucan" target="_blank" rel="noopener">NeutralToucan</a> demo on Hugging Face (MIT licence). When you use it, only the word&rsquo;s IPA is sent to that demo. It sleeps when unused, so the first reading can take a few minutes; if it isn&rsquo;t available, eSpeak reads the word instead.</p>
+      <p>&ldquo;Glossa&rdquo; reader (new): our own articulatory synthesizer, in progress. It models the vocal tract (tongue, lips, jaw, velum, vocal folds) and makes the sound in your browser; nothing is sent anywhere.</p>
       <p id="credits-missing"></p>
     </details>
     </main>
@@ -619,7 +620,7 @@
       if (d.mode === 'cv' || d.mode === 'any') state.mode = d.mode;
       if (SHAPES.hasOwnProperty(d.shape)) state.shape = d.shape;
       state.readSlow = d.readSlow === true;
-      if (d.readEngine === 'espeak' || d.readEngine === 'natural') state.readEngine = d.readEngine;
+      if (d.readEngine === 'espeak' || d.readEngine === 'natural' || d.readEngine === 'glossa') state.readEngine = d.readEngine;
       state.showEng = d.showEng === true;
       state.showStress = d.showStress === true;
       var b = Math.round(+d.boost);
@@ -1632,13 +1633,45 @@
       });
     }
 
+    /* ---------- Glossa (new): our own articulatory synthesizer ----------
+       The engine lives once in this site at glossa/core.js and is loaded from there (no version pinned),
+       so every update to that file reaches this quiz on the next page load. Rendered offline into a WAV. */
+    var GLOSSA_URL = 'glossa/core.js', glossaLoading = null;
+    function loadGlossa(){
+      if (window.VT && window.VT.Synth) return Promise.resolve(window.VT);
+      if (!glossaLoading) glossaLoading = new Promise(function(ok, fail){
+        var sc = document.createElement('script');
+        sc.src = GLOSSA_URL;
+        sc.onload = function(){ window.VT && window.VT.Synth ? ok(window.VT) : fail(new Error('no engine')); };
+        sc.onerror = function(){ glossaLoading = null; fail(new Error('engine not loaded')); };
+        document.head.appendChild(sc);
+      });
+      return glossaLoading;
+    }
+    function glossaIPA(w){
+      return w.map(function(s){ return (s.stressed ? 'ˈ' : '') + s.sym; }).join('');
+    }
+    function readGlossa(VT, w, slow){
+      var sr = 48000, syn = new VT.Synth(sr);   /* 48 kHz: the tract model's resolution follows the rate */
+      syn.setBody(1, 0);   /* female voice, like eSpeak's */
+      var score = VT.plan(VT.parseIPA(glossaIPA(w)), { rate: slow ? 0.65 : 1 });
+      syn.say(score, 0.02);
+      var n = Math.ceil((score.dur + 0.1) * sr), buf = new Float32Array(n);
+      for (var i = 0; i < n; i += 128) syn.process(buf.subarray(i, Math.min(n, i + 128)), Math.min(128, n - i));
+      var peak = 0;
+      for (var j = 0; j < n; j++) { if (!(buf[j] === buf[j])) buf[j] = 0; peak = Math.max(peak, Math.abs(buf[j])); }
+      var g = 32767 * (peak > 0.98 ? 0.98 / peak : 1);
+      for (var k = 0; k < n; k++) buf[k] = Math.round(buf[k] * g);   /* wavBlob takes 16-bit sample values */
+      return wavBlob(buf, sr);
+    }
+
     var readCache = {};
     function readWord(){
       var w = state.word, btn = $('read-word'), info = $('sym-info');
       if (!w) return;
       stopAudio();
       unlockAudio();
-      var run = playRun, natural = state.readEngine === 'natural';
+      var run = playRun, natural = state.readEngine === 'natural', glossa = state.readEngine === 'glossa';
       var speed = state.readSlow ? 95 : 150, variant = '+f3';   /* eSpeak's female voice */
       function say(t){ if (run === playRun && w === state.word) info.textContent = t; }
 
@@ -1672,8 +1705,20 @@
         });
       }
 
+      function viaGlossa(){
+        var key = 'glossa|' + asText(w) + '|' + (state.readSlow ? 's' : 'n');
+        if (readCache[key]) return Promise.resolve({ blob: readCache[key], rate: 1, note: '' });
+        return loadGlossa().then(function(VT){
+          var blob = readGlossa(VT, w, state.readSlow);
+          readCache[key] = blob;
+          return { blob: blob, rate: 1, note: '' };
+        }).catch(function(){
+          return viaESpeak('Glossa unavailable, so eSpeak.');
+        });
+      }
+
       btn.classList.add('loading');
-      (natural ? viaNatural() : viaESpeak('')).then(function(r){
+      (glossa ? viaGlossa() : natural ? viaNatural() : viaESpeak('')).then(function(r){
         btn.classList.remove('loading');
         if (run !== playRun || w !== state.word) return;   /* a new word or another sound since */
         info.textContent = r.note;
@@ -1734,9 +1779,12 @@
       showOption($('mode-toggle'), state.mode);
       var closed = state.shape === 'cvccvcv';
       showOption($('shape-toggle'), state.shape);
-      var natural = state.readEngine === 'natural';
       showOption($('engine-toggle'), state.readEngine);
-      $('engine-toggle').title = natural ? 'Switch to eSpeak: an okay baseline. Instant, and the stress is in the right place' : 'Switch to the natural voice: very bad for now. The sounds are often wrong, the stress is added afterwards, and it’s slow (a free Hugging Face demo)';
+      $('engine-toggle').title = state.readEngine === 'natural'
+        ? 'Switch to Glossa (new): our own articulatory synthesizer, a model of the vocal tract. Instant, in your browser'
+        : state.readEngine === 'glossa'
+        ? 'Switch to eSpeak: an okay baseline. Instant, and the stress is in the right place'
+        : 'Switch to the natural voice: very bad for now. The sounds are often wrong, the stress is added afterwards, and it’s slow (a free Hugging Face demo)';
       $('shape-toggle').setAttribute('aria-label', 'Word shape: ' + (closed ? 'CVCCVCV, as in older quizzes' : 'CVCVCV, as in the 2026 quiz') + '. Switch');
       $('shape-toggle').title = closed ? 'Switch to CVCVCV: the 2026 quiz format' : 'Switch to CVCCVCV: the format of older quizzes';
       $('mode-toggle').setAttribute('aria-label', 'English sounds: ' + (any ? 'any 2' : '1 consonant and 1 vowel') + '. Switch');
@@ -1757,9 +1805,9 @@
       });
     });
     /* English: one button switches 1 C + 1 V <-> any 2 */
-    /* Reader: eSpeak <-> Natural (very bad for now) */
+    /* Reader: eSpeak -> Natural (very bad for now) -> Glossa (new) -> eSpeak */
     $('engine-toggle').addEventListener('click', function(){
-      state.readEngine = state.readEngine === 'espeak' ? 'natural' : 'espeak';
+      state.readEngine = { espeak: 'natural', natural: 'glossa', glossa: 'espeak' }[state.readEngine] || 'espeak';
       drawToggles(); save();
     });
     /* Shape: CVCVCV <-> CVCCVCV */
