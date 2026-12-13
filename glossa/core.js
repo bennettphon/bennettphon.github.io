@@ -87,7 +87,7 @@ var VT = (function () {
   }
   // tongue-body centre height that leaves a given gap to the roof near x
   function bodyYFor(x, gap) {
-    let lo = 3, hi = 11;
+    let lo = 5.5, hi = 11; // search above the pharynx: low y meets the back wall, not the roof
     for (let it = 0; it < 30; it++) {
       const y = 0.5 * (lo + hi);
       if (clearance(x, y) > gap) lo = y; else hi = y;
@@ -357,8 +357,8 @@ var VT = (function () {
   const PLACES = {
     bilabial: { k: 'lab' },
     labiodental: { k: 'ld' },
-    dental: { k: 'tip', x: 7.35 },
-    alveolar: { k: 'tip', x: 6.75 },
+    dental: { k: 'tip', x: 7.35, bodyMix: [3.9, 7.5, 0.8] },
+    alveolar: { k: 'tip', x: 6.75, bodyMix: [3.9, 7.5, 0.8] },
     postalveolar: { k: 'tip', x: 6.2, body: [3.6, 7.4] },
     retroflex: { k: 'tip', x: 5.7, curl: 1 },
     alveolopalatal: { k: 'tip', x: 6.0, body: [4.2, 8.0] },
@@ -488,6 +488,8 @@ var VT = (function () {
       t.ttX = x; t.ttY = roofY(x) - gap;
       if (P.curl) flags.curl = 1;
       if (P.body) { t.tbX = P.body[0]; t.tbY = P.body[1]; }
+      // coronals hold the tongue body part-way toward a fronted locus (F2 onset near 1800 Hz whatever the vowel)
+      else if (P.bodyMix) { const V = (nextV || prevV) ? VOWELS[(nextV || prevV).sym].t : REST, m = P.bodyMix[2]; t.tbX = m * P.bodyMix[0] + (1 - m) * V.tbX; t.tbY = m * P.bodyMix[1] + (1 - m) * V.tbY; }
       if (man === 'trill') flags.trill = 1;
       if (man === 'lat') flags.lat = 1;
       if (man === 'latfric') flags.lat = 0.35;
