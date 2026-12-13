@@ -505,11 +505,14 @@ var VT = (function () {
     } else if (P.k === 'glot') {
       if (c.manner === 'stop') flags.press = 1;
     }
+    // glides take the rest of their vowel's posture (tongue root, jaw, tract length) so the pharynx widens as for [i u y ɯ]
+    const GLIDE = { j: 'i', w: 'u', 'ɥ': 'y', 'ɰ': 'ɯ', l: 'o' }; // [l]: jaw and root of [o] keep F1 low (~380 Hz between [a]s)
+    if ((man === 'approx' || s.sym === 'l') && GLIDE[s.sym] && VOWELS[GLIDE[s.sym]]) { const V = VOWELS[GLIDE[s.sym]].t; for (const q of ['jaw', 'root', 'len']) if (V[q] !== undefined) t[q] = V[q]; }
     if (c.velz || s.mods.velz) { t.tbX = 2.3; t.tbY = bodyYFor(2.3, 0.55); }
     if (s.mods.phz) { t.tbX = 1.9; t.tbY = 5.4; }
     // linguolabial: tongue tip reaches forward to the upper lip, lips stay apart
     if (s.mods.linglab) { t.ttX = 8.2; t.ttY = man === 'fric' ? 9.55 : 9.9; if (P.k === 'lab' || P.k === 'ld') t.lipAp = man === 'fric' ? 0.3 : 0.4; }
-    if (c.lab) { t.lipAp = c.manner === 'fric' ? 0.12 : 0.22; t.round = 1; }
+    if (c.lab) { t.lipAp = c.manner === 'fric' ? 0.12 : 0.14; t.round = 1; }
     if (c.round) { t.round = c.round; }
     if (s.mods.labz) { t.round = 1; t.lipAp = Math.min(t.lipAp === undefined ? 0.3 : t.lipAp, 0.3); }
     if (s.mods.pal && t.tbX === undefined) { t.tbX = 4.0; t.tbY = 7.8; }
@@ -538,7 +541,7 @@ var VT = (function () {
   }
 
   // durations (s) by kind before speed scaling
-  const DUR = { V: 0.12, stop: 0.075, nasal: 0.075, fric: 0.1, approx: 0.06, tap: 0.025, trill: 0.09, click: 0.09, lat: 0.07, latfric: 0.1, glot: 0.07 };
+  const DUR = { V: 0.12, stop: 0.075, nasal: 0.075, fric: 0.1, approx: 0.07, tap: 0.025, trill: 0.09, click: 0.09, lat: 0.07, latfric: 0.1, glot: 0.07 };
 
   // Build the gestural score: per-articulator plateaus, f0 and lung-pressure keypoints.
   function plan(parsed, opt) {
