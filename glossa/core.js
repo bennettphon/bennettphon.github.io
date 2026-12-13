@@ -570,6 +570,13 @@ var VT = (function () {
         if (s.mods.nonsyl) dur *= 0.6;
         const nx = segs[i + 1];
         if (nx && isVowel(nx)) dur *= 0.85;
+        // intrinsic duration: open vowels are longer, lax vowels shorter; unstressed schwa is short
+        if (!s.mods.long) dur *= 0.85 + 0.3 * (1 - V.h);
+        if ('ɪʊʏɛʌə'.includes(s.sym) && !s.mods.long) dur *= 0.82;
+        if (s.sym === 'ə' && s.stress !== 1) dur *= 0.75;
+        // vowels are longer before a voiced coda and shorter before a voiceless one (English-like)
+        const cod = nx && !nx.pause && CONS[nx.sym] && !isVowel(segs[i + 2]) ? CONS[nx.sym] : null;
+        if (cod && ['stop', 'fric', 'affr'].includes(cod.manner)) dur *= (nx.mods.vl ? 0 : cod.voiced) ? 1.25 : 0.85;
         if (lastInPhrase || (segs[i + 1] && segs[i + 1].pause && segs[i + 1].pause > 0)) dur *= 1.45;
         dur /= opt.rate;
         if (opt.timing && opt.timing[i]) { t = opt.timing[i][0]; dur = opt.timing[i][1]; rec.start = t; }
@@ -597,7 +604,10 @@ var VT = (function () {
         const pos = nVow > 1 ? vIdx / (nVow - 1) : 0;
         let st = 1.5 - 3.0 * pos; // declination in semitones
         if (s.stress === 1) st += 2.5; else if (s.stress === 2) st += 1.0;
-        f0pts.push([t + 0.5 * dur, st, s.stress]);
+        // microprosody: f0 starts higher after a voiceless obstruent and lower after a voiced one
+        const pc = i > 0 && segs[i - 1] && !segs[i - 1].pause && CONS[segs[i - 1].sym];
+        if (pc && ['stop', 'fric', 'affr', 'latfric'].includes(pc.manner)) f0pts.push([t + 0.015, st + ((segs[i - 1].mods.vl ? 0 : pc.voiced) ? -0.8 : 1.3), 0]);
+        f0pts.push([t + (s.stress === 1 ? 0.6 : 0.5) * dur, st, s.stress]);
         vIdx++;
         rec.kind = 'V';
       } else {
