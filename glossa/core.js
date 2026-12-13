@@ -608,7 +608,9 @@ var VT = (function () {
         if (opt.timing && opt.timing[i]) { t = opt.timing[i][0]; dur = opt.timing[i][1]; rec.start = t; }
         const nv = nextVowel(i), pv = prevVowel(i);
         const { t: tg, flags } = consTargets(c, s, nv, pv);
-        const t0 = t - lead, t1 = t + dur - (c.manner === 'stop' ? 0.004 : 0.0);
+        // phrase-initial consonants are in place before the lungs start pushing (no stray [ə] onset)
+        const phraseInit = i === 0 || (segs[i - 1] && segs[i - 1].pause !== undefined);
+        const t0 = t - lead - (phraseInit ? 0.08 : 0), t1 = t + dur - (c.manner === 'stop' ? 0.004 : 0.0);
         for (const k in tg) {
           let a0 = t0, a1 = t1;
           if (k === 'velum' && tg.velum === 0) { a0 = t - 0.03; }
@@ -804,6 +806,34 @@ var VT = (function () {
   }
 
   // ------------------------------------------------------------- synthesizer
+  // Liljencrants-Fant glottal flow, one period tabulated for a given Rd (Fant 1995 parameterisation).
+  // Rd ~0.3 is pressed/tense, ~1 modal, ~2.5 breathy/lax. The table is the flow (integral of the
+  // LF flow derivative), normalised to a peak of 1, over 1024 phase points.
+  const LF_CACHE = new Map();
+  function lfTable(Rd) {
+    Rd = Math.max(0.3, Math.min(2.5, Math.round(Rd * 20) / 20));
+    if (LF_CACHE.has(Rd)) return LF_CACHE.get(Rd);
+    const Rap = (-1 + 4.8 * Rd) / 100, Rkp = (22.4 + 11.8 * Rd) / 100;
+    const Rgp = Rkp / (4 * (0.11 * Rd / (0.5 + 1.2 * Rkp) - Rap));
+    const tp = 1 / (2 * Rgp), te = Math.min(0.97, tp * (1 + Rkp)), ta = Math.max(1e-3, Rap), wg = Math.PI / tp;
+    let eps = 1 / ta; for (let i = 0; i < 40; i++) eps = (1 - Math.exp(-eps * (1 - te))) / ta;
+    const ret = -(1 / (eps * ta)) * ((1 - Math.exp(-eps * (1 - te))) / eps - (1 - te) * Math.exp(-eps * (1 - te)));
+    const bal = al => { const E0 = -1 / (Math.exp(al * te) * Math.sin(wg * te)); const I1 = (Math.exp(al * te) * (al * Math.sin(wg * te) - wg * Math.cos(wg * te)) + wg) / (al * al + wg * wg); return E0 * I1 + ret; };
+    let lo = -30, hi = 400; const flo = bal(lo);
+    for (let i = 0; i < 80; i++) { const m = 0.5 * (lo + hi); if ((bal(m) > 0) === (flo > 0)) lo = m; else hi = m; }
+    const al = 0.5 * (lo + hi), E0 = -1 / (Math.exp(al * te) * Math.sin(wg * te));
+    const n = 1024, tab = new Float32Array(n + 1); let u = 0, pk = 1e-9;
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n;
+      const E = t < te ? E0 * Math.exp(al * t) * Math.sin(wg * t) : -(1 / (eps * ta)) * (Math.exp(-eps * (t - te)) - Math.exp(-eps * (1 - te)));
+      u += E / n; tab[i + 1] = u; if (u > pk) pk = u;
+    }
+    const drift = tab[n];
+    for (let i = 0; i <= n; i++) tab[i] = Math.max(0, (tab[i] - drift * i / n) / pk);
+    LF_CACHE.set(Rd, tab);
+    return tab;
+  }
+
   function Synth(sr) {
     this.sr = sr;
     this.art = Object.assign({}, REST);
@@ -817,7 +847,7 @@ var VT = (function () {
     this.phase = 0; this.Po = 0;
     this.noiseState = 12345;
     this.hp = [0, 0, 0, 0]; this.lp = 0; this.dc = [0, 0];
-    this.gain = 1; this.jit = 1; this.jitF = 1; this.shim = 1; this.vb = 0; this.env = 0; this.lipLP = 0; this.noseLP = 0; this.lipC = 0.5; this.noseC = 0.5; this.lipR = 0.97; this.glotR = 0.8; this.loss0 = 0.0004; this.loss1 = 0.0002; this.radK = 0.7; this.gl = 0; this.PoPrev = 0; this.burst = 0; this.Pc = 0; this.relK = 2; this.clkK = 6; this.clkQ = 0; this.uPrev = 0; this.frPrev = 0; this.sibPrev = 0; this.vbPrev = 0;
+    this.gain = 1; this.jit = 1; this.jitF = 1; this.shim = 1; this.vb = 0; this.env = 0; this.lipLP = 0; this.noseLP = 0; this.lipC = 0.5; this.noseC = 0.5; this.lipR = 0.97; this.glotR = 0.8; this.loss0 = 0.0004; this.loss1 = 0.0002; this.radK = 0.7; this.gl = 0; this.PoPrev = 0; this.burst = 0; this.Pc = 0; this.glK = 0.4; this.relK = 0.3; this.clkK = 6; this.clkQ = 0; this.uPrev = 0; this.frPrev = 0; this.sibPrev = 0; this.vbPrev = 0;
     this.w0 = 0; this.w1 = 0; this.wl = 0; this.tau = 0; this.tc = 0;
     this.setBody(0, 0);
   }
@@ -878,6 +908,13 @@ var VT = (function () {
   };
   Synth.prototype.say = function (score, delay) {
     this.score = score; this.scoreT0 = this.time + (delay === undefined ? 0.03 : delay); this.mode = 'score';
+    // starting from silence: the mouth is already in place for the first sound before any air flows,
+    // as a speaker would be (avoids a stray vowel onset before a word-initial consonant)
+    if (this.art.Ps < 0.05 && Math.abs(this.Po) < 50) {
+      const s0 = score.segs.find(z => z.sym !== undefined);
+      if (s0) for (const k of ART_KEYS) if (k !== 'Ps') { this.art[k] = targetAt(score, k, s0.start + 0.3 * (s0.end - s0.start), this.art); this.vel[k] = 0; }
+      this.computeAreas(); this.Aold.set(this.Anew); for (let i = 0; i < this.N; i++) this.A[i] = Math.max(1e-3, this.Anew[i]);
+    }
   };
   Synth.prototype.stop = function () { this.mode = 'manual'; this.manual.Ps = 0; };
   Synth.prototype.control = function (dt) {
@@ -960,15 +997,17 @@ var VT = (function () {
       const tt = this.time;
       f0 *= (1 + 0.006 * (Math.sin(2 * Math.PI * 0.7 * tt) * 0.5 + Math.sin(2 * Math.PI * 1.9 * tt + 1) * 0.3 + Math.sin(2 * Math.PI * 4.3 * tt + 2) * 0.2)) * this.jitF;
       this.phase += f0 * dt;
-      if (this.phase >= 1) { this.phase -= 1; this.jitF = 1 + 0.006 * this.noise(); this.shim = 1 + 0.05 * this.noise(); }
+      if (this.phase >= 1) { this.phase -= 1; this.newCycle = true; this.jitF = 1 + 0.006 * this.noise(); this.shim = 1 + 0.05 * this.noise(); }
       const ph = this.phase;
-      const Oq = 0.5 + 0.3 * (1 - this.tense), tp = Oq * 0.62;
-      let g = 0;
-      if (ph < tp) g = 0.5 * (1 - Math.cos(Math.PI * ph / tp));
-      else if (ph < Oq) g = Math.cos(0.5 * Math.PI * (ph - tp) / (Oq - tp));
+      // voice quality: tension and breathiness set Rd; weak voicing (low pressure, part-open glottis) is laxer
+      const Rd = 0.3 + 1.2 * (1 - this.tense) + 0.5 * this.breath + 0.6 * (1 - vib) + 1.2 * Math.max(0, glot - 0.1);
+      // switch the pulse shape only at the start of a cycle, so the flow never jumps mid-pulse
+      if (!this.lf || (this.newCycle && Math.abs(Rd - this.RdNow) > 0.02)) { this.RdNow = Rd; this.lf = lfTable(Rd); }
+      this.newCycle = false;
+      const lf = this.lf, fi2 = ph * 1024, i2 = Math.min(1023, fi2 | 0), g = lf[i2] + (lf[i2 + 1] - lf[i2]) * (fi2 - i2);
       const vAmp = Math.sqrt(trans) * vib * this.shim;
-      this.gl += (0.18 + 0.3 * this.tense) * (g * vAmp - this.gl);
-      const glotIn = this.gl * 0.9;
+      this.gl += this.glK * (g * vAmp - this.gl);
+      const glotIn = this.gl * 1.1;
       this.glotOut = glotIn;
       // --- noise sources
       const wn = this.noise();
