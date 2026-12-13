@@ -7,7 +7,12 @@
    No dependencies; runs in the browser or Node. */
 (function (root) {
   'use strict';
-  var VERSION = '0.1';
+  var VERSION = '0.2';
+  /* voices: formant scale factors (F1..F5), bandwidth scale, noise-spectrum scale, f0, source */
+  var VOICES = {
+    female: { k: [1.13, 1.17, 1.17, 1.15, 1.12], bw: 1.2, nz: 1.12, f0: 205, oq: 0.68, tilt: 0.38, breath: 0.075, vb: 230 },
+    male:   { k: [1, 1, 1, 1, 1], bw: 1, nz: 1, f0: 118, oq: 0.6, tilt: 0.25, breath: 0.035, vb: 160 }
+  };
 
   /* ---------------------------------------------------------------- inventory
      kind: V vowel, S stop, F fricative, A affricate, N nasal, L approximant/lateral,
@@ -214,7 +219,7 @@
 
   function plan(segs, opt) {
     opt = opt || {};
-    var rate = opt.rate || 1, f0base = opt.f0 || 118, ms = function (x) { return x / 1000 / rate; };
+    var rate = opt.rate || 1, f0base = opt.f0 || (VOICES[opt.voice] || VOICES.female).f0, ms = function (x) { return x / 1000 / rate; };
     var tr = new Track(), t = ms(60), n = segs.length;
     var nVow = segs.filter(isVowel).length, hasStress = segs.some(function (s) { return s.stress; });
     if (!hasStress && nVow) { /* default: stress on the first vowel */ for (var q = 0; q < n; q++) if (isVowel(segs[q])) { segs[q].stress = 2; break; } }
@@ -495,12 +500,12 @@
 
   function render(pl, opt) {
     opt = opt || {};
-    var sr = opt.sr || 32000, n = Math.ceil(pl.dur * sr), out = new Float32Array(n), tr = pl.tr;
+    var sr = opt.sr || 32000, n = Math.ceil(pl.dur * sr), out = new Float32Array(n), tr = pl.tr, VO = VOICES[opt.voice] || VOICES.female, K = VO.k, KB = VO.bw;
     var seed = 12345; function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff * 2 - 1; }
     function gauss() { return (rnd() + rnd() + rnd() + rnd()) * 0.5; }
     var R = [new Res(), new Res(), new Res(), new Res(), new Res()], NPr = new Res(), NZa = new Anti();
-    var VB = new Res(); VB.set(160, 90, sr);
-    var tilt = 0, tiltA = 0.25, ph = 1, T0 = 1 / 120, oq = 0.6, cycAmp = 1, jit = 0, prevNz = 0;
+    var VB = new Res(); VB.set(VO.vb, 100, sr);
+    var tilt = 0, tiltA = VO.tilt, ph = 1, T0 = 1 / 120, oq = VO.oq, cycAmp = 1, jit = 0, prevNz = 0;
     var bps = [new BP(), new BP(), new BP()], hp = 0, lpn = 0;
     var FR = 32, frame = {};   /* coefficients updated every 32 samples (1 ms at 32 kHz) */
     /* noise events sorted */
@@ -510,16 +515,16 @@
       var t = i / sr;
       if (i % FR === 0) {
         PARAMS.forEach(function (p) { frame[p] = tr.sample(p, t); });
-        R[0].set(frame.F1, frame.B1, sr); R[1].set(frame.F2, frame.B2, sr); R[2].set(frame.F3, frame.B3, sr);
-        R[3].set(frame.F4, 250, sr); R[4].set(F5, 300, sr);
-        NPr.set(frame.NP, frame.NB, sr); NZa.set(frame.NZ, frame.NB, sr);
+        R[0].set(frame.F1 * K[0], frame.B1 * KB, sr); R[1].set(frame.F2 * K[1], frame.B2 * KB, sr); R[2].set(frame.F3 * K[2], frame.B3 * KB, sr);
+        R[3].set(frame.F4 * K[3], 250 * KB, sr); R[4].set(F5 * K[4], 300 * KB, sr);
+        NPr.set(frame.NP * K[0], frame.NB * KB, sr); NZa.set(frame.NZ * (frame.NZ > 600 ? K[1] : K[0]), frame.NB * KB, sr);
         /* active noise event */
         curEv = null;
         for (var e = 0; e < ev.length; e++) { if (ev[e][0] <= t + 0.001 && t < ev[e][1]) { curEv = ev[e]; } }
         if (curEv && curEv[2] !== lastSpec) {
           lastSpec = curEv[2];
           var pk = lastSpec.pk || [];
-          for (var b = 0; b < 3; b++) if (pk[b]) bps[b].set(pk[b][0], pk[b][1], sr);
+          for (var b = 0; b < 3; b++) if (pk[b]) bps[b].set(pk[b][0] * VO.nz, pk[b][1] * VO.nz, sr);
         }
       }
       /* glottal source (KLGLOTT88 flow derivative), with jitter, shimmer and creak */
@@ -531,7 +536,7 @@
         var f = f0 * (1 - 0.45 * cr) * jit * (1 + 0.012 * Math.sin(2 * Math.PI * 4.3 * t) + 0.008 * Math.sin(2 * Math.PI * 1.7 * t + 1));
         T0 = 1 / Math.max(40, f);
         cycAmp = (1 + 0.04 * gauss()) * (1 - 0.3 * cr * Math.random());
-        oq = 0.6 - 0.25 * cr;
+        oq = VO.oq - 0.25 * cr;
       }
       var g = 0;
       if (ph < oq) { var x = ph / oq; g = (2 * x - 3 * x * x) * 3.0 * cycAmp; }
@@ -540,7 +545,7 @@
       /* aspiration: noise modulated by the glottal cycle when voiced, plain when not */
       var nz = gauss();
       hp = nz - 0.6 * prevNz; prevNz = nz;   /* slight high emphasis for breath */
-      var asp = hp * frame.AH * 0.9 * (frame.AV > 0.1 ? (ph < oq ? 1 : 0.4) : 1) + hp * 0.035 * frame.AV * (ph < oq ? 1 : 0.2);
+      var asp = hp * frame.AH * 0.9 * (frame.AV > 0.1 ? (ph < oq ? 1 : 0.4) : 1) + hp * VO.breath * frame.AV * (ph < oq ? 1 : 0.2);
       /* cascade */
       var y = voice + asp;
       y = NZa.run(NPr.run(y));
