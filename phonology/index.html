@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phonology Problem Generator</title>
+  <link rel="icon" href="../assets/img/puonx.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Gentium+Plus:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --ink:#182234; --muted:#5c6b84; --faint:#9aa6b8; --rule:#e6ebf2; --tile:#f3f7fc; --tile-hover:#e6f2fc;
+      --blue:#1c8fd6; --blue-2:#4fb3f0; --glow:rgba(79,179,240,.35); --good:#12936a; --good-bg:#e3f6ee; --bad:#d23b34; --bad-bg:#fde9e6;
+      --hl:#d9822b; --hl-bg:#fde7cc;
+      --ipa:"Gentium Plus","Charis SIL","Doulos SIL","Noto Serif","Times New Roman",serif;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;padding:28px 16px 48px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);
+      background-color:#002255;background-image:radial-gradient(1100px 500px at 15% -10%,#0a3a80 0%,transparent 60%),radial-gradient(900px 500px at 100% 0%,#013a78 0%,transparent 55%);background-attachment:fixed}
+    a{color:var(--blue);text-decoration:none} a:hover{text-decoration:underline}
+    .wrap{width:min(100%,900px);margin:0 auto}
+    header{color:#fff;margin:0 0 18px}
+    header .back{color:#bfe3fb;font-size:.9rem}
+    h1{font:600 2rem/1.2 Lora,Georgia,serif;margin:8px 0 6px}
+    header p{margin:0;color:#cfe3f7;max-width:640px;line-height:1.5}
+    .card{background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,12,40,.35);padding:20px 22px;margin:0 0 16px}
+    .card h2{font-size:1.05rem;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+    .controls{display:grid;gap:14px}
+    .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .label{font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;min-width:82px}
+    .seg{display:flex;flex-wrap:wrap;gap:6px}
+    .seg button,.btn{border:1px solid var(--rule);background:var(--tile);color:var(--ink);border-radius:10px;padding:8px 12px;font:500 .9rem Inter,sans-serif;cursor:pointer;transition:background .15s,border-color .15s}
+    .seg button:hover,.btn:hover{background:var(--tile-hover)}
+    .seg button.on{background:linear-gradient(135deg,var(--blue),var(--blue-2));color:#fff;border-color:transparent}
+    .btn.primary{background:linear-gradient(135deg,var(--blue),var(--blue-2));color:#fff;border-color:transparent;font-weight:600;padding:10px 18px}
+    .btn.primary:hover{filter:brightness(1.05)}
+    .btn:disabled{opacity:.5;cursor:default}
+    select{border:1px solid var(--rule);background:var(--tile);border-radius:10px;padding:8px 10px;font:500 .9rem Inter,sans-serif;color:var(--ink)}
+    .seedline{font-size:.82rem;color:var(--muted)}
+    .seedline code{background:var(--tile);padding:2px 6px;border-radius:6px}
+    .task{line-height:1.55;margin:0 0 14px}
+    .lang{font:700 1.15rem Lora,serif}
+    table.data{border-collapse:collapse;width:100%}
+    table.data th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:2px solid var(--rule)}
+    table.data td{padding:5px 8px;border-bottom:1px solid var(--rule);vertical-align:middle}
+    table.data tr:last-child td{border-bottom:0}
+    .ipa{font-family:var(--ipa);font-size:1.22rem;letter-spacing:.01em}
+    .ur{color:var(--muted)}
+    .gloss{color:var(--muted);font-size:.92rem}
+    .cols2{columns:2;column-gap:28px} .cols2 .item{break-inside:avoid}
+    @media (max-width:640px){.cols2{columns:1}}
+    .item{display:flex;align-items:center;gap:10px;padding:5px 2px;border-bottom:1px solid var(--rule)}
+    .item .ipa{min-width:7.5em}
+    .play{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--rule);background:var(--tile);color:var(--blue);cursor:pointer;font-size:.72rem;display:inline-flex;align-items:center;justify-content:center;padding:0}
+    .play:hover{background:var(--tile-hover)} .play.busy{opacity:.5}
+    .cell{display:inline-flex;align-items:center;gap:6px}
+    mark{background:var(--hl-bg);color:inherit;border-radius:4px;padding:0 1px}
+    .answer textarea{width:100%;min-height:76px;border:1px solid var(--rule);border-radius:12px;padding:10px 12px;font:1.15rem var(--ipa);resize:vertical;background:#fbfdff}
+    .answer textarea:focus{outline:2px solid var(--glow);border-color:var(--blue)}
+    .pal{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+    .pal button{border:1px solid var(--rule);background:#fff;border-radius:8px;padding:4px 8px;font:1rem var(--ipa);cursor:pointer;min-width:32px}
+    .pal button:hover{background:var(--tile-hover)}
+    .pal .feat{font:500 .78rem Inter,sans-serif}
+    .pal .sep{width:100%;height:0}
+    .fb{margin-top:12px;border-radius:12px;padding:12px 14px;line-height:1.5;display:none}
+    .fb.ok{display:block;background:var(--good-bg);color:#0b5c43}
+    .fb.no{display:block;background:var(--bad-bg);color:#8a1f1a}
+    .fb.info{display:block;background:var(--tile);color:var(--ink)}
+    .fb ul{margin:6px 0 0;padding-left:20px}
+    .hints{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .reveal{margin-top:12px;border-left:4px solid var(--blue-2);background:var(--tile);border-radius:0 12px 12px 0;padding:10px 14px;line-height:1.55;display:none}
+    .reveal.show{display:block}
+    .rule{font-family:var(--ipa);font-size:1.25rem;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0}
+    .mx{display:inline-flex;flex-direction:column;justify-content:center;border-left:1.5px solid var(--ink);border-right:1.5px solid var(--ink);border-radius:3px;padding:1px 6px;font:500 .8rem/1.25 Inter,sans-serif;vertical-align:middle}
+    .small{font-size:.86rem;color:var(--muted)}
+    .solver{font-size:.84rem;color:var(--muted);margin-top:10px;line-height:1.5}
+    table.deriv{border-collapse:collapse;margin-top:8px}
+    table.deriv td,table.deriv th{padding:3px 10px;border-bottom:1px solid var(--rule);text-align:left}
+    table.deriv th{font-size:.74rem;color:var(--muted);font-weight:600}
+    .busy-note{color:var(--muted);font-size:.9rem}
+    .err{color:var(--bad)}
+    footer{color:#9fbad6;font-size:.82rem;text-align:center;margin-top:20px;line-height:1.6}
+    @media print{body{background:#fff;padding:0}.card{box-shadow:none;border:1px solid #ddd}.noprint,header .back{display:none}header{color:#000}header p{color:#333}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="../index.html">← bennetthon.net</a>
+    <h1>Phonology Problem Generator</h1>
+    <p>Endless made-up languages with hidden phonological rules. Solve the pattern, type your rule in standard feature notation, and the checker tests it against every form. You can listen to every word too.</p>
+  </header>
+
+  <section class="card noprint">
+    <div class="controls">
+      <div class="row"><span class="label">Problem</span>
+        <div class="seg" id="types">
+          <button data-v="allo">Allophones</button>
+          <button data-v="ursr">Underlying → surface</button>
+          <button data-v="para">Paradigm</button>
+          <button data-v="two">Two rules (ordering)</button>
+        </div>
+      </div>
+      <div class="row"><span class="label">Rule type</span><select id="fam"></select>
+        <span class="label" style="min-width:auto;margin-left:10px">Level</span>
+        <div class="seg" id="diffs"><button data-v="1">Easy</button><button data-v="2">Medium</button><button data-v="3">Hard</button></div>
+      </div>
+      <div class="row"><button class="btn primary" id="new">New problem</button>
+        <button class="btn" id="copylink">Copy link to this problem</button>
+        <button class="btn" id="print">Print</button>
+        <span class="seedline" id="seedline"></span></div>
+    </div>
+  </section>
+
+  <section class="card" id="problem"><span class="busy-note">Loading…</span></section>
+
+  <section class="card answer noprint" id="answerCard" style="display:none">
+    <h2>Your answer</h2>
+    <div class="small" id="ansHelp"></div>
+    <div class="pal" id="pal"></div>
+    <textarea id="ans" spellcheck="false" placeholder="[−son] → [−voice] / _ #"></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn primary" id="check">Check</button><button class="btn" id="clear">Clear</button></div>
+    <div class="fb" id="fb"></div>
+    <div class="hints">
+      <button class="btn" id="h1">Hint: which sounds?</button>
+      <button class="btn" id="h2">Hint: where?</button>
+      <button class="btn" id="h3">Show the answer</button>
+    </div>
+    <div class="reveal" id="r1"></div>
+    <div class="reveal" id="r2"></div>
+    <div class="reveal" id="r3"></div>
+  </section>
+
+  <footer>Every problem is checked by a solver before you see it: among all rules at least as simple as the intended one, only rules that make the same predictions survive.<br>
+    Audio: Glossa, our articulatory speech synthesizer. <span id="ver"></span></footer>
+</div>
+
+<script src="engine.js"></script>
+<script src="gen.js"></script>
+<script>
+(function(){
+  'use strict';
+  var VERSION = '0.1', P = PG.core;
+  var $ = function(id){ return document.getElementById(id); };
+  var state = { type:'allo', fam:'any', diff:2, seed:null, p:null };
+  $('ver').textContent = 'Version ' + VERSION + '.';
+
+  /* ---------- controls ---------- */
+  var famSel = $('fam');
+  famSel.innerHTML = '<option value="any">Any</option>' + PG.FAMS.map(function(f){ return '<option>'+f+'</option>'; }).join('');
+  function syncButtons(){
+    [].forEach.call($('types').children, function(b){ b.classList.toggle('on', b.dataset.v === state.type); });
+    [].forEach.call($('diffs').children, function(b){ b.classList.toggle('on', +b.dataset.v === state.diff); });
+    famSel.value = state.fam;
+  }
+  $('types').onclick = function(e){ if (e.target.dataset.v){ state.type = e.target.dataset.v; state.seed = null; run(); } };
+  $('diffs').onclick = function(e){ if (e.target.dataset.v){ state.diff = +e.target.dataset.v; state.seed = null; run(); } };
+  famSel.onchange = function(){ state.fam = famSel.value; state.seed = null; run(); };
+  $('new').onclick = function(){ state.seed = null; run(); };
+  $('print').onclick = function(){ window.print(); };
+  $('copylink').onclick = function(){
+    var url = location.href.split('#')[0] + '#' + hashOf();
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function(){
+      $('copylink').textContent = 'Link copied'; setTimeout(function(){ $('copylink').textContent = 'Copy link to this problem'; }, 1500);
+    }, function(){ prompt('Copy this link:', url); });
+  };
+  function hashOf(){ return 'type=' + state.type + '&fam=' + encodeURIComponent(state.fam) + '&level=' + state.diff + '&seed=' + state.seed; }
+  function readHash(){
+    var h = {}; location.hash.replace(/^#/, '').split('&').forEach(function(kv){ var a = kv.split('='); if (a[0]) h[a[0]] = decodeURIComponent(a[1] || ''); });
+    if (PG.TYPES[h.type]) state.type = h.type;
+    if (h.fam && (h.fam === 'any' || PG.FAMS.indexOf(h.fam) >= 0)) state.fam = h.fam;
+    if (+h.level >= 1 && +h.level <= 3) state.diff = +h.level;
+    if (/^\d+$/.test(h.seed || '')) state.seed = +h.seed;
+  }
+
+  /* ---------- names for the made-up languages ---------- */
+  function langName(p){
+    var r = (p.seed * 2654435761) >>> 0, inv = p.inv.filter(function(s){ return /^[ptkmnslbdgfvjwraeiou]$/.test(s.sym); });
+    var Cs = inv.filter(function(s){ return !P.isV(s); }).map(function(s){ return s.sym; }), Vs = ['a','e','i','o','u'].filter(function(v){ return p.inv.indexOf(P.BY[v]) >= 0; });
+    if (!Cs.length) Cs = ['k','t','m']; if (!Vs.length) Vs = ['a','i'];
+    function nx(a){ r = (Math.imul(r, 1103515245) + 12345) >>> 0; return a[(r >>> 8) % a.length]; }
+    var n = nx(Cs).toUpperCase() + nx(Vs) + nx(Cs) + nx(Vs) + (nx([0,1]) ? nx(Cs) + nx(Vs) : '');
+    return n;
+  }
+
+  /* ---------- rendering ---------- */
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function ipaHTML(w, marks){
+    return w.map(function(s){ var t = esc(s.sym); return marks && marks.indexOf(s) >= 0 ? '<mark>' + t + '</mark>' : t; }).join('');
+  }
+  function elemHTML(e){
+    if (!e) return '∅';
+    if (e.t === 's') return esc(e.s.sym);
+    if (e.t === '#') return '#';
+    if (e.t === 'b' && e.cv && e.b.length === 1) return e.cv;
+    if (e.t === 'b' || e.t === 'star') {
+      var m = '<span class="mx">' + e.b.map(function(fv){
+        var v = typeof fv[1] === 'string' ? (fv[1] === '-' ? '−' : '+') : ((fv[1].neg ? '−' : '') + fv[1].v);
+        return '<span>' + v + P.FSHOW[fv[0]] + '</span>';
+      }).join('') + '</span>';
+      if (e.t === 'star') return (e.cv ? 'C' : m) + '<sub>0</sub>';
+      return m;
+    }
+    if (e.t === 'alt') return '{ ' + e.o.map(elemHTML).join(', ') + ' }';
+    return '?';
+  }
+  function ruleHTML(r){
+    var s = elemHTML(r.A) + ' → ' + elemHTML(r.B);
+    if (r.L.length || r.R.length) s += ' / ' + r.L.map(elemHTML).join(' ') + ' __ ' + r.R.map(elemHTML).join(' ');
+    return '<span class="rule">' + s + '</span>';
+  }
+  function playBtn(w){ return '<button class="play" title="Listen" data-w="' + esc(P.str(w)) + '">▶</button>'; }
+
+  var TASK = {
+    allo: 'Some of the sounds in these words are allophones of one phoneme. Find them, decide which one is basic, and write the rule that derives the other(s).',
+    ursr: 'Each word is given in its underlying form and as it is pronounced. Write the rule that turns the first into the second.',
+    para: 'These nouns appear in three forms. Work out each stem’s underlying form and the rule behind the alternations.',
+    two: 'Two rules apply here, in a fixed order. Write both rules on separate lines, the one that applies first on top.'
+  };
+  function render(){
+    var p = state.p, box = $('problem');
+    if (p.error){ box.innerHTML = '<p class="err">' + esc(p.error) + '</p>'; $('answerCard').style.display = 'none'; return; }
+    var h = '<div class="lang">' + esc(langName(p)) + '</div><p class="task">' + TASK[p.type] + '</p>';
+    if (p.type === 'allo') {
+      h += '<div class="cols2">' + p.items.map(function(it){ return '<div class="item">' + playBtn(it.sr) + '<span class="ipa">[' + ipaHTML(it.sr) + ']</span><span class="gloss">‘' + esc(it.gloss) + '’</span></div>'; }).join('') + '</div>';
+    } else if (p.type === 'para') {
+      h += '<table class="data"><tr><th>Meaning</th>' + p.cols.map(function(c){ return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>';
+      p.rows.forEach(function(r){
+        h += '<tr><td class="gloss">' + esc(r.gloss) + '</td>' + r.cells.map(function(c){ return '<td><span class="cell">' + playBtn(c.sr) + '<span class="ipa">' + ipaHTML(c.sr) + '</span></span></td>'; }).join('') + '</tr>';
+      });
+      h += '</table>';
+    } else {
+      h += '<table class="data"><tr><th></th><th>Underlying</th><th>Surface</th><th>Meaning</th></tr>' + p.items.map(function(it){
+        return '<tr><td style="width:36px">' + playBtn(it.sr) + '</td><td class="ipa ur">/' + ipaHTML(it.ur) + '/</td><td class="ipa">[' + ipaHTML(it.sr) + ']</td><td class="gloss">‘' + esc(it.gloss) + '’</td></tr>';
+      }).join('') + '</table>';
+    }
+    box.innerHTML = h;
+    // answer area
+    $('answerCard').style.display = '';
+    $('ans').value = ''; $('fb').className = 'fb'; $('fb').innerHTML = '';
+    ['r1','r2','r3'].forEach(function(id){ $(id).className = 'reveal'; $(id).innerHTML = ''; });
+    $('ansHelp').innerHTML = (p.type === 'two' ? 'Two rules, one per line, in the order they apply. ' : 'One rule (or more, one per line). ') +
+      'Write it as <b>A → B / C __ D</b>, with sounds or features in brackets, e.g. <span class="ipa">[+voice, −son]</span>. Use # for a word edge, ∅ for nothing, C and V, C₀ for any number of consonants, α for agreement.';
+    $('h1').style.display = p.type === 'two' ? 'none' : '';
+    $('h2').style.display = p.type === 'two' ? 'none' : '';
+    buildPalette(p);
+    $('seedline').innerHTML = 'Problem number <code>' + p.seed + '</code>';
+  }
+  function soundsIn(p){
+    var set = [];
+    PG.allForms(p).forEach(function(f){ f.sr.forEach(function(s){ if (set.indexOf(s) < 0) set.push(s); }); if (p.type !== 'allo') f.ur.forEach(function(s){ if (set.indexOf(s) < 0) set.push(s); }); });
+    return set.sort(function(a,b){ return a.i - b.i; });
+  }
+  function buildPalette(p){
+    var keys = ['→','∅','#','__','[',']',', ','+','−','α','C','V','C₀','{','}'];
+    var feats = ['syllabic','consonantal','sonorant','continuant','nasal','voice','labial','coronal','dorsal','anterior','strident','high','low','back','round','tense','del rel','lateral','spread gl'];
+    var h = keys.map(function(k){ return '<button data-k="' + esc(k === '__' ? ' _ ' : k === '→' ? ' → ' : k === ', ' ? ', ' : k) + '">' + esc(k.trim() || k) + '</button>'; }).join('');
+    h += '<span class="sep"></span>' + feats.map(function(f){ return '<button class="feat" data-k="' + f + '">' + f + '</button>'; }).join('');
+    h += '<span class="sep"></span>' + soundsIn(p).map(function(s){ return '<button data-k="' + esc(s.sym) + '">' + esc(s.sym) + '</button>'; }).join('');
+    $('pal').innerHTML = h;
+  }
+  $('pal').onclick = function(e){
+    var k = e.target.dataset && e.target.dataset.k; if (k == null) return;
+    var ta = $('ans'), a = ta.selectionStart, b = ta.selectionEnd;
+    ta.value = ta.value.slice(0, a) + k + ta.value.slice(b);
+    ta.focus(); ta.selectionStart = ta.selectionEnd = a + k.length;
+  };
+  $('clear').onclick = function(){ $('ans').value = ''; $('fb').className = 'fb'; };
+  $('ans').addEventListener('keydown', function(e){ if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $('check').click(); } });
+
+  /* ---------- checking ---------- */
+  $('check').onclick = function(){
+    var p = state.p, res = PG.check(p, $('ans').value), fb = $('fb');
+    if (res.parseError){ fb.className = 'fb info'; fb.innerHTML = '<b>I couldn’t read that.</b> ' + esc(res.parseError); return; }
+    var read = '<div class="small" style="margin-top:6px">Read as: ' + res.rules.map(function(t){ return '<span class="ipa">' + esc(t) + '</span>'; }).join('<br>') + '</div>';
+    if (res.ok){
+      var extra = res.basis === 'swapped' ? ' (with the other sound as basic)' : '';
+      extra += res.simpler ? ' It’s even simpler than the reference answer.' : res.longer ? ' It works, though it can be stated more simply.' : '';
+      fb.className = 'fb ok'; fb.innerHTML = '<b>Correct.</b> Your rule' + (res.rules.length > 1 ? 's account' : ' accounts') + ' for all ' + res.total + ' forms' + extra + (res.note ? ' ' + res.note : '') + read;
+    } else {
+      fb.className = 'fb no';
+      fb.innerHTML = '<b>Not yet:</b> ' + res.wrong + ' of ' + res.total + ' forms come out wrong.<ul>' + res.bad.map(function(b){
+        return '<li>‘' + esc(b.gloss) + '’: from <span class="ipa">/' + esc(P.str(b.ur)) + '/</span> your rule gives <span class="ipa">[' + esc(b.got ? P.str(b.got) : '?') + ']</span>, but the data has <span class="ipa">[' + esc(P.str(b.want)) + ']</span></li>';
+      }).join('') + '</ul>' + read;
+    }
+  };
+
+  /* ---------- hints and the answer ---------- */
+  function names(list){ return list.map(function(s){ return '<span class="ipa">[' + esc(s.sym) + ']</span>'; }).join(', '); }
+  $('h1').onclick = function(){
+    var p = state.p, r = $('r1');
+    var pairs = {};
+    PG.allForms(p).forEach(function(f){ PG.events(p.rules[0].rule, f.ur).forEach(function(e){ var k = (e.from ? e.from.sym : '∅') + '→' + (e.to ? e.to.sym : '∅'); pairs[k] = e; }); });
+    var froms = [], tos = [];
+    Object.keys(pairs).forEach(function(k){ var e = pairs[k]; if (e.from && froms.indexOf(e.from) < 0) froms.push(e.from); if (e.to && tos.indexOf(e.to) < 0) tos.push(e.to); });
+    var h;
+    if (!tos.length) h = 'Some sounds disappear in some forms. Look at ' + names(froms) + '.';
+    else if (!froms.length) h = 'A sound shows up in some forms that isn’t underlying: ' + names(tos) + '.';
+    else h = 'Compare ' + names(froms) + ' with ' + names(tos) + '. Where does each one appear?';
+    r.innerHTML = '<b>Hint.</b> ' + h; r.className = 'reveal show';
+  };
+  $('h2').onclick = function(){
+    var p = state.p, rule = p.rules[0].rule, r = $('r2');
+    var env = { A: null, B: null, L: rule.L, R: rule.R };
+    var side = rule.L.length && rule.R.length ? 'on both sides' : rule.L.length ? 'just before the change' : 'just after the change';
+    r.innerHTML = '<b>Hint.</b> Look at what comes ' + side + '. The environment is <span class="rule">/ ' + rule.L.map(elemHTML).join(' ') + ' __ ' + rule.R.map(elemHTML).join(' ') + '</span>';
+    r.className = 'reveal show';
+  };
+  $('h3').onclick = function(){
+    var p = state.p, r = $('r3'), h = '';
+    p.rules.forEach(function(x, i){ h += '<div>' + (p.rules.length > 1 ? '<b>Rule ' + (i + 1) + '.</b> ' : '') + esc(x.name) + '</div>' + ruleHTML(x.rule); });
+    if (p.type === 'two') h += '<p>The rules are in a <b>' + esc(p.interaction) + '</b> order.</p>';
+    var s = p.solver;
+    if (s && s.equivalents && s.equivalents.length > 1) {
+      var eq = s.equivalents.slice(0, 3);
+      h += '<p class="small">With these sounds, these rules make the same predictions (also accepted):<br>' + eq.map(function(t){ return '<span class="ipa">' + esc(t) + '</span>'; }).join('<br>') + '</p>';
+    }
+    // derivations
+    var forms = PG.allForms(p).filter(function(f){ return !P.same(f.ur, f.sr); }).sort(function(a, b){ return (b.sensitive ? 1 : 0) - (a.sensitive ? 1 : 0); }).slice(0, 6);
+    if (forms.length) {
+      h += '<table class="deriv"><tr><th>Meaning</th><th>Underlying</th>' + p.rules.map(function(x, i){ return '<th>' + (p.rules.length > 1 ? 'Rule ' + (i + 1) : 'Rule') + '</th>'; }).join('') + '<th>Surface</th></tr>';
+      forms.forEach(function(f){
+        var steps = PG.derivation(p, f.ur);
+        h += '<tr><td class="gloss">' + esc(f.gloss) + '</td><td class="ipa">/' + esc(P.str(f.ur)) + '/</td>' + steps.map(function(st){ return '<td class="ipa">' + (st.changed ? esc(P.str(st.form)) : '—') + '</td>'; }).join('') + '<td class="ipa">[' + esc(P.str(f.sr)) + ']</td></tr>';
+      });
+      h += '</table>';
+    }
+    if (p.type === 'para') h += '<p class="small">Underlying stems: ' + p.rows.map(function(rw){ return '<span class="ipa">/' + esc(P.str(rw.stem)) + '/</span> ‘' + esc(rw.gloss) + '’'; }).join(', ') + '. Suffix/prefix: <span class="ipa">/-' + esc(P.str(p.affixes[0])) + '/</span>, <span class="ipa">/' + (p.prefix2 ? esc(P.str(p.affixes[1])) + '-' : '-' + esc(P.str(p.affixes[1]))) + '/</span>.</p>';
+    if (s && !s.skipped) h += '<div class="solver">Solver check: ' + s.checked.toLocaleString() + ' candidate rules tested' + (s.added ? ', and ' + s.added + ' form' + (s.added > 1 ? 's were' : ' was') + ' added to rule out a competing analysis' : '') + '. No other rule this simple fits the data and predicts different forms.</div>';
+    r.innerHTML = h; r.className = 'reveal show';
+  };
+
+  /* ---------- audio through Glossa ---------- */
+  var GLOSSA_URL = '../glossa/core.js', glossaLoading = null, actx = null, cache = {}, cur = null;
+  function loadGlossa(){
+    if (window.VT && window.VT.Synth) return Promise.resolve(window.VT);
+    if (!glossaLoading) glossaLoading = new Promise(function(ok, fail){
+      var sc = document.createElement('script'); sc.src = GLOSSA_URL;
+      sc.onload = function(){ window.VT && window.VT.Synth ? ok(window.VT) : fail(new Error('no engine')); };
+      sc.onerror = function(){ glossaLoading = null; fail(new Error('engine not loaded')); };
+      document.head.appendChild(sc);
+    });
+    return glossaLoading;
+  }
+  function forGlossa(txt){
+    var w = P.word(txt);
+    return w.map(function(s){ return /^(t|d)(ʃ|ʒ|s|z)/.test(s.sym) ? s.sym[0] + '͡' + s.sym.slice(1) : s.sym; }).join('');
+  }
+  function render48k(VT, txt){
+    var sr = 48000, syn = new VT.Synth(sr);
+    syn.setBody(1, 0);
+    var score = VT.plan(VT.parseIPA(forGlossa(txt)), { rate: 0.85 });
+    syn.say(score, 0.02);
+    var n = Math.ceil((score.dur + 0.1) * sr), buf = new Float32Array(n);
+    for (var i = 0; i < n; i += 128) syn.process(buf.subarray(i, Math.min(n, i + 128)), Math.min(128, n - i));
+    var peak = 0; for (var j = 0; j < n; j++) { if (!(buf[j] === buf[j])) buf[j] = 0; peak = Math.max(peak, Math.abs(buf[j])); }
+    if (peak > 0) for (var k = 0; k < n; k++) buf[k] *= 0.9 / peak;
+    return { buf: buf, sr: sr };
+  }
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('.play'); if (!b) return;
+    var txt = b.dataset.w;
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    b.classList.add('busy');
+    loadGlossa().then(function(VT){
+      return new Promise(function(ok){ setTimeout(function(){ ok(cache[txt] || (cache[txt] = render48k(VT, txt))); }, 10); });
+    }).then(function(a){
+      if (cur) try { cur.stop(); } catch (x) {}
+      var ab = actx.createBuffer(1, a.buf.length, a.sr); ab.copyToChannel ? ab.copyToChannel(a.buf, 0) : ab.getChannelData(0).set(a.buf);
+      var src = actx.createBufferSource(); src.buffer = ab; src.connect(actx.destination); src.start(); cur = src;
+    }).catch(function(){ b.title = 'Audio could not load'; }).then(function(){ b.classList.remove('busy'); });
+  });
+
+  /* ---------- go ---------- */
+  function run(){
+    syncButtons();
+    $('problem').innerHTML = '<span class="busy-note">Building a problem and checking that it has one simplest answer…</span>';
+    setTimeout(function(){
+      var p = PG.generate({ type: state.type, fam: state.fam, diff: state.diff, seed: state.seed });
+      state.seed = p.seed; state.p = p;
+      history.replaceState(null, '', '#' + hashOf());
+      render();
+    }, 30);
+  }
+  readHash();
+  run();
+  window.addEventListener('hashchange', function(){ if (location.hash.slice(1) === hashOf()) return; readHash(); run(); });
+})();
+</script>
+</body>
+</html>
