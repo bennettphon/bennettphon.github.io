@@ -1135,7 +1135,7 @@ var VT = (function () {
       if (this.tc > 1e6) { this.tc -= 1e6; this.tau -= 1e6; }
       // voice bar: during an oral closure the throat walls and skin still radiate the low part of the voice
       this.vb += 0.015 * (glotIn - this.vb);
-      const vbT = this.Amin < 0.02 && port < 0.05 ? this.vb * 0.25 * (1 - this.Amin / 0.02) : 0;
+      const vbT = this.Amin < 0.02 && port < 0.05 ? this.vb * 0.45 * (1 - this.Amin / 0.02) : 0;
       y0 += vbT - this.vbPrev; this.vbPrev = vbT;
       // radiation (already differentiated at the sources), then gentle lowpass and DC block
       const d = y0;
