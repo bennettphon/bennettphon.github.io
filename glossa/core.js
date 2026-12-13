@@ -603,7 +603,10 @@ var VT = (function () {
         if (V.t.ttX !== undefined) { tracks.ttX.push([t, t + dur, V.t.ttX]); tracks.ttY.push([t, t + dur, V.t.ttY]); }
         else { tracks.ttX.push([t, t + dur, 'rel']); tracks.ttY.push([t, t + dur, 'rel']); }
         if (V.rhotic || s.mods.rhot) tracks.curl.push([t, t + dur, 0.24]);
+        // oral vowels raise the velum in their middle; it may open in the second half before a nasal
+        // (anticipatory nasalisation) and closes early in the vowel after one (carryover)
         if (s.mods.nas) tracks.velum.push([t + 0.1 * dur, t + dur, 0.75]);
+        else tracks.velum.push([t + 0.2 * dur, t + 0.5 * dur, 0]);
         tracks.glot.push([t, t + dur, s.mods.vl ? 0.9 : s.mods.breathy ? 0.24 : 0.04]);
         if (s.mods.creaky) tracks.press.push([t + 0.1 * dur, t + 0.9 * dur, 0.3]);
         if (s.mods.phz) { tracks.tbX.push([t + 0.1 * dur, t + 0.85 * dur, 1.9]); tracks.tbY.push([t + 0.1 * dur, t + 0.85 * dur, 5.4]); }
@@ -868,7 +871,7 @@ var VT = (function () {
     this.phase = 0; this.Po = 0;
     this.noiseState = 12345;
     this.hp = [0, 0, 0, 0]; this.lp = 0; this.dc = [0, 0];
-    this.gain = 1; this.jit = 1; this.jitF = 1; this.shim = 1; this.vb = 0; this.env = 0; this.lipLP = 0; this.noseLP = 0; this.lipC = 0.5; this.noseC = 0.5; this.lipR = 0.97; this.glotR = 0.8; this.loss0 = 0.0004; this.loss1 = 0.0002; this.radK = 0.7; this.gl = 0; this.PoPrev = 0; this.burst = 0; this.Pc = 0; this.glK = 0.4; this.relBoost = 1.8; this.burstK = 6; this.frLP = 0; this.frLP2 = 0; this.sibK = 0.035; this.relK = 0.3; this.clkK = 6; this.clkQ = 0; this.uPrev = 0; this.frPrev = 0; this.sibPrev = 0; this.vbPrev = 0;
+    this.gain = 1; this.jit = 1; this.jitF = 1; this.shim = 1; this.vb = 0; this.env = 0; this.lipLP = 0; this.noseLP = 0; this.lipC = 0.5; this.noseC = 0.5; this.lipR = 0.97; this.glotR = 0.8; this.loss0 = 0.0004; this.loss1 = 0.0002; this.radK = 0.7; this.gl = 0; this.PoPrev = 0; this.burst = 0; this.Pc = 0; this.glK = 0.4; this.relBoost = 1.8; this.burstK = 6; this.frLP = 0; this.frLP2 = 0; this.sibK = 0.035; this.relK = 0.3; this.clkK = 6; this.clkQ = 0; this.uPrev = 0; this.frPrev = 0; this.sibPrev = 0; this.vbPrev = 0; this.nDamp = 0.98;
     this.w0 = 0; this.w1 = 0; this.wl = 0; this.tau = 0; this.tc = 0;
     this.setBody(0, 0);
   }
@@ -1148,7 +1151,7 @@ var VT = (function () {
         const w = nk[i] * (nR[i - 1] - nL[i]);
         njR[i] = nR[i - 1] + w; njL[i] = nL[i] + w;
       }
-      for (let i = 0; i < NN; i++) { nR[i] = njR[i] * 0.995; nL[i] = njL[i + 1] * 0.995; }
+      for (let i = 0; i < NN; i++) { nR[i] = njR[i] * this.nDamp; nL[i] = njL[i + 1] * this.nDamp; }
       noseOut += (nR[NN - 1] - njL[NN]) * nA[NN - 1];
       const so = lipOut + noseOut - lo0;
       this.w0 = this.w1; this.w1 = 0.5 * (so + this.wl); this.wl = so;
