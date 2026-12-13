@@ -28,13 +28,15 @@ var VT = (function () {
   const REST = {
     jaw: 0.3, tbX: 2.7, tbY: 6.4, ttX: 6.3, ttY: 8.0, lipAp: 0.8, round: 0.15,
     root: 0, velum: 0.0, glot: 0.05, press: 0, lat: 0, sib: 0, trill: 0, ld: 0, curl: 0, Ps: 0,
+    pump: 0,  // larynx piston: >0 raises (ejectives), <0 lowers (implosives)
+    clk: 0,   // velaric (click) rarefaction between two closures
     len: 1,   // acoustic tract length factor: larynx height plus lip spreading (<1) or protrusion (>1)
   };
   const ART_KEYS = Object.keys(REST);
   // natural angular frequency (rad/s) of each articulator's critically damped response
   const SPEED = {
     jaw: 55, tbX: 60, tbY: 60, ttX: 150, ttY: 150, lipAp: 130, round: 60,
-    root: 50, velum: 45, glot: 80, press: 120, lat: 90, sib: 90, trill: 120, ld: 90, curl: 70, Ps: 70, len: 40,
+    root: 50, velum: 45, glot: 80, press: 120, lat: 90, sib: 90, trill: 120, ld: 90, curl: 70, Ps: 70, len: 40, pump: 120, clk: 200,
   };
 
   function rot(p, c, a) {
@@ -366,7 +368,7 @@ var VT = (function () {
     glottal: { k: 'glot' },
   };
   // manner gap (cm) between articulator and roof; negative = pressed closed
-  const MANNER = { stop: -0.35, nasal: -0.35, fric: 0.075, approx: 0.42, tap: -0.25, trill: 0.03, lat: -0.35, latfric: -0.35, latapprox: -0.35, affr: -0.35 };
+  const MANNER = { click: -0.35, stop: -0.35, nasal: -0.35, fric: 0.075, approx: 0.42, tap: -0.25, trill: 0.03, lat: -0.35, latfric: -0.35, latapprox: -0.35, affr: -0.35 };
 
   // symbol -> [place, manner, voiced, extra]
   const CONS = {};
@@ -394,13 +396,22 @@ var VT = (function () {
   cons('χ', 'uvular', 'fric', 0); cons('ʁ', 'uvular', 'fric', 1); cons('ʀ', 'uvular', 'trill', 1);
   cons('ħ', 'pharyngeal', 'fric', 0); cons('ʕ', 'pharyngeal', 'fric', 1);
   cons('h', 'glottal', 'fric', 0); cons('ɦ', 'glottal', 'fric', 1); cons('ʔ', 'glottal', 'stop', 0);
+  // epiglottals, lateral flap, sj-sound
+  cons('ʜ', 'pharyngeal', 'fric', 0, { epi: 1 }); cons('ʢ', 'pharyngeal', 'fric', 1, { epi: 1 }); cons('ʡ', 'pharyngeal', 'stop', 0, { epi: 1 });
+  cons('ɺ', 'alveolar', 'tap', 1, { latflap: 1 }); cons('ɧ', 'postalveolar', 'fric', 0, { sib: 0.6, round: 0.6, back: 1 });
+  // non-pulmonic: implosives (larynx lowers while voicing), clicks (velaric ingressive)
+  cons('ɓ', 'bilabial', 'stop', 1, { impl: 1 }); cons('ɗ', 'alveolar', 'stop', 1, { impl: 1 }); cons('ʄ', 'palatal', 'stop', 1, { impl: 1 });
+  cons('ɠ', 'velar', 'stop', 1, { impl: 1 }); cons('ʛ', 'uvular', 'stop', 1, { impl: 1 });
+  // clkAmp: loudness of the pop (set by ear and level against the vowel)
+  cons('ʘ', 'bilabial', 'click', 0, { clkAmp: 0.65 }); cons('ǀ', 'dental', 'click', 0, { clkAmp: 0.04 }); cons('ǃ', 'postalveolar', 'click', 0, { clickX: 6.4, clkAmp: 1.7 });
+  cons('ǂ', 'alveolopalatal', 'click', 0, { clickX: 6.1, clkAmp: 0.03 }); cons('ǁ', 'alveolar', 'click', 0, { latclick: 1, clkAmp: 4 });
 
   const AFFRICATES = { 'ʦ': ['t', 's'], 'ʣ': ['d', 'z'], 'ʧ': ['t', 'ʃ'], 'ʤ': ['d', 'ʒ'], 'ʨ': ['t', 'ɕ'], 'ʥ': ['d', 'ʑ'] };
 
   // ------------------------------------------------------------- IPA parser
   const STRESS1 = 'ˈ\'', STRESS2 = 'ˌ';
   const TIE = '͜͡';
-  const MODS = { 'ʰ': 'asp', 'ː': 'long', 'ˑ': 'half', '̃': 'nas', 'ʷ': 'labz', 'ʲ': 'pal', '̥': 'vl', '̊': 'vl', '̩': 'syl', '̬': 'vd', '̹': 'round', '̜': 'unround', '̝': 'raised', '̞': 'lowered', '̠': 'retr', '̟': 'adv', '̈': 'cent', '˞': 'rhot', '̪': 'dent', 'ˀ': 'glottalized', 'ʼ': 'eject', '̆': 'short', '̯': 'nonsyl', 'ⁿ': 'nrel', 'ˡ': 'lrel', '\u033C': 'linglab', 'ˠ': 'velz', '\u0334': 'velz' };
+  const MODS = { 'ʰ': 'asp', 'ː': 'long', 'ˑ': 'half', '̃': 'nas', 'ʷ': 'labz', 'ʲ': 'pal', '̥': 'vl', '̊': 'vl', '̩': 'syl', '̬': 'vd', '̹': 'round', '̜': 'unround', '̝': 'raised', '̞': 'lowered', '̠': 'retr', '̟': 'adv', '̈': 'cent', '˞': 'rhot', '̪': 'dent', 'ˀ': 'glottalized', 'ʼ': 'eject', '̆': 'short', '̯': 'nonsyl', 'ⁿ': 'nrel', 'ˡ': 'lrel', '\u033C': 'linglab', 'ˠ': 'velz', '\u0334': 'velz', '\u0324': 'breathy', '\u0330': 'creaky', 'ˤ': 'phz', '\u031A': 'unrel' };
   const PAUSE = { ',': 0.22, '|': 0.25, '‖': 0.45, '.': 0.0, '!': 0.4, '?': 0.4, ';': 0.3, ':': 0.0 };
 
   function parseIPA(text) {
@@ -487,22 +498,38 @@ var VT = (function () {
       if (c.manner === 'stop') flags.press = 1;
     }
     if (c.velz || s.mods.velz) { t.tbX = 2.3; t.tbY = bodyYFor(2.3, 0.55); }
+    if (s.mods.phz) { t.tbX = 1.9; t.tbY = 5.4; }
     // linguolabial: tongue tip reaches forward to the upper lip, lips stay apart
     if (s.mods.linglab) { t.ttX = 8.2; t.ttY = man === 'fric' ? 9.55 : 9.9; if (P.k === 'lab' || P.k === 'ld') t.lipAp = man === 'fric' ? 0.3 : 0.4; }
     if (c.lab) { t.lipAp = c.manner === 'fric' ? 0.12 : 0.22; t.round = 1; }
     if (c.round) { t.round = c.round; }
     if (s.mods.labz) { t.round = 1; t.lipAp = Math.min(t.lipAp === undefined ? 0.3 : t.lipAp, 0.3); }
     if (s.mods.pal && t.tbX === undefined) { t.tbX = 4.0; t.tbY = 7.8; }
+    if (c.epi) { t.tbX = 0.4 + (man === 'stop' ? -0.3 : 0.05) + G.tongueR - 1.0; t.tbY = 4.6; t.root = -1.2; t.jaw = 0.5; }
+    if (c.latflap) flags.lat = 1;
+    if (c.back) { t.tbX = 2.4; t.tbY = bodyYFor(2.4, 0.25); }
+    if (man === 'click') {
+      // front closure at the place, and the back of the tongue sealed against the soft palate
+      if (c.clickX) { t.ttX = c.clickX; t.ttY = roofY(c.clickX) + 0.35; }
+      t.tbX = 2.2; t.tbY = bodyYFor(2.2, -0.3);
+      if (c.latclick) flags.lat = 1;
+      flags.clk = c.clkAmp || 1; flags.press = 1;
+    }
+    if (c.impl) flags.pump = -0.6;
+    if (s.mods.eject) { flags.press = 1; flags.pump = 1.6; }
     // velum and larynx
     t.velum = man === 'nasal' ? 1 : 0;
     const voiced = s.mods.vl ? 0 : s.mods.vd ? 1 : c.voiced;
     if (P.k === 'glot') t.glot = c.manner === 'stop' ? 0 : voiced ? 0.35 : 0.9;
+    else if (s.mods.eject) t.glot = 0;
+    else if (man === 'click') t.glot = 0;
     else t.glot = voiced ? (man === 'fric' || man === 'latfric' ? 0.15 : 0) : (man === 'stop' || man === 'affr' ? 0.85 : 1);
+    if (s.mods.breathy && voiced) t.glot = 0.24;
     return { t, flags };
   }
 
   // durations (s) by kind before speed scaling
-  const DUR = { V: 0.12, stop: 0.075, nasal: 0.075, fric: 0.1, approx: 0.06, tap: 0.025, trill: 0.09, lat: 0.07, latfric: 0.1, glot: 0.07 };
+  const DUR = { V: 0.12, stop: 0.075, nasal: 0.075, fric: 0.1, approx: 0.06, tap: 0.025, trill: 0.09, click: 0.09, lat: 0.07, latfric: 0.1, glot: 0.07 };
 
   // Build the gestural score: per-articulator plateaus, f0 and lung-pressure keypoints.
   function plan(parsed, opt) {
@@ -551,13 +578,17 @@ var VT = (function () {
           if (k === 'tbY' && s.mods.lowered) v -= 0.25;
           if (k === 'tbX' && s.mods.retr) v -= 0.3;
           if (k === 'tbX' && s.mods.adv) v += 0.3;
+          if (k === 'tbX' && s.mods.cent) v = 0.5 * v + 0.5 * 3.3;
+          if (k === 'tbY' && s.mods.cent) v = 0.7 * v + 0.3 * 6.6;
           tracks[k].push([t + 0.1 * dur, t + 0.85 * dur, v]);
         }
         if (V.t.ttX !== undefined) { tracks.ttX.push([t, t + dur, V.t.ttX]); tracks.ttY.push([t, t + dur, V.t.ttY]); }
         else { tracks.ttX.push([t, t + dur, 'rel']); tracks.ttY.push([t, t + dur, 'rel']); }
         if (V.rhotic || s.mods.rhot) tracks.curl.push([t, t + dur, 0.24]);
         if (s.mods.nas) tracks.velum.push([t + 0.1 * dur, t + dur, 0.75]);
-        tracks.glot.push([t, t + dur, s.mods.vl ? 0.9 : 0.04]);
+        tracks.glot.push([t, t + dur, s.mods.vl ? 0.9 : s.mods.breathy ? 0.24 : 0.04]);
+        if (s.mods.creaky) tracks.press.push([t + 0.1 * dur, t + 0.9 * dur, 0.3]);
+        if (s.mods.phz) { tracks.tbX.push([t + 0.1 * dur, t + 0.85 * dur, 1.9]); tracks.tbY.push([t + 0.1 * dur, t + 0.85 * dur, 5.4]); }
         // f0 keypoint at vowel middle
         const pos = nVow > 1 ? vIdx / (nVow - 1) : 0;
         let st = 1.5 - 3.0 * pos; // declination in semitones
@@ -571,6 +602,7 @@ var VT = (function () {
         dur = DUR[kind] || 0.08;
         if (s.affr === 1) dur *= 0.65; if (s.affr === 2) dur *= 0.8;
         if (s.mods.long) dur *= 1.8;
+        if (s.mods.syl) dur *= 2.2;
         if (lastInPhrase) dur *= 1.3;
         dur /= opt.rate;
         if (opt.timing && opt.timing[i]) { t = opt.timing[i][0]; dur = opt.timing[i][1]; rec.start = t; }
@@ -592,7 +624,27 @@ var VT = (function () {
           }
           tracks[k].push([a0, a1, tg[k], 1]);
         }
-        for (const k in flags) tracks[k].push([t0, t1, flags[k]]);
+        for (const k in flags) {
+          let a0 = t0, a1 = t1;
+          // ejective: glottis stays shut and the larynx keeps pushing a little past the oral release
+          if (s.mods.eject && k === 'press') a1 = t + dur + 0.07 / opt.rate;
+          if (s.mods.eject && k === 'pump') { a0 = t + 0.1 * dur; a1 = t + dur + 0.012; }
+          if (c.impl && k === 'pump') { a0 = t + 0.15 * dur; a1 = t + dur + 0.01; }
+          if (k === 'clk') { a0 = t + 0.1 * dur; a1 = t + dur + 0.03 / opt.rate; }
+          if (c.latclick && k === 'lat') { a0 = t + 0.88 * dur; a1 = t + dur + 0.03 / opt.rate; }
+          tracks[k].push([a0, a1, flags[k]]);
+        }
+        if (c.manner === 'stop' && (s.mods.nrel || s.mods.lrel || s.mods.unrel)) {
+          // nasal release: velum opens while the mouth stays shut; lateral release: the sides open;
+          // unreleased: the closure fades with no burst (lungs off for a moment)
+          const r0 = t + dur - 0.01, r1 = t + dur + 0.05 / opt.rate;
+          if (s.mods.nrel) tracks.velum.push([r0, r1, 1]);
+          if (s.mods.lrel) tracks.lat.push([r0, r1, 1]);
+          if (s.mods.unrel) tracks.glot.push([r0, r1, 0.0]), tracks.press.push([t + 0.5 * dur, t + dur + 0.06, 1]);
+          for (const k in tg) if (k !== 'velum' && k !== 'glot') { const tr = tracks[k]; if (tr.length) tr[tr.length - 1][1] = r1; }
+        }
+        // clicks: the back closure releases a little after the front one
+        if (c.manner === 'click') for (const k of ['tbX', 'tbY']) { const tr = tracks[k]; if (tr.length) tr[tr.length - 1][1] = t + dur + 0.025 / opt.rate; }
         rec.kind = c.manner;
       }
       rec.end = t + dur; rec.idx = i;
@@ -765,7 +817,7 @@ var VT = (function () {
     this.phase = 0; this.Po = 0;
     this.noiseState = 12345;
     this.hp = [0, 0, 0, 0]; this.lp = 0; this.dc = [0, 0];
-    this.gain = 1; this.jit = 1; this.jitF = 1; this.shim = 1; this.vb = 0; this.env = 0; this.lipLP = 0; this.noseLP = 0; this.lipC = 0.5; this.noseC = 0.5; this.lipR = 0.97; this.glotR = 0.8; this.loss0 = 0.0004; this.loss1 = 0.0002; this.radK = 0.7; this.gl = 0; this.PoPrev = 0; this.burst = 0;
+    this.gain = 1; this.jit = 1; this.jitF = 1; this.shim = 1; this.vb = 0; this.env = 0; this.lipLP = 0; this.noseLP = 0; this.lipC = 0.5; this.noseC = 0.5; this.lipR = 0.97; this.glotR = 0.8; this.loss0 = 0.0004; this.loss1 = 0.0002; this.radK = 0.7; this.gl = 0; this.PoPrev = 0; this.burst = 0; this.Pc = 0; this.relK = 2; this.clkK = 6; this.clkQ = 0; this.uPrev = 0; this.frPrev = 0; this.sibPrev = 0; this.vbPrev = 0;
     this.w0 = 0; this.w1 = 0; this.wl = 0; this.tau = 0; this.tc = 0;
     this.setBody(0, 0);
   }
@@ -860,13 +912,16 @@ var VT = (function () {
     this.setDamp();
   };
   // Pressure behind the main constriction: implicit solve of the quasi-static airflow
-  Synth.prototype.aero = function (Ps, Ag, Ae, dt) {
+  Synth.prototype.aero = function (Ps, Ag, Ae, dt, Q) {
     const Cc = 1.5e-3 * (this.art.glot < 0.3 && this.Amin < 0.05 ? 4 : 1);
-    let lo = 0, hi = Ps, P = this.Po;
-    if (Ps <= 1) { this.Po = 0; return 0; }
-    for (let it = 0; it < 14; it++) {
+    Q = Q || 0;
+    if (Ps <= 1 && Math.abs(Q) < 1) { this.Po *= 0.99; if (Math.abs(this.Po) < 1) this.Po = 0; return this.Po; }
+    // signed orifice flow, so air can also flow inward (implosives) or be pushed out by the larynx (ejectives)
+    const ss = x => x >= 0 ? Math.sqrt(2 * x / RHO) : -Math.sqrt(-2 * x / RHO);
+    let lo = -3 * PS_FULL, hi = 3 * PS_FULL, P = this.Po;
+    for (let it = 0; it < 20; it++) {
       P = 0.5 * (lo + hi);
-      const f = Cc * (P - this.Po) / dt - Ag * Math.sqrt(2 * (Ps - P) / RHO) + Ae * Math.sqrt(2 * P / RHO);
+      const f = Cc * (P - this.Po) / dt - Ag * ss(Ps - P) + Ae * ss(P) - Q;
       if (f > 0) hi = P; else lo = P;
     }
     this.Po = P;
@@ -895,7 +950,8 @@ var VT = (function () {
       const port = Math.max(0, a.velum) * 1.2 * this.scale * this.scale; this.port = port;
       let Ae = this.Amin;
       if (this.Imin >= this.noseIdx) Ae += port;
-      const Po = this.aero(Ps, Ag, Math.max(0, Ae), dt);
+      const Po = this.aero(Ps, Ag, Math.max(0, Ae), dt, (a.pump || 0) * 1200 * this.scale * this.scale);
+      const aPo = Math.abs(Po);
       const trans = Math.max(0, Ps - Po) / PS_FULL;
       // --- glottal source
       const vib = Math.max(0, Math.min(1, (trans - 0.12) / 0.25)) * Math.max(0, 1 - glot * 1.8) * (1 - press);
@@ -922,32 +978,59 @@ var VT = (function () {
       const asp = (wn - this.hp[0]) * aspAmt * 0.0075 * (vib > 0.2 ? (0.4 + g) : 1);
       // frication at the constriction (includes bursts)
       const gate = Math.max(0, Math.min(1, (0.55 - this.Amin) / 0.4));
-      const fricAmt = (Po / PS_FULL) * Math.sqrt(Math.min(1, Math.max(0, this.Amin) / 0.25)) * gate;
+      const fricAmt = (aPo / PS_FULL) * Math.sqrt(Math.min(1, Math.max(0, this.Amin) / 0.25)) * gate;
       const wn2 = this.noise();
       this.hp[1] += 0.5 * (wn2 - this.hp[1]);
-      const dP = (this.PoPrev - Po) / PS_FULL * sr / 60; this.PoPrev = Po;
-      this.burst = Math.max(this.burst * 0.9985, Math.min(1, Math.max(0, dP)) * Po / PS_FULL);
-      let fr = (wn2 - this.hp[1]) * (fricAmt * (0.013 + 0.03 * a.ld) + this.burst * gate * 0.03) * (vib > 0.2 ? 0.55 + 0.6 * g : 1);
+      const dP = (Math.abs(this.PoPrev) - aPo) / PS_FULL * sr / 60; this.PoPrev = Po;
+      this.burst = Math.max(this.burst * 0.9985, Math.min(1, Math.max(0, dP)) * Math.min(1.5, aPo / PS_FULL));
+      let fr = (wn2 - this.hp[1]) * (fricAmt * (0.013 + 0.03 * a.ld) + this.burst * Math.max(gate, 0.5) * 0.03) * (vib > 0.2 ? 0.55 + 0.6 * g : 1);
       // sibilant jet hitting the teeth
       const wn3 = this.noise();
       this.hp[2] += 0.75 * (wn3 - this.hp[2]);
       const sib = (wn3 - this.hp[2]) * fricAmt * a.sib * 0.1 * (vib > 0.2 ? 0.6 + 0.5 * g : 1);
       const fi = Math.min(N - 2, this.Imin + 1);
+      // velaric airstream (clicks): the tongue body lowers between a back and a front closure, then the
+      // front closure opens and the rarefied pocket fills in a fraction of a millisecond: a sharp pop
+      // release transient: the pressure held behind a closure is let go into the tube at the closure
+      let clickIn = 0, clickAt = N - 2;
+      if (this.Amin < 0.01) { this.lastCl = this.Imin; this.closed = true; }
+      else if (this.closed) { this.closed = false; clickIn = Po / PS_FULL * this.relK; clickAt = Math.min(N - 2, this.lastCl + 1); }
+      if ((a.clk || 0) > 0.02 || this.Pc < -1 || this.clkQ > 1e-5) {
+        const i0 = Math.round(0.72 * N); let Af = 9, iF = N - 2;
+        for (let i = i0; i < N; i++) if (A[i] < Af) { Af = A[i]; iF = i; }
+        if (Af < 0.004) this.clkFront = iF;
+        const old = this.Pc;
+        if (a.clk <= 0.02) this.clkDone = false;
+        if (Af >= 0.004 && this.Pc < -50) this.clkDone = true;   // one pop per click
+        if (Af < 0.004 && a.clk > 0.02 && !this.clkDone) this.clkG = a.clk;
+        if (Af < 0.004 && a.clk > 0.02 && !this.clkDone) this.Pc += (-1.5 * PS_FULL - this.Pc) * (1 - Math.exp(-dt / 0.025));
+        else { const U = Math.max(0, Af) * Math.sqrt(2 * -this.Pc / RHO); this.Pc = Math.min(0, this.Pc + Math.min(-this.Pc, U * dt / 1e-6)); }
+        // the inrush is spread over a fraction of a millisecond, as it is in a real click
+        this.clkQ += (old < -50 && this.Pc > old ? (this.Pc - old) / PS_FULL : 0);
+        const q = this.clkQ * 0.3; this.clkQ -= q;
+        if (q > 1e-5) { clickIn = -q * this.clkK * (this.clkG || 1); clickAt = Math.min(N - 2, (this.clkFront || iF) + 1); }
+      }
       if (this.dbg) { this.dbg.asp += asp * asp; this.dbg.fr += fr * fr; this.dbg.sib += sib * sib; this.dbg.g += glotIn * glotIn; this.dbg.n++; }
       const ti = this.teethIdx;
       // variable tract length: the fixed-N waveguide runs at 2*sr/len internal steps per second
       // (a shorter tract = a faster-running tube), read back by linear interpolation
       const lam = Math.max(0.8, Math.min(1.2, a.len || 1));
       this.tau += 2 / lam; let ns = 0; while (this.tc < this.tau) { ns++; this.tc++; }
-      this.wave((glotIn + asp) * 2.0 / A[0], fr, Math.min(N - 2, this.Imin + 1), sib, this.teethIdx, port, ns);
+      this.clickIn = clickIn * 0.9 / ns; this.clickAt = clickAt;
+      // sources enter as their first difference (radiation is a differentiator, and the tube is linear),
+      // so a closed tract can't trap the DC part of the glottal flow and pop it out at the release
+      const uIn = glotIn + asp, du = uIn - this.uPrev; this.uPrev = uIn;
+      const dfr = fr - this.frPrev; this.frPrev = fr; const dsib = sib - this.sibPrev; this.sibPrev = sib;
+      this.wave(du * 2.0 / A[0], dfr, Math.min(N - 2, this.Imin + 1), dsib, this.teethIdx, port, ns);
       const fq = this.tau - (this.tc - 1);
       let y0 = 2 * (this.w0 + (this.w1 - this.w0) * fq);
       if (this.tc > 1e6) { this.tc -= 1e6; this.tau -= 1e6; }
       // voice bar: during an oral closure the throat walls and skin still radiate the low part of the voice
       this.vb += 0.015 * (glotIn - this.vb);
-      if (this.Amin < 0.02 && port < 0.05) y0 += this.vb * 0.25 * (1 - this.Amin / 0.02);
-      // radiation: differentiate, then gentle lowpass and DC block
-      const d = y0 - this.dc[0]; this.dc[0] = y0;
+      const vbT = this.Amin < 0.02 && port < 0.05 ? this.vb * 0.25 * (1 - this.Amin / 0.02) : 0;
+      y0 += vbT - this.vbPrev; this.vbPrev = vbT;
+      // radiation (already differentiated at the sources), then gentle lowpass and DC block
+      const d = y0;
       this.lp += 0.6 * (d - this.lp);
       let y = this.lp * 3.0 * this.gain;
       this.dc[1] = 0.995 * this.dc[1] + 0.005 * y; y -= this.dc[1];
@@ -987,6 +1070,7 @@ var VT = (function () {
       }
       jR[fi] += fr * 0.5; jL[fi] += fr * 0.5;
       jR[ti] += sib * 0.5; jL[ti] += sib * 0.5;
+      if (this.clickIn) { jR[this.clickAt] += this.clickIn; jL[this.clickAt] += this.clickIn; }
       for (let i = 0; i < N; i++) { R[i] = jR[i] * dm[i]; L[i] = jL[i + 1] * dm[i]; }
       lipOut += (R[N - 1] - jL[N]) * A[N - 1];
       this.noseLP += this.noseC * (nR[NN - 1] - this.noseLP);
