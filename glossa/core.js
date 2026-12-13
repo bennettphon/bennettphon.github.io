@@ -622,7 +622,10 @@ var VT = (function () {
         if (s.stress === 1) st += 2.5; else if (s.stress === 2) st += 1.0;
         // microprosody: f0 starts higher after a voiceless obstruent and lower after a voiced one
         const pc = i > 0 && segs[i - 1] && !segs[i - 1].pause && CONS[segs[i - 1].sym];
-        if (pc && ['stop', 'fric', 'affr', 'latfric'].includes(pc.manner)) f0pts.push([t + 0.015, st + ((segs[i - 1].mods.vl ? 0 : pc.voiced) ? -0.8 : 1.3), 0]);
+        // accented syllables rise into their peak (L+H*) instead of sitting on a plateau
+        const st0 = s.stress === 1 ? st - 1.5 : st;
+        if (pc && ['stop', 'fric', 'affr', 'latfric'].includes(pc.manner)) f0pts.push([t + 0.015, st0 + ((segs[i - 1].mods.vl ? 0 : pc.voiced) ? -0.8 : 1.3), 0]);
+        else if (s.stress === 1) f0pts.push([t + 0.15 * dur, st0, 0]);
         f0pts.push([t + (s.stress === 1 ? 0.6 : 0.5) * dur, st, s.stress]);
         vIdx++;
         rec.kind = 'V';
@@ -692,7 +695,16 @@ var VT = (function () {
     // f0 contour: phrase-final fall or rise
     const f0 = [];
     for (const p of phrases) {
-      const pts = f0pts.filter(q => q[0] >= p.t0 && q[0] <= p.t1 + 0.01);
+      const pts = f0pts.filter(q => q[0] >= p.t0 && q[0] <= p.t1 + 0.01).map(q => q.slice());
+      // nuclear accent = last primary stress. Statements: H* then the voice falls and stays low (post-nuclear
+      // syllables are deaccented). Questions: a low nucleus (L*) and a rise to the end (H-H%).
+      let nuc = -1; pts.forEach((q, k) => { if (q[2] === 1) nuc = k; });
+      if (nuc >= 0 && pts.filter(q => q[2] === 1).length) {
+        const nv = pts[nuc][1];
+        for (let k = nuc + 1; k < pts.length; k++) pts[k][1] = p.q ? nv - 2 + (k - nuc) * 1.5 : Math.min(pts[k][1], nv - 3.5);
+        if (p.q) pts[nuc][1] = nv - 3;
+        else pts[nuc][1] = nv + 1;
+      }
       f0.push([p.t0 - 0.05, 0.5]);
       for (const q of pts) f0.push([q[0], q[1]]);
       f0.push([p.t1, p.q ? 5 : -4]);
