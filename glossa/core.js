@@ -638,6 +638,10 @@ var VT = (function () {
         if (s.mods.syl) dur *= 2.2;
         // voiced fricatives are shorter than voiceless ones; [ð] in an unstressed function word is very short
         if (c.manner === 'fric' && c.voiced && !s.mods.vl) { dur *= 0.75; if (s.sym === 'ð' && !segs.some(z => z.word === s.word && z.stress)) dur *= 0.65; }
+        // consonant clusters are compressed: each consonant in a run is shorter than a singleton
+        if (!s.affr) { let a = i, b = i; const isC = z => z && z.pause === undefined && !isVowel(z);
+          while (isC(segs[a - 1])) a--; while (isC(segs[b + 1])) b++;
+          const run = b - a + 1; if (run >= 3) dur *= 0.7; else if (run === 2) dur *= 0.82; }
         if (lastInPhrase) dur *= 1.3;
         dur /= opt.rate;
         if (opt.timing && opt.timing[i]) { t = opt.timing[i][0]; dur = opt.timing[i][1]; rec.start = t; }
