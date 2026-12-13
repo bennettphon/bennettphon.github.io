@@ -228,6 +228,11 @@ var VT = (function () {
         const x = G.bendC[0] + (s - G.oralStart);
         if (x > tip[0] - 1.2 && x < tip[0] + 0.3) v = Math.max(v, a.lat * 0.35 * scale * scale);
       }
+      // curled tip opens a sublingual cavity behind the tip constriction (lowers F3 in rhotics)
+      if (a.curl > 0 && s >= G.oralStart) {
+        const x = G.bendC[0] + (s - G.oralStart);
+        if (x > tip[0] - 1.6 && x < tip[0] - 0.2) v += a.curl * 1.8 * scale * scale;
+      }
       A[i] = 9 * Math.tanh(v / 9);
     }
     return A;
@@ -332,7 +337,7 @@ var VT = (function () {
     ɝ: { F: [480, 1350, 1700], back: .5, h: .5, r: 0, rhotic: 1 },
   };
   // CALIBRATED_VOWELS_BEGIN
-  const CAL = {"i":{"tbX":4.345,"tbY":8.094,"jaw":0.723,"lipAp":2.058,"round":0.047,"root":1.029,"ttX":6.833,"ttY":8.276},"y":{"tbX":4.035,"tbY":8.206,"jaw":0.205,"lipAp":1.092,"round":0.938,"root":-1.051,"ttX":7.034,"ttY":8.738},"ɨ":{"tbX":4.254,"tbY":7.47,"jaw":0.149,"lipAp":0.278,"round":0.098,"root":0.603,"ttX":7.079,"ttY":8.705},"ʉ":{"tbX":3,"tbY":4.687,"jaw":0.17,"lipAp":0.436,"round":0.863,"root":-0.347,"ttX":6.908,"ttY":8.272},"ɯ":{"tbX":3.741,"tbY":5.628,"jaw":0.363,"lipAp":0.239,"round":0.279,"root":1.18,"ttX":6.909,"ttY":8.085},"u":{"tbX":3.343,"tbY":8.048,"jaw":1.059,"lipAp":0.267,"round":0.881,"root":-0.944,"ttX":6.525,"ttY":7.567},"ɪ":{"tbX":4.223,"tbY":7.723,"jaw":0.616,"lipAp":1.608,"round":0.106,"root":-0.333,"ttX":6.867,"ttY":8.159},"ʏ":{"tbX":3.725,"tbY":7.915,"jaw":0.267,"lipAp":1.76,"round":0.929,"root":-1.183,"ttX":6.97,"ttY":8.623},"ʊ":{"tbX":2.417,"tbY":4.804,"jaw":0.24,"lipAp":1.229,"round":0.9,"root":0.425,"ttX":6.805,"ttY":8.19},"e":{"tbX":4.083,"tbY":7.753,"jaw":0.942,"lipAp":2.086,"round":0.087,"root":0.108,"ttX":6.674,"ttY":8.833},"ø":{"tbX":3.059,"tbY":3.8,"jaw":0.347,"lipAp":1.535,"round":0.999,"root":-0.025,"ttX":6.819,"ttY":8.274},"ɘ":{"tbX":4.423,"tbY":5.315,"jaw":0.395,"lipAp":0.508,"round":0.116,"root":-1.193,"ttX":6.971,"ttY":8.192},"ɵ":{"tbX":3.566,"tbY":7.422,"jaw":0.389,"lipAp":0.614,"round":0.878,"root":-1.074,"ttX":6.894,"ttY":8.394},"ɤ":{"tbX":2.869,"tbY":5.896,"jaw":0.265,"lipAp":0.386,"round":0.101,"root":0.278,"ttX":6.854,"ttY":8.377},"o":{"tbX":2.337,"tbY":5.81,"jaw":0.33,"lipAp":0.858,"round":0.9,"root":1.124,"ttX":6.759,"ttY":8.222},"ə":{"tbX":3.971,"tbY":6.009,"jaw":0.451,"lipAp":1.151,"round":0.105,"root":-1.023,"ttX":6.897,"ttY":8.083},"ɛ":{"tbX":3.912,"tbY":7.313,"jaw":0.86,"lipAp":2.19,"round":0.12,"root":-1.181,"ttX":6.691,"ttY":8.224},"œ":{"tbX":3.455,"tbY":6.95,"jaw":0.507,"lipAp":1.749,"round":0.742,"root":-1.193,"ttX":6.818,"ttY":8.078},"ɜ":{"tbX":3.411,"tbY":6.603,"jaw":0.618,"lipAp":2.133,"round":0.132,"root":-0.394,"ttX":6.751,"ttY":7.865},"ɞ":{"tbX":2.827,"tbY":6.068,"jaw":0.51,"lipAp":1.612,"round":0.9,"root":-0.846,"ttX":6.73,"ttY":8.019},"ʌ":{"tbX":2.403,"tbY":7.132,"jaw":0.571,"lipAp":1.7,"round":0.114,"root":-1.118,"ttX":6.663,"ttY":8.083},"ɔ":{"tbX":2.249,"tbY":5.371,"jaw":0.357,"lipAp":2.068,"round":0.894,"root":-1.1,"ttX":6.731,"ttY":8.184},"æ":{"tbX":3.22,"tbY":7.148,"jaw":0.645,"lipAp":2.152,"round":0.091,"root":-1.13,"ttX":6.723,"ttY":8.054},"ɐ":{"tbX":2.869,"tbY":6.622,"jaw":0.686,"lipAp":2.191,"round":0.127,"root":-1.028,"ttX":6.65,"ttY":8.132},"a":{"tbX":2.878,"tbY":6.51,"jaw":1.085,"lipAp":2.196,"round":0.052,"root":-1.087,"ttX":6.412,"ttY":8.241},"ɶ":{"tbX":2.73,"tbY":6.856,"jaw":1.115,"lipAp":2.182,"round":0.715,"root":-1.164,"ttX":6.385,"ttY":8.189},"ɑ":{"tbX":2.436,"tbY":6.341,"jaw":0.75,"lipAp":2.197,"round":0.1,"root":-1.076,"ttX":6.557,"ttY":7.753},"ɒ":{"tbX":2.334,"tbY":6.263,"jaw":0.61,"lipAp":1.493,"round":0.817,"root":-1.166,"ttX":6.621,"ttY":7.915},"ɝ":{"tbX":2.523,"tbY":3.802,"jaw":1.082,"lipAp":0.907,"round":0.413,"root":0.68,"ttX":6.296,"ttY":6.856}};
+  const CAL = {"i":{"tbX":4.345,"tbY":8.094,"jaw":0.723,"lipAp":2.058,"round":0.047,"root":1.029,"ttX":6.833,"ttY":8.276},"y":{"tbX":4.035,"tbY":8.206,"jaw":0.205,"lipAp":1.092,"round":0.938,"root":-1.051,"ttX":7.034,"ttY":8.738},"ɨ":{"tbX":4.254,"tbY":7.47,"jaw":0.149,"lipAp":0.278,"round":0.098,"root":0.603,"ttX":7.079,"ttY":8.705},"ʉ":{"tbX":3,"tbY":4.687,"jaw":0.17,"lipAp":0.436,"round":0.863,"root":-0.347,"ttX":6.908,"ttY":8.272},"ɯ":{"tbX":3.741,"tbY":5.628,"jaw":0.363,"lipAp":0.239,"round":0.279,"root":1.18,"ttX":6.909,"ttY":8.085},"u":{"tbX":3.343,"tbY":8.048,"jaw":1.059,"lipAp":0.267,"round":0.881,"root":-0.944,"ttX":6.525,"ttY":7.567},"ɪ":{"tbX":4.223,"tbY":7.723,"jaw":0.616,"lipAp":1.608,"round":0.106,"root":-0.333,"ttX":6.867,"ttY":8.159},"ʏ":{"tbX":3.725,"tbY":7.915,"jaw":0.267,"lipAp":1.76,"round":0.929,"root":-1.183,"ttX":6.97,"ttY":8.623},"ʊ":{"tbX":2.417,"tbY":4.804,"jaw":0.24,"lipAp":1.229,"round":0.9,"root":0.425,"ttX":6.805,"ttY":8.19},"e":{"tbX":4.083,"tbY":7.753,"jaw":0.942,"lipAp":2.086,"round":0.087,"root":0.108,"ttX":6.674,"ttY":8.833},"ø":{"tbX":3.059,"tbY":3.8,"jaw":0.347,"lipAp":1.535,"round":0.999,"root":-0.025,"ttX":6.819,"ttY":8.274},"ɘ":{"tbX":4.423,"tbY":5.315,"jaw":0.395,"lipAp":0.508,"round":0.116,"root":-1.193,"ttX":6.971,"ttY":8.192},"ɵ":{"tbX":3.566,"tbY":7.422,"jaw":0.389,"lipAp":0.614,"round":0.878,"root":-1.074,"ttX":6.894,"ttY":8.394},"ɤ":{"tbX":2.869,"tbY":5.896,"jaw":0.265,"lipAp":0.386,"round":0.101,"root":0.278,"ttX":6.854,"ttY":8.377},"o":{"tbX":2.337,"tbY":5.81,"jaw":0.33,"lipAp":0.858,"round":0.9,"root":1.124,"ttX":6.759,"ttY":8.222},"ə":{"tbX":3.971,"tbY":6.009,"jaw":0.451,"lipAp":1.151,"round":0.105,"root":-1.023,"ttX":6.897,"ttY":8.083},"ɛ":{"tbX":3.912,"tbY":7.313,"jaw":0.86,"lipAp":2.19,"round":0.12,"root":-1.181,"ttX":6.691,"ttY":8.224},"œ":{"tbX":3.455,"tbY":6.95,"jaw":0.507,"lipAp":1.749,"round":0.742,"root":-1.193,"ttX":6.818,"ttY":8.078},"ɜ":{"tbX":3.411,"tbY":6.603,"jaw":0.618,"lipAp":2.133,"round":0.132,"root":-0.394,"ttX":6.751,"ttY":7.865},"ɞ":{"tbX":2.827,"tbY":6.068,"jaw":0.51,"lipAp":1.612,"round":0.9,"root":-0.846,"ttX":6.73,"ttY":8.019},"ʌ":{"tbX":2.403,"tbY":7.132,"jaw":0.571,"lipAp":1.7,"round":0.114,"root":-1.118,"ttX":6.663,"ttY":8.083},"ɔ":{"tbX":2.249,"tbY":5.371,"jaw":0.357,"lipAp":2.068,"round":0.894,"root":-1.1,"ttX":6.731,"ttY":8.184},"æ":{"tbX":3.22,"tbY":7.148,"jaw":0.645,"lipAp":2.152,"round":0.091,"root":-1.13,"ttX":6.723,"ttY":8.054},"ɐ":{"tbX":2.869,"tbY":6.622,"jaw":0.686,"lipAp":2.191,"round":0.127,"root":-1.028,"ttX":6.65,"ttY":8.132},"a":{"tbX":2.878,"tbY":6.51,"jaw":1.085,"lipAp":2.196,"round":0.052,"root":-1.087,"ttX":6.412,"ttY":8.241},"ɶ":{"tbX":2.73,"tbY":6.856,"jaw":1.115,"lipAp":2.182,"round":0.715,"root":-1.164,"ttX":6.385,"ttY":8.189},"ɑ":{"tbX":2.436,"tbY":6.341,"jaw":0.75,"lipAp":2.197,"round":0.1,"root":-1.076,"ttX":6.557,"ttY":7.753},"ɒ":{"tbX":2.334,"tbY":6.263,"jaw":0.61,"lipAp":1.493,"round":0.817,"root":-1.166,"ttX":6.621,"ttY":7.915},"ɝ":{"tbX":2.791,"tbY":5.786,"jaw":1.2,"lipAp":1.216,"round":0.755,"root":-1.001,"ttX":5.4,"ttY":10.818}};
   // CALIBRATED_VOWELS_END
   for (const k in VOWELS) {
     const v = VOWELS[k];
@@ -467,7 +472,7 @@ var VT = (function () {
       if (man === 'lat') flags.lat = 1;
       if (man === 'latfric') flags.lat = 0.35;
       if (c.sib) flags.sib = c.sib;
-      if (c.rhotic) { const R = VOWELS['ɝ'].t; for (const q of ['tbX', 'tbY', 'jaw', 'ttX', 'ttY', 'round', 'root']) t[q] = R[q]; t.lipAp = Math.min(R.lipAp, 0.7); flags.curl = 0.5; }
+      if (c.rhotic) { const R = VOWELS['ɝ'].t; for (const q of ['tbX', 'tbY', 'jaw', 'ttX', 'ttY', 'round', 'root']) t[q] = R[q]; t.lipAp = Math.min(R.lipAp, 0.9); flags.curl = 0.24; }
     } else if (P.k === 'body') {
       let x = P.x;
       if (c.place === 'velar' && nextV) x += 0.6 * (VOWELS[nextV.sym].t.tbX - 2.7);
@@ -549,7 +554,7 @@ var VT = (function () {
         }
         if (V.t.ttX !== undefined) { tracks.ttX.push([t, t + dur, V.t.ttX]); tracks.ttY.push([t, t + dur, V.t.ttY]); }
         else { tracks.ttX.push([t, t + dur, 'rel']); tracks.ttY.push([t, t + dur, 'rel']); }
-        if (V.rhotic || s.mods.rhot) tracks.curl.push([t, t + dur, 0.5]);
+        if (V.rhotic || s.mods.rhot) tracks.curl.push([t, t + dur, 0.24]);
         if (s.mods.nas) tracks.velum.push([t + 0.1 * dur, t + dur, 0.75]);
         tracks.glot.push([t, t + dur, s.mods.vl ? 0.9 : 0.04]);
         // f0 keypoint at vowel middle
@@ -748,8 +753,8 @@ var VT = (function () {
     this.gain = 1; this.jit = 1; this.jitF = 1; this.shim = 1; this.vb = 0; this.env = 0; this.lipLP = 0; this.noseLP = 0; this.lipC = 0.5; this.noseC = 0.5; this.lipR = 0.97; this.glotR = 0.8; this.loss0 = 0.0004; this.loss1 = 0.0002; this.radK = 0.7; this.gl = 0; this.PoPrev = 0; this.burst = 0;
     this.setBody(0, 0);
   }
-  Synth.prototype.setBody = function (female, child) {
-    const bp = bodyParams(female, child);
+  Synth.prototype.setBody = function (female, child, scale, f0) {
+    const bp = scale ? { scale, f0: f0 || 110 / scale } : bodyParams(female, child);
     this.scale = bp.scale; this.f0base = bp.f0;
     const fsInt = this.sr * 2;
     const len = G.length * bp.scale;

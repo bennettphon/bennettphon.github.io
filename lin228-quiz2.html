@@ -209,7 +209,13 @@
     .read-group #read-word{border-radius:10px 0 0 0}
     .read-group .slow{border-radius:0 10px 0 0;padding-left:12px;padding-right:12px;font-weight:600;color:var(--muted)}
     .read-group .slow[aria-pressed="true"]{background:var(--current-bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--blue)}
-    .read-group .toggle{grid-column:1 / -1;justify-content:center;border-radius:0 0 10px 10px;padding:6px 10px;font-size:.8rem}
+    .read-group .readers{grid-column:1 / -1;display:flex;align-items:center;gap:3px;padding:3px 3px 0}
+    .readers .t-lab{font:600 .6rem/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.7;padding:0 5px 0 4px}
+    .reader{flex:1;border:0;cursor:pointer;border-radius:8px;padding:6px 9px;background:var(--tile);color:var(--muted);font:600 .8rem/1 Inter,sans-serif;white-space:nowrap;transition:background .15s,color .15s}
+    .reader:hover{background:var(--tile-hover);color:var(--ink)}
+    .reader.on{background:var(--current-bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--blue)}
+    .reader:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+    .new-tag{display:inline-block;margin-left:3px;padding:2px 5px;border-radius:5px;background:linear-gradient(135deg,var(--blue),var(--blue-2));color:#fff;font:700 .58rem/1 Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;vertical-align:1px}
     .btn.loading{opacity:.7;cursor:progress}
     .btn.each{display:inline-flex;flex-direction:column;align-items:center;gap:5px}
     .btn.each small{font:500 .72rem/1 Inter,sans-serif;color:var(--muted)}
@@ -402,9 +408,12 @@
           <div class="read-group" role="group" aria-label="Read the whole word">
             <button type="button" class="btn" id="read-word" title="Read the whole word aloud (synthetic voice)">▶ Read word</button>
             <button type="button" class="btn slow" id="read-slow" aria-pressed="false" title="Read the word slowly">Slow</button>
-            <button type="button" class="toggle" id="engine-toggle">
-              <span class="t-lab">Reader</span><span class="stack"><span class="opt on" data-opt="espeak"><b>eSpeak</b> <small>okay baseline</small></span><span class="opt" data-opt="natural"><b>Natural</b> <small>very bad for now</small></span><span class="opt" data-opt="glossa"><b>Glossa</b> <small>new</small></span></span><span class="swap" aria-hidden="true">⇄</span>
-            </button>
+            <div class="readers" id="engine-picker" role="group" aria-label="Reader (voice for Read word)">
+              <span class="t-lab">Reader</span>
+              <button type="button" class="reader on" data-engine="espeak" aria-pressed="true" title="eSpeak: an okay baseline. Instant, and the stress is in the right place">eSpeak</button>
+              <button type="button" class="reader" data-engine="natural" aria-pressed="false" title="Natural: very bad for now. The sounds are often wrong, the stress is added afterwards, and it’s slow (a free Hugging Face demo)">Natural</button>
+              <button type="button" class="reader" data-engine="glossa" aria-pressed="false" title="Glossa: our own articulatory synthesizer, a model of the vocal tract. Instant, in your browser">Glossa <span class="new-tag">new</span></button>
+            </div>
           </div>
           <button type="button" class="btn each" id="play-each" title="Play the recording of each sound, one after another. More accurate than Read word for the sounds themselves"><span>▶ Sound by sound</span><small>recordings · more accurate</small></button>
         </div>
@@ -1779,12 +1788,11 @@
       showOption($('mode-toggle'), state.mode);
       var closed = state.shape === 'cvccvcv';
       showOption($('shape-toggle'), state.shape);
-      showOption($('engine-toggle'), state.readEngine);
-      $('engine-toggle').title = state.readEngine === 'natural'
-        ? 'Switch to Glossa (new): our own articulatory synthesizer, a model of the vocal tract. Instant, in your browser'
-        : state.readEngine === 'glossa'
-        ? 'Switch to eSpeak: an okay baseline. Instant, and the stress is in the right place'
-        : 'Switch to the natural voice: very bad for now. The sounds are often wrong, the stress is added afterwards, and it’s slow (a free Hugging Face demo)';
+      Array.prototype.forEach.call(document.querySelectorAll('#engine-picker .reader'), function(b){
+        var on = b.getAttribute('data-engine') === state.readEngine;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
       $('shape-toggle').setAttribute('aria-label', 'Word shape: ' + (closed ? 'CVCCVCV, as in older quizzes' : 'CVCVCV, as in the 2026 quiz') + '. Switch');
       $('shape-toggle').title = closed ? 'Switch to CVCVCV: the 2026 quiz format' : 'Switch to CVCCVCV: the format of older quizzes';
       $('mode-toggle').setAttribute('aria-label', 'English sounds: ' + (any ? 'any 2' : '1 consonant and 1 vowel') + '. Switch');
@@ -1805,11 +1813,19 @@
       });
     });
     /* English: one button switches 1 C + 1 V <-> any 2 */
-    /* Reader: eSpeak -> Natural (very bad for now) -> Glossa (new) -> eSpeak */
-    $('engine-toggle').addEventListener('click', function(){
-      state.readEngine = { espeak: 'natural', natural: 'glossa', glossa: 'espeak' }[state.readEngine] || 'espeak';
-      drawToggles(); save();
+    /* Reader: three buttons (eSpeak, Natural, Glossa); the one reading is highlighted */
+    Array.prototype.forEach.call(document.querySelectorAll('#engine-picker .reader'), function(b){
+      b.addEventListener('click', function(){
+        state.readEngine = b.getAttribute('data-engine');
+        drawToggles(); save();
+      });
     });
+    /* Glossa's version and last-updated date, from the file published with the engine (glossa/version.json) */
+    fetch('glossa/version.json', { cache: 'no-cache' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
+      if (!v || !v.updated) return;
+      var b = document.querySelector('#engine-picker [data-engine="glossa"]');
+      b.title = 'Glossa' + (v.version ? ' v' + v.version : '') + ', updated ' + v.updated + ': our own articulatory synthesizer, a model of the vocal tract. Instant, in your browser';
+    }).catch(function(){});
     /* Shape: CVCVCV <-> CVCCVCV */
     $('shape-toggle').addEventListener('click', function(){
       state.shape = state.shape === 'cvcvcv' ? 'cvccvcv' : 'cvcvcv';
@@ -1839,7 +1855,7 @@
       }
       /* clicking outside the picker closes it, except on the settings (Set, English, switches),
          so you can change them with the picker still open */
-      if (!$('picker').hidden && !e.target.closest('#picker, #practice-open, .settings-row, #engine-toggle, [data-sec-toggle]')) openPicker(false);
+      if (!$('picker').hidden && !e.target.closest('#picker, #practice-open, .settings-row, #engine-picker, [data-sec-toggle]')) openPicker(false);
     });
 
     $('practice-open').addEventListener('click', function(){ openPicker($('picker').hidden); });
