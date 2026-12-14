@@ -1028,11 +1028,11 @@ var VT = (function () {
       const T = tgt[k] === undefined ? REST[k] : tgt[k];
       // releases are ballistic: the tongue body drops away from a closure faster than it forms one
       const w = SPEED[k] * ((k === 'tbY' || k === 'tbX') && this.Amin < 0.1 && this.Imin < this.teethIdx - 4 && (k === 'tbY' ? T < this.art[k] - 0.05 : Math.abs(T - this.art[k]) > 0.05) ? this.relBoost : 1), x = this.art[k], v = this.vel[k];
-      // semi-implicit critically damped step
-      const acc = w * w * (T - x) - 2 * w * v;
-      let nv = (v + acc * dt) / (1 + 0 * dt);
-      this.vel[k] = nv;
-      this.art[k] = x + nv * dt;
+      // exact critically damped step (stable at any control rate; the old explicit step blew up
+      // for fast articulators when the sample rate was low, e.g. the tongue tip at 22.05 kHz)
+      const e = x - T, c = v + w * e, ex = Math.exp(-w * dt);
+      this.vel[k] = (v - w * c * dt) * ex;
+      this.art[k] = T + (e + c * dt) * ex;
     }
     this.art.Ps = Math.max(0, this.art.Ps);
     this.f0 = this.f0 ? this.f0 + (f0 - this.f0) * Math.min(1, dt * 30) : f0;
