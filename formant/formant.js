@@ -7,7 +7,7 @@
    No dependencies; runs in the browser or Node. */
 (function (root) {
   'use strict';
-  var VERSION = '0.3';
+  var VERSION = '0.4';
   /* voices: formant scale factors (F1..F5), bandwidth scale, noise-spectrum scale, f0, source */
   var VOICES = {
     female: { k: [1.13, 1.17, 1.17, 1.15, 1.12], bw: 1.2, nz: 1.12, f0: 205, rd: 0.2, oq: 0.68, tilt: 0.38, breath: 0.075, vb: 230 },
@@ -269,7 +269,15 @@
         s.dur = ms(d);
       } else if (s.k === 'S') {
         s.clo = ms(vd ? 70 : 85); s.bur = ms(s.place === 'vel' || s.place === 'uvu' || s.place === 'pal' ? 14 : 9);
-        s.vot = ms(vd ? 6 : (s.asp ? 70 : 28));
+        /* English p t k are aspirated at the start of a word or a stressed syllable, not after s (opt.aspirate false turns this off) */
+        if (!vd && !s.asp && !s.sec && opt.aspirate !== false && /^[ptk]$/.test(s.sym) && !(segs[i - 1] && segs[i - 1].sym === 's')) {
+          var nv = segs[i + 1], nv2 = segs[i + 2];
+          var onsetV = isVowel(nv) ? nv : (nv && nv.k === 'L' && isVowel(nv2) ? nv2 : null);
+          if (onsetV && (!segs[i - 1] || segs[i - 1].word !== s.word || segs[i - 1].pause || onsetV.stress === 2)) s.asp = 1;
+        }
+        s.vot = ms(vd ? 6 : (s.asp ? 65 : 28));
+        /* word-initial voiced stops: short lag with little prevoicing, as in English */
+        s.init = !segs[i - 1] || segs[i - 1].word !== s.word || segs[i - 1].pause;
         if (s.sec === 'w' || s.sec === 'j') s.vot = ms(vd ? 10 : 30);
         s.dur = s.clo + s.bur + s.vot;
       } else if (s.k === 'A') {
@@ -412,7 +420,8 @@
         var rel = s.t0 + s.clo;
         if (vd) {
           /* voice bar through the closure; voicing continues into the next segment */
-          amp('AVB', s.t0, rel + ms(2), 0.35, ms(10), ms(2));
+          if (s.init && s.k === 'S') amp('AVB', rel - ms(18), rel + ms(2), 0.2, ms(10), ms(2));
+          else amp('AVB', s.t0, rel + ms(2), 0.35, ms(10), ms(2));
           amp('AV', rel, s.t1 + ms(1), 0.55, ms(3), ms(1));
         }
         if (s.k === 'S') {
