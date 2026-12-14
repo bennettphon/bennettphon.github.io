@@ -7,10 +7,10 @@
    No dependencies; runs in the browser or Node. */
 (function (root) {
   'use strict';
-  var VERSION = '0.2';
+  var VERSION = '0.3';
   /* voices: formant scale factors (F1..F5), bandwidth scale, noise-spectrum scale, f0, source */
   var VOICES = {
-    female: { k: [1.13, 1.17, 1.17, 1.15, 1.12], bw: 1.2, nz: 1.12, f0: 205, oq: 0.68, tilt: 0.38, breath: 0.075, vb: 230 },
+    female: { k: [1.13, 1.17, 1.17, 1.15, 1.12], bw: 1.2, nz: 1.12, f0: 205, rd: 0.2, oq: 0.68, tilt: 0.38, breath: 0.075, vb: 230 },
     male:   { k: [1, 1, 1, 1, 1], bw: 1, nz: 1, f0: 118, oq: 0.6, tilt: 0.25, breath: 0.035, vb: 160 }
   };
 
@@ -81,11 +81,17 @@
      ː long, ̩ syllabic. Stress marks ˈ ˌ. Unknown characters are skipped. */
   var KEYS = Object.keys(P).sort(function (a, b) { return b.length - a.length; });
   function parse(ipa) {
-    var s = String(ipa).normalize('NFD').replace(/[\[\]\/.]/g, '').replace(/ɡ/g, 'ɡ'), out = [], stress = 0, i = 0;
+    var s = String(ipa).normalize('NFD').replace(/[\[\]\/]/g, '').replace(/\.(?=\S)/g, '').replace(/ɡ/g, 'ɡ'), out = [], stress = 0, i = 0, word = 0, newWord = true;
     s = s.normalize('NFC');
     /* NFC merges some combos (e.g. ã); undo for nasal vowels below by checking the decomposed char */
     while (i < s.length) {
       var ch = s[i];
+      if (/\s/.test(ch)) { if (!newWord) word++; newWord = true; i++; continue; }
+      /* phrase boundaries: minor (, |) and major (. ‖ ; ! ?) pauses, ? ends with a rise */
+      if (',|.‖;!?'.indexOf(ch) >= 0) {
+        if (out.length) { var last = out[out.length - 1]; last.pause = Math.max(last.pause || 0, ',|'.indexOf(ch) >= 0 ? 180 : 320); if (ch === '?') last.q = 1; }
+        if (!newWord) word++; newWord = true; i++; continue;
+      }
       if (ch === 'ˈ') { stress = 2; i++; continue; }
       if (ch === 'ˌ') { stress = 1; i++; continue; }
       var hit = null;
@@ -96,7 +102,8 @@
         if (d.length > 1 && P[d[0]]) { s = s.slice(0, i) + d + s.slice(i + 1); continue; }
         i++; continue;
       }
-      var seg = Object.assign({ sym: hit }, P[hit]);
+      var seg = Object.assign({ sym: hit, word: word, ws: newWord ? 1 : 0 }, P[hit]);
+      newWord = false;
       i += hit.length;
       /* diacritics */
       while (i < s.length) {
@@ -123,6 +130,16 @@
         out[j].stress = 0;
       }
     }
+    /* words with no stress mark: monosyllables get secondary stress (unless the vowel is a reduced one),
+       longer words stress their first full vowel at the secondary level */
+    var byWord = {};
+    out.forEach(function (sg) { (byWord[sg.word] = byWord[sg.word] || []).push(sg); });
+    Object.keys(byWord).forEach(function (w) {
+      var vs = byWord[w].filter(function (sg) { return sg.k === 'V' && !sg.syl; });
+      if (!vs.length || vs.some(function (sg) { return sg.stress; })) return;
+      var full = vs.filter(function (sg) { return 'əɚɨ'.indexOf(sg.sym) < 0; });
+      if (full.length) full[0].stress = 1;
+    });
     return out;
   }
 
@@ -198,7 +215,7 @@
 
   /* ---------------------------------------------------------------- planning
      Builds keypoint tracks (time in s) for every parameter, then samples them every millisecond. */
-  var PARAMS = ['f0', 'AV', 'AVB', 'AH', 'AF', 'F1', 'F2', 'F3', 'F4', 'B1', 'B2', 'B3', 'NP', 'NZ', 'NB', 'creak'];
+  var PARAMS = ['f0', 'AV', 'AVB', 'AH', 'AF', 'F1', 'F2', 'F3', 'F4', 'B1', 'B2', 'B3', 'NP', 'NZ', 'NB', 'creak', 'Rd'];
   function Track() { this.k = {}; PARAMS.forEach(function (p) { this.k[p] = []; }, this); }
   Track.prototype.at = function (p, t, v) { this.k[p].push([t, v]); };
   Track.prototype.sample = function (p, t) {
@@ -222,15 +239,31 @@
     var rate = opt.rate || 1, f0base = opt.f0 || (VOICES[opt.voice] || VOICES.female).f0, ms = function (x) { return x / 1000 / rate; };
     var tr = new Track(), t = ms(60), n = segs.length;
     var nVow = segs.filter(isVowel).length, hasStress = segs.some(function (s) { return s.stress; });
-    if (!hasStress && nVow) { /* default: stress on the first vowel */ for (var q = 0; q < n; q++) if (isVowel(segs[q])) { segs[q].stress = 2; break; } }
+    var q;
+    if (nVow && !segs.some(function (s) { return s.stress === 2; })) {   /* no primary stress written: promote the first stressed (else first) vowel */
+      var cand = segs.filter(function (s) { return isVowel(s) && s.stress; })[0] || segs.filter(isVowel)[0];
+      cand.stress = 2;
+    }
     var lastV = -1; for (q = 0; q < n; q++) if (isVowel(segs[q])) lastV = q;
+    /* phrase-final vowels: the last vowel before a pause or the end */
+    var pf = {};
+    (function () { var lv = -1; for (var j = 0; j < n; j++) { if (isVowel(segs[j])) lv = j; if ((segs[j].pause || j === n - 1) && lv >= 0) { pf[lv] = 1; lv = -1; } } })();
+    /* diphthong offglides: an unstressed high or central vowel right after a vowel in the same word */
+    segs.forEach(function (s, j) { var pv = segs[j - 1]; if (isVowel(s) && isVowel(pv) && !s.stress && !s.ws && !pv.pause && 'ɪʊiuəɚyʏ'.indexOf(s.sym) >= 0) s.off = 1; });
+    var V_VD = function (c) { return c && !isVowel(c) && (c.vd || c.k === 'N' || c.k === 'L' || c.k === 'R' || c.k === 'T'); };
+    var V_VL = function (c) { return c && !isVowel(c) && !V_VD(c) && c.k !== 'H'; };
 
     /* 1. durations and the internal timing of each segment */
     segs.forEach(function (s, i) {
       var vd = !!s.vd, d;
       if (s.k === 'V') {
-        d = s.stress === 2 ? 185 : s.stress === 1 ? 150 : 130;
-        if (i === lastV) d += 70;
+        d = s.stress === 2 ? 175 : s.stress === 1 ? 145 : ('əɚɨ'.indexOf(s.sym) >= 0 ? 85 : 110);
+        /* vowels are longer before voiced codas and shorter before voiceless ones (same word, no vowel after) */
+        var nx = segs[i + 1], nn = segs[i + 2], coda = nx && !isVowel(nx) && nx.word === s.word && !(nn && isVowel(nn) && nn.word === s.word);
+        if (coda && V_VD(nx)) d *= 1.2; else if (coda && V_VL(nx)) d *= 0.85;
+        if (s.off) d *= 0.65;
+        if (pf[i]) d += 65;
+        if (nx && isVowel(nx) && nx.off) d *= 0.8;
         if (s.long) d *= 1.6;
         if (s.syl && s.lat) d *= 0.9;
         s.dur = ms(d);
@@ -250,6 +283,7 @@
       else if (s.k === 'Q') s.dur = ms(80);
       if (s.long && s.k !== 'V') s.dur *= 1.6;
       s.t0 = t; s.t1 = t + s.dur; t = s.t1;
+      if (s.pause && i < n - 1) t += ms(s.pause);
     });
     var total = t + ms(80);
 
@@ -290,10 +324,15 @@
           return ms(c.k === 'N' ? 40 : 50);
         }
         var tin = Math.min(tlen(prev), s.dur * 0.45), tout = Math.min(tlen(next), s.dur * 0.4);
-        if (prev && !isVowel(prev)) setF(s.t0, edgeF(prev, s)); else setF(s.t0, VF);
+        var vvIn = prev && isVowel(prev) && !prev.pause, vvOut = next && isVowel(next) && !s.pause;
+        if (vvIn) tin = s.off ? s.dur * 0.75 : s.dur * 0.35;   /* glide in from the previous vowel (no keypoint at the boundary) */
+        if (vvOut) tout = next.off ? s.dur * 0.3 : s.dur * 0.25;
+        /* inherent spectral change: lax vowels drift a little toward the centre in their second half */
+        var lax = 'ɪɛæʊʌɔ'.indexOf(s.sym) >= 0 && !vvOut, VF2 = lax ? VF.map(function (f, q) { return q < 3 ? f + ([500, 1500, 2500][q] - f) * 0.18 : f; }) : VF;
+        if (prev && !isVowel(prev)) setF(s.t0, edgeF(prev, s)); else if (!vvIn) setF(s.t0, VF);
         setF(s.t0 + tin, VF);
-        setF(s.t1 - tout, VF);
-        if (next && !isVowel(next)) setF(s.t1, edgeF(next, s)); else setF(s.t1, VF);
+        setF(s.t1 - tout, VF2);
+        if (next && !isVowel(next)) setF(s.t1, edgeF(next, s)); else if (!vvOut) setF(s.t1, VF2);
         return;
       }
       var v = ctxV(i), vF = vowelF(v);
@@ -360,7 +399,12 @@
         if (s.syl && s.lat) g *= 0.75;
         if (s.syl && s.nas) g *= 0.55;
         var up = prev ? ms(3) : ms(25), dn = next ? ms(3) : ms(45);
-        amp('AV', s.t0, s.t1, g, up, dn);
+        if (s.pause) dn = ms(40);
+        if (i > 0 && segs[i - 1].pause) up = ms(20);
+        var vin = isVowel(prev) && !prev.pause, vout = isVowel(next) && !s.pause;
+        amp('AV', s.t0 - (vin ? ms(12) : 0), s.t1 + (vout ? ms(12) : 0), g, vin ? ms(12) : up, vout ? ms(12) : dn);
+        /* anticipatory nasalization before a nasal consonant */
+        if (next && next.k === 'N' && !s.nas) { tr.at('NP', s.t1 - s.dur * 0.35, 400); tr.at('NZ', s.t1 - s.dur * 0.35, 400); tr.at('NP', s.t1 - ms(2), 290); tr.at('NZ', s.t1 - ms(2), Math.min(s.F[0] + 200, 1000)); }
         if (!next) { tr.at('AH', s.t1 - ms(60), 0); tr.at('AH', s.t1, 0.06); tr.at('AH', s.t1 + ms(40), 0); }
         return;
       }
@@ -436,18 +480,57 @@
     /* AV is summed from overlapping ramps: convert keypoints into one track by summing contributions */
     ['AV', 'AVB', 'AH', 'creak'].forEach(function (p) { tr.k[p] = mergeSum(tr.k[p]); });
 
-    /* 4. f0: declination, a rise-fall on the stressed vowel, final fall */
-    var tS = null;
-    segs.forEach(function (s) { if (s.k === 'V' && s.stress === 2 && tS == null) tS = s; });
-    tr.at('f0', 0, f0base); tr.at('f0', total, f0base * 0.8);
-    if (tS) {
-      tr.at('f0', tS.t0, f0base * 1.0);
-      tr.at('f0', tS.t0 + tS.dur * 0.45, f0base * 1.22);
-      tr.at('f0', tS.t1, f0base * 1.06);
+    /* nasal pole/zero: keep the anticipatory ramp into a nasal consonant smooth */
+    ['NP', 'NZ'].forEach(function (p) {
+      tr.k[p].sort(function (x, y) { return x[0] - y[0]; });
+      segs.forEach(function (sg, j) { if (sg.k === 'N' && isVowel(segs[j - 1])) tr.k[p] = tr.k[p].filter(function (k) { return !(k[1] === 400 && k[0] > sg.t0 - ms(6) && k[0] < sg.t0); }); });
+    });
+
+    /* 4. f0 (v0.3): per phrase, a declining baseline with a pitch accent on every stressed vowel (later
+       accents downstepped), a final fall (or rise before ?), plus microprosody: raised onset after voiceless
+       obstruents, lowered after voiced ones, and intrinsic pitch (high vowels higher). Sampled every 5 ms. */
+    var phrases = [], ph0 = 0;
+    segs.forEach(function (sg, j) { if (sg.pause || j === n - 1) { phrases.push({ a: segs[ph0].t0, b: sg.t1, q: !!sg.q, segs: segs.slice(ph0, j + 1) }); ph0 = j + 1; } });
+    var bumps = [];
+    phrases.forEach(function (P) {
+      var k = 0, vs = P.segs.filter(isVowel), lastVow = vs[vs.length - 1];
+      vs.forEach(function (v) {
+        if (!v.stress || v === lastVow && P.q) return;
+        var amp = (v.stress === 2 ? 0.2 : 0.09) * Math.pow(0.82, k); k++;
+        bumps.push({ t: v.t0 + v.dur * 0.45, w: Math.max(ms(90), v.dur * 0.9), a: amp });
+      });
+      P.last = lastVow;
+    });
+    var micro = [];
+    segs.forEach(function (v, j) {
+      if (!isVowel(v)) return;
+      var c = segs[j - 1], ih = v.F[0] < 400 ? 0.03 : v.F[0] > 650 ? -0.02 : 0;
+      micro.push({ a: v.t0, b: v.t1, ih: ih, on: c && !isVowel(c) ? (V_VL(c) || c.k === 'H' ? 0.05 : c.vd && (c.k === 'S' || c.k === 'F' || c.k === 'A') ? -0.03 : 0) : 0 });
+    });
+    function f0at(t) {
+      var P = phrases[0];
+      for (var j = 0; j < phrases.length; j++) if (t >= phrases[j].a - ms(40)) P = phrases[j];
+      var u = Math.max(0, Math.min(1, (t - P.a) / Math.max(1e-3, P.b - P.a)));
+      var line = f0base * (1.04 - 0.14 * u) * Math.pow(0.97, phrases.indexOf(P));
+      var m = 1;
+      bumps.forEach(function (B) { var d = (t - B.t) / B.w; if (Math.abs(d) < 1) m += B.a * 0.5 * (1 + Math.cos(Math.PI * d)); });
+      micro.forEach(function (M) { if (t >= M.a && t <= M.b) { m += M.ih; if (M.on) m += M.on * Math.max(0, 1 - (t - M.a) / ms(45)); } });
+      /* boundary tone over the last vowel of the phrase */
+      var L = P.last;
+      if (L && t > L.t0) { var x = Math.min(1, (t - L.t0) / Math.max(1e-3, P.b - L.t0)); m *= P.q ? 1 + 0.3 * x * x : 1 - 0.14 * x; }
+      return line * m;
     }
-    tr.k.f0.sort(function (x, y) { return x[0] - y[0]; });
-    /* make the final contour fall after the peak */
-    if (tS) tr.k.f0 = tr.k.f0.filter(function (k) { return !(k[0] > tS.t1 && k[0] < total && k[1] > f0base * 1.06); });
+    for (var tt = 0; tt <= total + 1e-9; tt += 0.005) tr.at('f0', tt, f0at(tt));
+    /* 5. voice quality (LF Rd): tenser on stressed vowels, laxer when unstressed, breathy at phrase ends */
+    tr.at('Rd', 0, 1.2);
+    segs.forEach(function (sg, j) {
+      if (!isVowel(sg)) return;
+      var rd = sg.stress === 2 ? 0.95 : sg.stress === 1 ? 1.1 : 1.3;
+      tr.at('Rd', sg.t0, rd); tr.at('Rd', sg.t1 - sg.dur * 0.4, rd);
+      tr.at('Rd', sg.t1, pf[j] ? 1.75 : rd);
+    });
+    tr.at('Rd', total, 1.8);
+    tr.k.Rd.sort(function (x, y) { return x[0] - y[0]; });
     return { tr: tr, noise: noiseEv, dur: total, segs: segs };
   }
   /* AV-style tracks: several amp() calls each describe a ramp shape; overlap means sum, gap means 0 */
@@ -498,6 +581,31 @@
   };
   function db(x) { return Math.pow(10, x / 20); }
 
+  /* LF glottal flow derivative (Fant 1985), shaped by Rd (Fant 1995). Tables per Rd step, unit period, Ee = 3. */
+  var LFN = 2048, LFT = {};
+  function lfTable(rd) {
+    var key = Math.round(rd * 20); if (LFT[key]) return LFT[key];
+    rd = Math.min(2.7, Math.max(0.3, key / 20));
+    var Ra = (-1 + 4.8 * rd) / 100, Rk = (22.4 + 11.8 * rd) / 100, Rg = Rk / (4 * (0.11 * rd / (0.5 + 1.2 * Rk) - Ra));
+    var tp = 1 / (2 * Rg), te = Math.min(0.97, tp * (1 + Rk)), ta = Math.max(0.002, Ra), Tb = 1 - te, Ee = 3, w = Math.PI / tp;
+    /* return-phase constant: eps*ta = 1 - exp(-eps*Tb) */
+    var eps = 1 / ta; for (var it = 0; it < 40; it++) eps = (1 - Math.exp(-eps * Tb)) / ta;
+    var retInt = -Ee / (eps * ta) * ((1 - Math.exp(-eps * Tb)) / eps - Tb * Math.exp(-eps * Tb));
+    function openInt(a) {
+      var E0 = -Ee / (Math.exp(a * te) * Math.sin(w * te));
+      return E0 * (Math.exp(a * te) * (a * Math.sin(w * te) - w * Math.cos(w * te)) + w) / (a * a + w * w);
+    }
+    var lo = -50, hi = 400;
+    for (it = 0; it < 80; it++) { var mid = (lo + hi) / 2; if ((openInt(mid) + retInt) > 0) lo = mid; else hi = mid; }
+    var a = (lo + hi) / 2, E0 = -Ee / (Math.exp(a * te) * Math.sin(w * te)), tab = new Float32Array(LFN + 1);
+    for (var k = 0; k <= LFN; k++) {
+      var t = k / LFN;
+      tab[k] = t <= te ? E0 * Math.exp(a * t) * Math.sin(w * t) : -Ee / (eps * ta) * (Math.exp(-eps * (t - te)) - Math.exp(-eps * Tb));
+    }
+    LFT[key] = { tab: tab, te: te };
+    return LFT[key];
+  }
+
   function render(pl, opt) {
     opt = opt || {};
     var sr = opt.sr || 32000, n = Math.ceil(pl.dur * sr), out = new Float32Array(n), tr = pl.tr, VO = VOICES[opt.voice] || VOICES.female, K = VO.k, KB = VO.bw;
@@ -505,7 +613,7 @@
     function gauss() { return (rnd() + rnd() + rnd() + rnd()) * 0.5; }
     var R = [new Res(), new Res(), new Res(), new Res(), new Res()], NPr = new Res(), NZa = new Anti();
     var VB = new Res(); VB.set(VO.vb, 100, sr);
-    var tilt = 0, tiltA = VO.tilt, ph = 1, T0 = 1 / 120, oq = VO.oq, cycAmp = 1, jit = 0, prevNz = 0;
+    var klatt = opt.source === 'klatt', tilt = 0, tiltA = klatt ? VO.tilt : VO.tilt * 0.4, ph = 1, T0 = 1 / 120, oq = VO.oq, cycAmp = 1, jit = 0, prevNz = 0, lf = lfTable(1.2);
     var bps = [new BP(), new BP(), new BP()], hp = 0, lpn = 0;
     var FR = 32, frame = {};   /* coefficients updated every 32 samples (1 ms at 32 kHz) */
     /* noise events sorted */
@@ -536,10 +644,12 @@
         var f = f0 * (1 - 0.45 * cr) * jit * (1 + 0.012 * Math.sin(2 * Math.PI * 4.3 * t) + 0.008 * Math.sin(2 * Math.PI * 1.7 * t + 1));
         T0 = 1 / Math.max(40, f);
         cycAmp = (1 + 0.04 * gauss()) * (1 - 0.3 * cr * Math.random());
-        oq = VO.oq - 0.25 * cr;
+        if (klatt) oq = VO.oq - 0.25 * cr;
+        else { lf = lfTable((frame.Rd || 1.2) + (VO.rd || 0) - 0.5 * cr); oq = lf.te; }
       }
       var g = 0;
-      if (ph < oq) { var x = ph / oq; g = (2 * x - 3 * x * x) * 3.0 * cycAmp; }
+      if (klatt) { if (ph < oq) { var x = ph / oq; g = (2 * x - 3 * x * x) * 3.0 * cycAmp; } }
+      else { var u = ph * LFN, k0 = u | 0, fr0 = u - k0; g = (lf.tab[k0] * (1 - fr0) + lf.tab[k0 + 1] * fr0) * cycAmp; }
       tilt = tilt * tiltA + g * (1 - tiltA);
       var voice = tilt * frame.AV;
       /* aspiration: noise modulated by the glottal cycle when voiced, plain when not */
