@@ -31,13 +31,14 @@ var VT = (function () {
     pump: 0,  // larynx piston: >0 raises (ejectives), <0 lowers (implosives)
     fk: 1,    // frication loudness for this consonant (set per symbol, by level measurements)
     clk: 0,   // velaric (click) rarefaction between two closures
+    ckt: 0,   // click type (1 ʘ, 2 ǀ, 3 ǃ, 4 ǂ, 5 ǁ): picks the release-noise profile of a velaric click
     len: 1,   // acoustic tract length factor: larynx height plus lip spreading (<1) or protrusion (>1)
   };
   const ART_KEYS = Object.keys(REST);
   // natural angular frequency (rad/s) of each articulator's critically damped response
   const SPEED = {
     jaw: 55, tbX: 60, tbY: 60, ttX: 150, ttY: 150, lipAp: 130, round: 60,
-    root: 50, velum: 45, glot: 80, press: 120, lat: 90, sib: 90, trill: 120, ld: 90, curl: 70, Ps: 70, len: 40, pump: 120, clk: 200, fk: 90,
+    root: 50, velum: 45, glot: 80, press: 120, lat: 90, sib: 90, trill: 120, ld: 90, curl: 70, Ps: 70, len: 40, pump: 120, clk: 200, fk: 90, ckt: 300,
   };
 
   function rot(p, c, a) {
@@ -405,8 +406,8 @@ var VT = (function () {
   cons('ɓ', 'bilabial', 'stop', 1, { impl: 1 }); cons('ɗ', 'alveolar', 'stop', 1, { impl: 1 }); cons('ʄ', 'palatal', 'stop', 1, { impl: 1 });
   cons('ɠ', 'velar', 'stop', 1, { impl: 1 }); cons('ʛ', 'uvular', 'stop', 1, { impl: 1 });
   // clkAmp: loudness of the pop (set by ear and level against the vowel)
-  cons('ʘ', 'bilabial', 'click', 0, { clkAmp: 0.65 }); cons('ǀ', 'dental', 'click', 0, { clkAmp: 0.04 }); cons('ǃ', 'postalveolar', 'click', 0, { clickX: 6.4, clkAmp: 1.7 });
-  cons('ǂ', 'alveolopalatal', 'click', 0, { clickX: 6.1, clkAmp: 0.03 }); cons('ǁ', 'alveolar', 'click', 0, { latclick: 1, clkAmp: 4 });
+  cons('ʘ', 'bilabial', 'click', 0, { clkAmp: 0.25, ck: 1 }); cons('ǀ', 'dental', 'click', 0, { clkAmp: 0.04, ck: 2 }); cons('ǃ', 'postalveolar', 'click', 0, { clickX: 6.4, clkAmp: 0.06, ck: 3 });
+  cons('ǂ', 'alveolopalatal', 'click', 0, { clickX: 6.1, clkAmp: 0.006, ck: 4 }); cons('ǁ', 'alveolar', 'click', 0, { latclick: 1, clkAmp: 1, ck: 5 });
 
   const AFFRICATES = { 'ʦ': ['t', 's'], 'ʣ': ['d', 'z'], 'ʧ': ['t', 'ʃ'], 'ʤ': ['d', 'ʒ'], 'ʨ': ['t', 'ɕ'], 'ʥ': ['d', 'ʑ'] };
 
@@ -527,7 +528,7 @@ var VT = (function () {
       if (c.clickX) { t.ttX = c.clickX; t.ttY = roofY(c.clickX) + 0.35; }
       t.tbX = 2.2; t.tbY = bodyYFor(2.2, -0.3);
       if (c.latclick) flags.lat = 1;
-      flags.clk = c.clkAmp || 1; flags.press = 1;
+      flags.clk = c.clkAmp || 1; flags.press = 1; if (c.ck) flags.ckt = c.ck;
     }
     if (c.impl) flags.pump = -0.6;
     if (s.mods.eject) { flags.press = 1; flags.pump = 1.1; }
@@ -674,10 +675,12 @@ var VT = (function () {
           if (s.mods.eject && k === 'press') a1 = t + dur + 0.07 / opt.rate;
           if (s.mods.eject && k === 'pump') { a0 = t + 0.1 * dur; a1 = t + dur + 0.012; }
           if (c.impl && k === 'pump') { a0 = t + 0.15 * dur; a1 = t + dur + 0.01; }
-          if (k === 'clk') { a0 = t + 0.1 * dur; a1 = t + dur + 0.03 / opt.rate; }
+          if (k === 'clk' || k === 'ckt') { a0 = t + 0.1 * dur; a1 = t + dur + 0.03 / opt.rate; }
           if (c.latclick && k === 'lat') { a0 = t + 0.88 * dur; a1 = t + dur + 0.03 / opt.rate; }
           tracks[k].push([a0, a1, flags[k]]);
         }
+        // a phrase-final lip closure is released (otherwise a final [p] or a lone [ʘ] would never open)
+        if (lastInPhrase && !s.mods.unrel && tg.lipAp !== undefined && tg.lipAp <= 0) tracks.lipAp.push([t + dur + 0.004, t + dur + 0.2, REST.lipAp]);
         if (c.manner === 'stop' && (s.mods.nrel || s.mods.lrel || s.mods.unrel)) {
           // nasal release: velum opens while the mouth stays shut; lateral release: the sides open;
           // unreleased: the closure fades with no burst (lungs off for a moment)
@@ -906,7 +909,7 @@ var VT = (function () {
     this.phase = 0; this.Po = 0;
     this.noiseState = 12345;
     this.hp = [0, 0, 0, 0]; this.lp = 0; this.dc = [0, 0];
-    this.gain = 1; this.jit = 1; this.jitF = 1; this.shim = 1; this.vb = 0; this.env = 0; this.lipLP = 0; this.noseLP = 0; this.lipC = 0.5; this.noseC = 0.5; this.lipR = 0.97; this.glotR = 0.8; this.loss0 = 0.0004; this.loss1 = 0.0002; this.radK = 0.7; this.gl = 0; this.PoPrev = 0; this.burst = 0; this.Pc = 0; this.glK = 0.4; this.relBoost = 1.8; this.burstK = 6; this.frLP = 0; this.frLP2 = 0; this.sibK = 0.035; this.relK = 0.3; this.clkK = 6; this.clkQ = 0; this.uPrev = 0; this.frPrev = 0; this.sibPrev = 0; this.vbPrev = 0; this.nDamp = 0.98; this.gR = 0.8; this.glotRc = 0.97; this.glotRo = 0.6; this.ampExp = 1.0; this.RdPs = 1.0; // louder (higher pressure) = more abrupt closure, brighter
+    this.gain = 1; this.jit = 1; this.jitF = 1; this.shim = 1; this.vb = 0; this.env = 0; this.lipLP = 0; this.noseLP = 0; this.lipC = 0.5; this.noseC = 0.5; this.lipR = 0.97; this.glotR = 0.8; this.loss0 = 0.0004; this.loss1 = 0.0002; this.radK = 0.7; this.gl = 0; this.PoPrev = 0; this.burst = 0; this.Pc = 0; this.glK = 0.4; this.relBoost = 1.8; this.burstK = 6; this.frLP = 0; this.frLP2 = 0; this.sibK = 0.035; this.relK = 0.3; this.clkK = 6; this.clkQ = 0; this.uPrev = 0; this.frPrev = 0; this.sibPrev = 0; this.vbPrev = 0; this.nDamp = 0.98; this.gR = 0.8; this.glotRc = 0.97; this.glotRo = 0.6; this.ampExp = 1.0; this.ckN = 0; this.ckK = 0.08; this.RdPs = 1.0; // louder (higher pressure) = more abrupt closure, brighter
     this.w0 = 0; this.w1 = 0; this.wl = 0; this.tau = 0; this.tc = 0;
     this.setBody(0, 0);
   }
@@ -974,6 +977,35 @@ var VT = (function () {
       if (s0) for (const k of ART_KEYS) if (k !== 'Ps') { this.art[k] = targetAt(score, k, s0.start + 0.3 * (s0.end - s0.start), this.art); this.vel[k] = 0; }
       this.computeAreas(); this.Aold.set(this.Anew); for (let i = 0; i < this.N; i++) this.A[i] = Math.max(1e-3, this.Anew[i]);
     }
+  };
+  // Velaric click release: the front closure opens on a rarefied pocket. Abrupt clicks (ǃ ǂ) are a sharp pop
+  // ringing at the pocket's resonance (ǃ low and hollow, ǂ higher); affricated clicks (ǀ ǁ) open slowly, so
+  // the inrush is turbulent: tens of ms of hiss (ǀ high and sibilant-like, ǁ lower, lateral). ʘ is a weak kiss.
+  // [res Hz, bandwidth Hz, weight] x2, impulse, noise, noise decay (ms), gain
+  const CLICKS = {
+    1: { r: [[1100, 700, 1], [2600, 1200, 0.3]], imp: 1, nz: 0.35, nd: 7, g: 0.056 },
+    2: { r: [[5200, 2600, 1], [7800, 3000, 0.5]], imp: 0.1, nz: 1, nd: 24, g: 0.7 },
+    3: { r: [[1700, 260, 1], [3300, 500, 0.3]], imp: 1, nz: 0.06, nd: 2, g: 0.4 },
+    4: { r: [[3000, 380, 1], [4400, 700, 0.35]], imp: 1, nz: 0.12, nd: 2.5, g: 0.4 },
+    5: { r: [[2700, 1600, 1], [4600, 2200, 0.5]], imp: 0.1, nz: 1, nd: 30, g: 0.85 },
+  };
+  Synth.prototype.ckStart = function (type, depth) {
+    const P = CLICKS[type]; if (!P) return;
+    const sr = this.sr;
+    this.ckP = P; this.ckT = 0; this.ckN = Math.round(sr * (P.nd * 4 + 12) / 1000); this.ckDepth = depth;
+    this.ckR = P.r.map(([f, bw, w]) => { const r = Math.exp(-Math.PI * bw / sr); return { a1: -2 * r * Math.cos(2 * Math.PI * f / sr), a2: r * r, g: (1 - r) * w, y1: 0, y2: 0 }; });
+    this.ckHP = 0;
+  };
+  Synth.prototype.ckStep = function () {
+    const P = this.ckP, t = this.ckT++, sr = this.sr; this.ckN--;
+    const ms = t * 1000 / sr;
+    // impulse spread over 0.15 ms, then noise with a 0.5 ms rise and an exponential fall
+    let x = (t < sr * 0.00015 ? P.imp * 40 * (1 - t / (sr * 0.00015)) : 0);
+    const wn = this.noise(); this.ckHP += 0.5 * (wn - this.ckHP);
+    x += P.nz * (wn - this.ckHP) * Math.min(1, ms / 0.5) * Math.exp(-ms / P.nd) * 3;
+    let y = 0;
+    for (const R of this.ckR) { const v = R.g * x - R.a1 * R.y1 - R.a2 * R.y2; R.y2 = R.y1; R.y1 = v; y += v; }
+    return y * P.g * this.ckK * Math.sqrt(Math.max(0.2, this.ckDepth));
   };
   Synth.prototype.stop = function () { this.mode = 'manual'; this.manual.Ps = 0; };
   Synth.prototype.control = function (dt) {
@@ -1105,18 +1137,19 @@ var VT = (function () {
       let clickIn = 0, clickAt = N - 2;
       if (this.Amin < 0.01) { this.lastCl = this.Imin; this.closed = true; }
       else if (this.closed) { this.closed = false; clickIn = Po / PS_FULL * this.relK; clickAt = Math.min(N - 2, this.lastCl + 1); }
-      if ((a.clk || 0) > 0.02 || this.Pc < -1 || this.clkQ > 1e-5) {
+      if ((a.clk || 0) > 0.003 || this.Pc < -1 || this.clkQ > 1e-5) {
         const i0 = Math.round(0.72 * N); let Af = 9, iF = N - 2;
         for (let i = i0; i < N; i++) if (A[i] < Af) { Af = A[i]; iF = i; }
         if (Af < 0.004) this.clkFront = iF;
         const old = this.Pc;
-        if (a.clk <= 0.02) this.clkDone = false;
+        if (a.clk <= 0.003) { this.clkDone = false; this.ckFired = false; }
         if (Af >= 0.004 && this.Pc < -50) this.clkDone = true;   // one pop per click
-        if (Af < 0.004 && a.clk > 0.02 && !this.clkDone) this.clkG = a.clk;
-        if (Af < 0.004 && a.clk > 0.02 && !this.clkDone) this.Pc += (-1.5 * PS_FULL - this.Pc) * (1 - Math.exp(-dt / 0.025));
+        if (Af < 0.004 && a.clk > 0.003 && !this.clkDone) this.clkG = a.clk;
+        if (Af < 0.004 && a.clk > 0.003 && !this.clkDone) this.Pc += (-1.5 * PS_FULL - this.Pc) * (1 - Math.exp(-dt / 0.025));
         else { const U = Math.max(0, Af) * Math.sqrt(2 * -this.Pc / RHO); this.Pc = Math.min(0, this.Pc + Math.min(-this.Pc, U * dt / 1e-6)); }
         // the inrush is spread over a fraction of a millisecond, as it is in a real click
         this.clkQ += (old < -50 && this.Pc > old ? (this.Pc - old) / PS_FULL : 0);
+        if (old < -50 && this.Pc > old && !this.ckFired) { this.ckFired = true; this.ckStart(Math.round(a.ckt || 0), Math.min(1.5, -old / PS_FULL)); }
         const q = this.clkQ * 0.3; this.clkQ -= q;
         if (q > 1e-5) { clickIn = -q * this.clkK * (this.clkG || 1); clickAt = Math.min(N - 2, (this.clkFront || iF) + 1); }
       }
@@ -1147,6 +1180,8 @@ var VT = (function () {
       // gentle limiter so loud high notes are turned down instead of clipped
       const ay = Math.abs(y); this.env = ay > this.env ? this.env + 0.02 * (ay - this.env) : this.env * 0.99995;
       if (this.env > 0.55) y *= 0.55 / this.env;
+      // click release noise is added after the limiter: a loud 5 ms pop must not duck the vowel after it
+      if (this.ckN > 0) y += this.ckStep() * this.gain;
       out[s] = Math.tanh(y);
       if ((s & 15) === 0) {
         for (let i = 0; i < N; i++) { const p = Math.abs(R[i] + L[i]); amp[i] = amp[i] * 0.97 + p * 0.03; }
