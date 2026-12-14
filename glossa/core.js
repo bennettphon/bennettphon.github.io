@@ -909,7 +909,7 @@ var VT = (function () {
     this.phase = 0; this.Po = 0;
     this.noiseState = 12345;
     this.hp = [0, 0, 0, 0]; this.lp = 0; this.dc = [0, 0];
-    this.gain = 1; this.jit = 1; this.jitF = 1; this.shim = 1; this.vb = 0; this.env = 0; this.lipLP = 0; this.noseLP = 0; this.lipC = 0.5; this.noseC = 0.5; this.lipR = 0.97; this.glotR = 0.8; this.loss0 = 0.0004; this.loss1 = 0.0002; this.radK = 0.7; this.gl = 0; this.PoPrev = 0; this.burst = 0; this.Pc = 0; this.glK = 0.4; this.relBoost = 1.8; this.burstK = 6; this.frLP = 0; this.frLP2 = 0; this.sibK = 0.035; this.relK = 0.3; this.clkK = 6; this.clkQ = 0; this.uPrev = 0; this.frPrev = 0; this.sibPrev = 0; this.vbPrev = 0; this.nDamp = 0.98; this.gR = 0.8; this.glotRc = 0.97; this.glotRo = 0.6; this.ampExp = 1.0; this.ckN = 0; this.ckK = 0.08; this.RdPs = 1.0; // louder (higher pressure) = more abrupt closure, brighter
+    this.gain = 1; this.jit = 1; this.jitF = 1; this.shim = 1; this.vb = 0; this.env = 0; this.lipLP = 0; this.noseLP = 0; this.lipC = 0.5; this.noseC = 0.5; this.lipR = 0.97; this.glotR = 0.8; this.loss0 = 0.0004; this.loss1 = 0.0002; this.radK = 0.7; this.gl = 0; this.PoPrev = 0; this.burst = 0; this.Pc = 0; this.glK = 0.4; this.relBoost = 1.8; this.burstK = 6; this.frLP = 0; this.frLP2 = 0; this.sibK = 0.035; this.relK = 0.3; this.clkK = 6; this.clkQ = 0; this.uPrev = 0; this.frPrev = 0; this.sibPrev = 0; this.vbPrev = 0; this.nDamp = 0.98; this.gR = 0.8; this.glotRc = 0.97; this.glotRo = 0.6; this.ampExp = 1.0; this.ckN = 0; this.ckK = 0.08; this.relQ = 0; this.relAt = 0; this.relSm = 0.3; this.bLP = 0; this.bLP2 = 0; this.bnPrev = 0; this.bIn = 0; this.bAt = 0; this.burstG = 0.005; this.burstE = 9.5; this.burstW = 0.9; this.RdPs = 1.0; // louder (higher pressure) = more abrupt closure, brighter
     this.w0 = 0; this.w1 = 0; this.wl = 0; this.tau = 0; this.tc = 0;
     this.setBody(0, 0);
   }
@@ -1125,7 +1125,16 @@ var VT = (function () {
       this.frLP += (1 - Math.exp(-2 * Math.PI * fcN / sr)) * (wn2 - this.frLP);
       this.frLP2 += (1 - Math.exp(-2 * Math.PI * fcN / sr)) * (this.frLP - this.frLP2);
       const frN = this.frLP2 * (1.8 + 2 * (1 - cpos));
-      let fr = frN * (a.fk === undefined ? 1 : a.fk) * (fricAmt * (0.013 + 0.03 * a.ld) + this.burst * Math.max(gate, 0.5) * 0.06 * (1 + this.burstK * frontFrac)) * (vib > 0.2 ? 0.55 + 0.6 * g : 1);
+      const fk = (a.fk === undefined ? 1 : a.fk) * (vib > 0.2 ? 0.55 + 0.6 * g : 1);
+      let fr = frN * fk * fricAmt * (0.013 + 0.03 * a.ld);
+      // the release burst is made just in front of the closure that opened (not wherever the tract is
+      // narrowest a moment later), shaped by that place, and fades as the opening widens
+      const bpos = Math.min(1, (this.lastCl === undefined ? N - 1 : this.lastCl) / N), fcB = 1200 + 9000 * bpos * bpos * bpos;
+      this.bLP += (1 - Math.exp(-2 * Math.PI * fcB / sr)) * (wn2 - this.bLP);
+      this.bLP2 += (1 - Math.exp(-2 * Math.PI * fcB / sr)) * (this.bLP - this.bLP2);
+      const bGate = Math.max(0, Math.min(1, (this.burstW - this.Amin) / this.burstW));
+      const bn = this.bLP2 * (1.8 + 2 * (1 - bpos)) * fk * this.burst * bGate * this.burstG * Math.exp(this.burstE * frontFrac) * (1 + 3 * Math.max(0, a.pump || 0));
+      const bAt = Math.min(N - 2, (this.lastCl === undefined ? N - 3 : this.lastCl) + 2);
       // sibilant jet hitting the teeth
       const wn3 = this.noise();
       this.hp[2] += 0.75 * (wn3 - this.hp[2]);
@@ -1136,7 +1145,9 @@ var VT = (function () {
       // release transient: the pressure held behind a closure is let go into the tube at the closure
       let clickIn = 0, clickAt = N - 2;
       if (this.Amin < 0.01) { this.lastCl = this.Imin; this.closed = true; }
-      else if (this.closed) { this.closed = false; clickIn = Po / PS_FULL * this.relK; clickAt = Math.min(N - 2, this.lastCl + 1); }
+      else if (this.closed) { this.closed = false; this.relQ += Po / PS_FULL * this.relK; this.relAt = Math.min(N - 2, this.lastCl + 1); }
+      // the release transient is spread over a fraction of a millisecond (a one-sample spike is heard as a click)
+      if (Math.abs(this.relQ) > 1e-6) { const q = this.relQ * this.relSm; this.relQ -= q; clickIn = q; clickAt = this.relAt; }
       if ((a.clk || 0) > 0.003 || this.Pc < -1 || this.clkQ > 1e-5) {
         const i0 = Math.round(0.72 * N); let Af = 9, iF = N - 2;
         for (let i = i0; i < N; i++) if (A[i] < Af) { Af = A[i]; iF = i; }
@@ -1160,6 +1171,7 @@ var VT = (function () {
       const lam = Math.max(0.8, Math.min(1.2, a.len || 1));
       this.tau += 2 / lam; let ns = 0; while (this.tc < this.tau) { ns++; this.tc++; }
       this.clickIn = clickIn * 0.9 / ns; this.clickAt = clickAt;
+      const dbn = bn - this.bnPrev; this.bnPrev = bn; this.bIn = dbn * 0.5; this.bAt = bAt;
       // sources enter as their first difference (radiation is a differentiator, and the tube is linear),
       // so a closed tract can't trap the DC part of the glottal flow and pop it out at the release
       const uIn = glotIn + asp, du = uIn - this.uPrev; this.uPrev = uIn;
@@ -1216,6 +1228,7 @@ var VT = (function () {
       jR[fi] += fr * 0.5; jL[fi] += fr * 0.5;
       jR[ti] += sib * 0.5; jL[ti] += sib * 0.5;
       if (this.clickIn) { jR[this.clickAt] += this.clickIn; jL[this.clickAt] += this.clickIn; }
+      if (this.bIn) { jR[this.bAt] += this.bIn; jL[this.bAt] += this.bIn; }
       for (let i = 0; i < N; i++) { R[i] = jR[i] * dm[i]; L[i] = jL[i + 1] * dm[i]; }
       lipOut += (R[N - 1] - jL[N]) * A[N - 1];
       this.noseLP += this.noseC * (nR[NN - 1] - this.noseLP);
