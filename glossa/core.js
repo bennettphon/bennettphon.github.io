@@ -517,7 +517,9 @@ var VT = (function () {
     if (s.mods.linglab) { t.ttX = 8.2; t.ttY = man === 'fric' ? 9.55 : 9.9; if (P.k === 'lab' || P.k === 'ld') t.lipAp = man === 'fric' ? 0.3 : 0.4; }
     if (c.lab) { t.lipAp = c.manner === 'fric' ? 0.12 : 0.14; t.round = 1; }
     if (c.round) { t.round = c.round; }
-    if (s.mods.labz) { t.round = 1; t.lipAp = Math.min(t.lipAp === undefined ? 0.3 : t.lipAp, 0.3); }
+    // labialised lingual fricatives: lips round but stay open, so the tongue stays the main constriction
+    // (full lip closure-rounding turned [ɕʷ] into a muffled [h]-like hiss)
+    if (s.mods.labz) { const fr = man === 'fric' && P.k !== 'lab' && P.k !== 'ld' && P.k !== 'glot'; t.round = fr ? 0.5 : 1; const la = fr ? 0.6 : 0.3; t.lipAp = Math.min(t.lipAp === undefined ? la : t.lipAp, la); }
     if (s.mods.pal && t.tbX === undefined) { t.tbX = 4.0; t.tbY = 7.8; }
     if (c.epi) { t.tbX = 0.4 + (man === 'stop' ? -0.3 : 0.05) + G.tongueR - 1.0; t.tbY = 4.6; t.root = -1.2; t.jaw = 0.5; }
     if (c.latflap) flags.lat = 1;
